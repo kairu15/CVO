@@ -116,3 +116,14 @@ export function useTheme() {
   if (!ctx) throw new Error("useTheme must be used within a ThemeProvider");
   return ctx;
 }
+
+/**
+ * The theme when there is one, `null` otherwise.
+ *
+ * For presentational helpers that must also render in isolation — chart
+ * colours are the motivating case, because page tests mount a page without
+ * the app-wide ThemeProvider and should not need one just to draw a chart.
+ */
+export function useThemeOptional() {
+  return useContext(ThemeContext);
+}

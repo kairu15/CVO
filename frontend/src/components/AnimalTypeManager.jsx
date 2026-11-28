@@ -271,7 +271,7 @@ export function AnimalTypeManager() {
                                   type="button"
                                   disabled={busy}
                                   onClick={() => remove("type", type)}
-                                  className="rounded-pill bg-rose-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-rose-700 disabled:opacity-50"
+                                  className="rounded-pill bg-danger px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-danger-hover disabled:opacity-50"
                                 >
                                   Confirm delete
                                 </button>

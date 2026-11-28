@@ -1312,7 +1312,7 @@ export default function CaseNotesPage({ roleKey = "technician" }) {
           </button>
           <button
             type="button"
-            className="btn-primary bg-red-600 hover:bg-red-700"
+            className="btn-primary bg-danger hover:bg-danger-hover"
             onClick={confirmDelete}
             disabled={removing}
           >
@@ -1345,7 +1345,7 @@ export default function CaseNotesPage({ roleKey = "technician" }) {
           </button>
           <button
             type="button"
-            className="btn-primary bg-red-600 hover:bg-red-700"
+            className="btn-primary bg-danger hover:bg-danger-hover"
             onClick={confirmBulkDelete}
             disabled={bulkBusy}
           >

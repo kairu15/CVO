@@ -159,7 +159,7 @@ export function OtpInput({
             className={`h-12 w-full min-w-0 rounded-xl border bg-white text-center text-xl font-semibold text-slate-900 shadow-sm transition focus:border-brand-600 focus:ring-2 focus:ring-brand-600/30 focus:outline-none disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400 ${
               error
                 ? "border-red-400"
-                : "border-slate-300 dark:border-slate-400 dark:bg-slate-100 dark:text-slate-800"
+                : "border-slate-300 dark:border-slate-300 dark:bg-slate-100 dark:text-slate-600"
             }`}
           />
         ))}

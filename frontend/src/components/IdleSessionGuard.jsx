@@ -128,18 +128,18 @@ export function IdleSessionGuard({
           <Icon name="alert-circle" className="h-5 w-5" />
         </span>
         <p className="text-sm text-slate-600" role="status" aria-live="polite">
-          You'll be signed out in{" "}
+          You'll be logged out in{" "}
           <span className="font-semibold text-slate-900">{secondsLeft}s</span> due
-          to inactivity. Stay signed in to keep working.
+          to inactivity. Stay logged in to keep working.
         </p>
       </div>
 
       <div className="mt-5 flex justify-end gap-2">
         <button type="button" onClick={signOutNow} className="btn-secondary">
-          Sign out now
+          Log out now
         </button>
         <button type="button" onClick={resetActivity} className="btn-primary">
-          Stay signed in
+          Stay logged in
         </button>
       </div>
     </Modal>

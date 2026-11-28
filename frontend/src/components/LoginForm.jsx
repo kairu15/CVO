@@ -218,7 +218,7 @@ export function LoginForm({ idPrefix = "login" }) {
             onChange={(event) =>
               setForm((prev) => ({ ...prev, remember: event.target.checked }))
             }
-            className="h-4 w-4 rounded border-slate-300 accent-cvo-teal focus:ring-2 focus:ring-cvo-teal dark:border-slate-400"
+            className="h-4 w-4 rounded border-slate-300 accent-cvo-teal focus:ring-2 focus:ring-cvo-teal dark:border-slate-300"
           />
           {t("login.remember")}
         </label>

@@ -138,7 +138,7 @@ export default function BeneficiaryLineagePage() {
                   aria-hidden="true"
                   className={`relative z-10 mt-1 grid h-6 w-6 shrink-0 place-items-center rounded-full ring-4 ring-white ${
                     link.is_current
-                      ? "bg-brand-700 text-white"
+                      ? "bg-action text-white"
                       : link.dispersal_type === "initial"
                         ? "bg-brand-200 text-brand-900"
                         : "bg-earth-200 text-earth-700"
@@ -161,7 +161,7 @@ export default function BeneficiaryLineagePage() {
                     <p className="font-display text-sm font-semibold text-slate-900">
                       {link.name_of_farmer}
                       {link.is_current && (
-                        <span className="ml-2 rounded-pill bg-brand-700 px-2 py-0.5 text-[10px] font-semibold text-white uppercase">
+                        <span className="ml-2 rounded-pill bg-action px-2 py-0.5 text-[10px] font-semibold text-white uppercase">
                           This household
                         </span>
                       )}

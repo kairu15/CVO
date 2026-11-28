@@ -748,7 +748,7 @@ export default function FieldVisitsPage({ roleKey = "technician" }) {
               aria-pressed={followUp}
               className={`ml-auto rounded-pill px-3 py-1 text-[11px] font-semibold transition ${
                 followUp
-                  ? "bg-brand-700 text-white"
+                  ? "bg-action text-white"
                   : "bg-slate-100 text-slate-600 hover:bg-slate-200"
               }`}
             >
@@ -1169,7 +1169,7 @@ export default function FieldVisitsPage({ roleKey = "technician" }) {
           </button>
           <button
             type="button"
-            className="btn-primary bg-red-600 hover:bg-red-700"
+            className="btn-primary bg-danger hover:bg-danger-hover"
             onClick={confirmBulkDelete}
             disabled={bulkBusy}
           >

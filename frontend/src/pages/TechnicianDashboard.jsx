@@ -648,8 +648,8 @@ function StatusBadge({ status, label }) {
     overdue: "bg-red-50 text-red-700 dark:bg-red-100 dark:text-red-700",
     completed: "bg-brand-50 text-brand-800 dark:bg-brand-100 dark:text-brand-800",
     submitted: "bg-brand-50 text-brand-800 dark:bg-brand-100 dark:text-brand-800",
-    recorded: "bg-slate-100 text-slate-700 dark:bg-slate-200/60 dark:text-slate-700",
-    updated: "bg-slate-100 text-slate-700 dark:bg-slate-200/60 dark:text-slate-700",
+    recorded: "bg-slate-100 text-slate-700 dark:bg-slate-200/60 dark:text-slate-500",
+    updated: "bg-slate-100 text-slate-700 dark:bg-slate-200/60 dark:text-slate-500",
   };
 
   return (

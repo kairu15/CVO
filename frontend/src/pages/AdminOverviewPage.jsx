@@ -17,7 +17,7 @@ import {
 } from "recharts";
 import { useDashboardOverview } from "../api/queries";
 import { getErrorMessage } from "../api/client";
-import { CHART_COLORS, AXIS_STYLE, PIE_COLORS } from "../lib/charts";
+import { useChartColors } from "../lib/charts";
 import { labelForAction, labelForEntity } from "../lib/auditLabels";
 import { StatCard } from "../components/StatCard";
 import { ChartCard } from "../components/ChartCard";
@@ -110,6 +110,7 @@ function Section({ title, description, to, linkLabel, children }) {
 
 export default function AdminOverviewPage() {
   const { data, isLoading, error, refetch, isFetching } = useDashboardOverview();
+  const { colors: chartColors, pie: chartPie, axis: chartAxis } = useChartColors();
 
   if (isLoading) {
     return (
@@ -267,7 +268,10 @@ export default function AdminOverviewPage() {
             {(categories.other?.records ?? 0) > 0 || (categories.unspecified?.records ?? 0) > 0 ? (
               <p className="text-xs text-slate-500">
                 {num((categories.other?.records ?? 0) + (categories.unspecified?.records ?? 0))}{" "}
-                record(s) outside the livestock/poultry split — households enrolled before the
+                {(categories.other?.records ?? 0) + (categories.unspecified?.records ?? 0) === 1
+                  ? "record"
+                  : "records"}{" "}
+                outside the livestock/poultry split — households enrolled before the
                 animal-type master list.
               </p>
             ) : null}
@@ -282,10 +286,10 @@ export default function AdminOverviewPage() {
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={monthly(monitoring?.records_by_month)} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#e5e2d9" vertical={false} />
-                  <XAxis dataKey="short" tick={AXIS_STYLE} tickLine={false} axisLine={false} />
-                  <YAxis tick={AXIS_STYLE} tickLine={false} axisLine={false} allowDecimals={false} />
+                  <XAxis dataKey="short" tick={chartAxis} tickLine={false} axisLine={false} />
+                  <YAxis tick={chartAxis} tickLine={false} axisLine={false} allowDecimals={false} />
                   <Tooltip formatter={(value) => [num(value), "Records"]} />
-                  <Bar dataKey="total" fill={CHART_COLORS.accent} radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="total" fill={chartColors.accent} radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </ChartCard>
@@ -331,10 +335,10 @@ export default function AdminOverviewPage() {
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={monthly(beneficiaries?.registrations_by_month)} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#e5e2d9" vertical={false} />
-                    <XAxis dataKey="short" tick={AXIS_STYLE} tickLine={false} axisLine={false} />
-                    <YAxis tick={AXIS_STYLE} tickLine={false} axisLine={false} allowDecimals={false} />
+                    <XAxis dataKey="short" tick={chartAxis} tickLine={false} axisLine={false} />
+                    <YAxis tick={chartAxis} tickLine={false} axisLine={false} allowDecimals={false} />
                     <Tooltip formatter={(value) => [num(value), "Enrolled"]} />
-                    <Bar dataKey="total" fill={CHART_COLORS.primary} radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="total" fill={chartColors.primary} radius={[4, 4, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </ChartCard>
@@ -410,10 +414,10 @@ export default function AdminOverviewPage() {
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={monthly(field_visits?.by_month)} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#e5e2d9" vertical={false} />
-                    <XAxis dataKey="short" tick={AXIS_STYLE} tickLine={false} axisLine={false} />
-                    <YAxis tick={AXIS_STYLE} tickLine={false} axisLine={false} allowDecimals={false} />
+                    <XAxis dataKey="short" tick={chartAxis} tickLine={false} axisLine={false} />
+                    <YAxis tick={chartAxis} tickLine={false} axisLine={false} allowDecimals={false} />
                     <Tooltip formatter={(value) => [num(value), "Visits"]} />
-                    <Bar dataKey="total" fill={CHART_COLORS.earth} radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="total" fill={chartColors.earth} radius={[4, 4, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </ChartCard>
@@ -553,17 +557,17 @@ export default function AdminOverviewPage() {
                       margin={{ top: 4, right: 16, left: 8, bottom: 0 }}
                     >
                       <CartesianGrid strokeDasharray="3 3" stroke="#e5e2d9" horizontal={false} />
-                      <XAxis type="number" tick={AXIS_STYLE} tickLine={false} axisLine={false} allowDecimals={false} />
+                      <XAxis type="number" tick={chartAxis} tickLine={false} axisLine={false} allowDecimals={false} />
                       <YAxis
                         type="category"
                         dataKey="name"
                         width={120}
-                        tick={AXIS_STYLE}
+                        tick={chartAxis}
                         tickLine={false}
                         axisLine={false}
                       />
                       <Tooltip formatter={(value) => [num(value), "Visits"]} />
-                      <Bar dataKey="visits" fill={CHART_COLORS.earth} radius={[0, 4, 4, 0]} barSize={16} />
+                      <Bar dataKey="visits" fill={chartColors.earth} radius={[0, 4, 4, 0]} barSize={16} />
                     </BarChart>
                   </ResponsiveContainer>
                 </ChartCard>
@@ -656,15 +660,15 @@ export default function AdminOverviewPage() {
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={monthly(dispersal?.trend)} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#e5e2d9" vertical={false} />
-                <XAxis dataKey="short" tick={AXIS_STYLE} tickLine={false} axisLine={false} />
-                <YAxis tick={AXIS_STYLE} tickLine={false} axisLine={false} allowDecimals={false} />
+                <XAxis dataKey="short" tick={chartAxis} tickLine={false} axisLine={false} />
+                <YAxis tick={chartAxis} tickLine={false} axisLine={false} allowDecimals={false} />
                 <Tooltip />
                 <Legend wrapperStyle={{ fontSize: 11 }} />
                 <Line
                   type="monotone"
                   dataKey="dispersals"
                   name="Dispersals"
-                  stroke={CHART_COLORS.primary}
+                  stroke={chartColors.primary}
                   strokeWidth={2}
                   dot={false}
                 />
@@ -672,7 +676,7 @@ export default function AdminOverviewPage() {
                   type="monotone"
                   dataKey="re_dispersals"
                   name="Re-dispersals"
-                  stroke={CHART_COLORS.earth}
+                  stroke={chartColors.earth}
                   strokeWidth={2}
                   strokeDasharray="5 3"
                   dot={false}
@@ -700,7 +704,7 @@ export default function AdminOverviewPage() {
                   paddingAngle={2}
                 >
                   {(distribution ?? []).map((entry, index) => (
-                    <Cell key={entry.animal_type} fill={PIE_COLORS[index % PIE_COLORS.length]} />
+                    <Cell key={entry.animal_type} fill={chartPie[index % chartPie.length]} />
                   ))}
                 </Pie>
                 <Tooltip formatter={(value) => [num(value), "Records"]} />

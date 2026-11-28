@@ -125,12 +125,12 @@ export function TechnicianProfileDrawer({
         role="dialog"
         aria-modal="true"
         aria-label="Technician profile"
-        className="absolute inset-y-0 right-0 flex w-full max-w-xl flex-col overflow-y-auto bg-white shadow-2xl dark:bg-slate-900"
+        className="absolute inset-y-0 right-0 flex w-full max-w-xl flex-col overflow-y-auto bg-white shadow-2xl dark:bg-slate-100"
       >
-        <div className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b border-slate-100 bg-white/95 px-5 py-4 backdrop-blur dark:border-slate-200/60 dark:bg-slate-900/95">
+        <div className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b border-slate-100 bg-white/95 px-5 py-4 backdrop-blur dark:border-slate-200/60 dark:bg-slate-100/95">
           <div>
             <p className="eyebrow">Technician profile</p>
-            <h2 className="mt-0.5 font-display text-lg font-bold text-slate-900 dark:text-slate-100">
+            <h2 className="mt-0.5 font-display text-lg font-bold text-slate-900 dark:text-slate-900">
               {loading ? "Loading…" : (technician?.name ?? "Profile")}
             </h2>
           </div>
@@ -185,7 +185,7 @@ export function TechnicianProfileDrawer({
 
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="font-display text-base font-bold text-slate-900 dark:text-slate-100">
+                    <h3 className="font-display text-base font-bold text-slate-900 dark:text-slate-900">
                       {technician.name}
                     </h3>
                     <span
@@ -227,7 +227,7 @@ export function TechnicianProfileDrawer({
                     <p className="text-[10px] font-semibold tracking-wide text-slate-500 uppercase">
                       {stat.label}
                     </p>
-                    <p className="mt-1 font-display text-xl font-bold text-slate-900 tabular-nums dark:text-slate-100">
+                    <p className="mt-1 font-display text-xl font-bold text-slate-900 tabular-nums dark:text-slate-900">
                       {stat.value}
                     </p>
                     <p className="mt-0.5 text-[11px] text-slate-500">{stat.hint}</p>
@@ -241,7 +241,7 @@ export function TechnicianProfileDrawer({
                     <p className="text-[10px] font-semibold tracking-wide text-slate-500 uppercase">
                       Workload
                     </p>
-                    <p className="mt-1 text-sm text-slate-700 dark:text-slate-300">
+                    <p className="mt-1 text-sm text-slate-700 dark:text-slate-600">
                       {technician.workload.range}
                     </p>
                   </div>
@@ -254,7 +254,7 @@ export function TechnicianProfileDrawer({
 
               <section>
                 <div className="flex items-center justify-between gap-3">
-                  <h4 className="font-display text-sm font-semibold text-slate-900 dark:text-slate-100">
+                  <h4 className="font-display text-sm font-semibold text-slate-900 dark:text-slate-900">
                     Assigned barangays
                   </h4>
                   <span className="text-xs text-slate-500">{barangays.length}</span>
@@ -284,7 +284,7 @@ export function TechnicianProfileDrawer({
               <section>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <h4 className="font-display text-sm font-semibold text-slate-900 dark:text-slate-100">
+                    <h4 className="font-display text-sm font-semibold text-slate-900 dark:text-slate-900">
                       Assigned households
                     </h4>
                     <p className="text-[11px] text-slate-500">
@@ -312,7 +312,7 @@ export function TechnicianProfileDrawer({
                         className="flex items-center gap-3 px-3.5 py-2.5"
                       >
                         <div className="min-w-0 flex-1">
-                          <p className="truncate text-xs font-semibold text-slate-900 dark:text-slate-100">
+                          <p className="truncate text-xs font-semibold text-slate-900 dark:text-slate-900">
                             {beneficiary.name}
                           </p>
                           <p className="truncate text-[11px] text-slate-500">
@@ -341,7 +341,7 @@ export function TechnicianProfileDrawer({
               </section>
 
               <section>
-                <h4 className="font-display text-sm font-semibold text-slate-900 dark:text-slate-100">
+                <h4 className="font-display text-sm font-semibold text-slate-900 dark:text-slate-900">
                   Recent field visits
                 </h4>
                 {technician.recent_visits.length === 0 ? (
@@ -359,7 +359,7 @@ export function TechnicianProfileDrawer({
                           <Icon name="route" className="h-3.5 w-3.5" />
                         </span>
                         <div className="min-w-0 flex-1">
-                          <p className="truncate text-xs font-semibold text-slate-900 dark:text-slate-100">
+                          <p className="truncate text-xs font-semibold text-slate-900 dark:text-slate-900">
                             {visit.beneficiary}
                           </p>
                           <p className="truncate text-[11px] text-slate-500">
@@ -376,7 +376,7 @@ export function TechnicianProfileDrawer({
               </section>
 
               <section>
-                <h4 className="font-display text-sm font-semibold text-slate-900 dark:text-slate-100">
+                <h4 className="font-display text-sm font-semibold text-slate-900 dark:text-slate-900">
                   Recent activity
                 </h4>
                 {technician.recent_activity.length === 0 ? (
@@ -389,8 +389,8 @@ export function TechnicianProfileDrawer({
                       <li key={event.id} className="flex items-start gap-3 text-xs">
                         <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-brand-500" />
                         <div className="min-w-0 flex-1">
-                          <p className="text-slate-700 dark:text-slate-300">
-                            <span className="font-semibold text-slate-900 dark:text-slate-100">
+                          <p className="text-slate-700 dark:text-slate-600">
+                            <span className="font-semibold text-slate-900 dark:text-slate-900">
                               {labelForAction(event.action)}
                             </span>
                             {event.target_type

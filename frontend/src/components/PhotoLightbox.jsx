@@ -73,7 +73,7 @@ export function PhotoLightbox({ open, imageUrl, alt = "", title = "Photo", capti
           type="button"
           onClick={onClose}
           aria-label="Close photo"
-          className="absolute -top-2 right-0 z-20 grid h-9 w-9 -translate-y-full place-items-center rounded-xl bg-white/90 text-slate-600 shadow-sm transition hover:bg-white hover:text-slate-900 dark:bg-white/90 dark:text-slate-700 dark:hover:bg-white dark:hover:text-slate-900"
+          className="absolute -top-2 right-0 z-20 grid h-9 w-9 -translate-y-full place-items-center rounded-xl bg-white/90 text-slate-600 shadow-sm transition hover:bg-white hover:text-slate-900 dark:bg-white/90 dark:text-slate-500 dark:hover:bg-white dark:hover:text-slate-900"
         >
           <Icon name="close" />
         </button>
@@ -89,7 +89,7 @@ export function PhotoLightbox({ open, imageUrl, alt = "", title = "Photo", capti
         </div>
 
         {caption && (
-          <figcaption className="mt-3 rounded-xl bg-white/95 px-4 py-3 text-xs text-slate-600 shadow-sm dark:bg-white/95 dark:text-slate-700">
+          <figcaption className="mt-3 rounded-xl bg-white/95 px-4 py-3 text-xs text-slate-600 shadow-sm dark:bg-white/95 dark:text-slate-500">
             {caption}
           </figcaption>
         )}

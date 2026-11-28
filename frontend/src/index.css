@@ -229,6 +229,19 @@
 
   --color-button-primary: #20523b;
   --color-button-primary-hover: #163b2a;
+
+  /* Filled controls (primary buttons, selected tabs, chosen pills). Kept as
+     its own pair because the brand-* ramp is ALSO the icon/link colour in
+     dark mode: brightening brand-700 fixes link contrast but leaves white
+     label text on a pale green fill at 2.4:1. These two stay saturated in
+     both themes so white text always clears WCAG AA. */
+  --color-action: #20523b;
+  --color-action-hover: #163b2a;
+
+  /* Filled danger chips (unread badge, destructive confirm). Functional red
+     stays red in both themes; this pair only guarantees white label text. */
+  --color-danger: #b42318;
+  --color-danger-hover: #96190f;
   --color-button-secondary: #ffffff;
   --color-button-danger: #b42318;
   --color-button-disabled: #d9d4c9;
@@ -267,31 +280,64 @@
  * (a naive "invert lightness" pass would) makes every heading invisible,
  * because text-slate-900 is the app's heading colour.
  *
- * Contrast (WCAG, measured on the final values):
- *   headings        slate-900 on card #101f18  15.8:1  AAA
- *   body copy       slate-600 on card #101f18  11.0:1  AAA
- *   muted text      slate-400 on card #101f18   7.5:1  AAA
- *   brand accent    brand-800 on brand-100      10.1:1  AAA
+ * Contrast (WCAG, measured on the final values, against the card #101e18):
+ *   headings        slate-900  16.9:1  AAA
+ *   body copy       slate-600  12.6:1  AAA
+ *   muted text      slate-400   8.4:1  AAA
+ *   brand accent    brand-800 on brand-100  8.9:1  AAA
  */
 .dark {
-  /* Surface end — light backgrounds become dark forest panels. */
-  --color-slate-50: #0d1a14; /* page wash */
-  --color-slate-100: #16261e; /* wells, table stripes */
-  --color-slate-200: #233a2c; /* hairlines, card borders */
-  --color-slate-300: #33513f; /* disabled surfaces, strong hairline */
+  /* Surface end — light backgrounds become dark forest panels.
+     The page wash stays the darkest layer so a card reads as raised rather
+     than painted on; the gap between 50 and 100 is one visible step. */
+  --color-slate-50: #0a1510; /* page wash */
+  --color-slate-100: #14231c; /* wells, table stripes, sticky headers */
+  --color-slate-200: #26392e; /* hairlines, card borders */
+  --color-slate-300: #3a5243; /* disabled surfaces, strong hairline */
 
-  /* Ink end — dark text becomes pale sage. */
-  --color-slate-400: #a8bfb1; /* muted text */
-  --color-slate-500: #c4d4ca; /* secondary text */
-  --color-slate-600: #d4e3d9; /* body copy */
+  /* Ink end — dark text becomes pale sage. 400 is the muted floor: it clears
+     7:1 on the card surface, so nothing in a table or caption drops below AA. */
+  --color-slate-400: #a7c0b0; /* muted text */
+  --color-slate-500: #bfd4c5; /* secondary text */
+  --color-slate-600: #d6e5da; /* body copy */
   --color-slate-700: #e0ece4; /* emphasised copy */
-  --color-slate-800: #e8f0eb; /* strong copy */
-  --color-slate-900: #f3f8f5; /* headings */
+  --color-slate-800: #eaf3ed; /* strong copy */
+  --color-slate-900: #f4faf6; /* headings */
   --color-slate-950: #060f0a; /* deepest backdrop */
 
   /* "White" surfaces become raised dark panels — every bg-white card,
      dropdown and modal flips without touching a single component. */
-  --color-white: #101f18;
+  --color-white: #101e18;
+
+  /* The semantic layer is the documented home for new work, so it needs dark
+     values too; without these `bg-surface` would keep painting near-white
+     panels on top of the dark canvas. */
+  --color-background: #0a1510;
+  --color-background-muted: #0d1a14;
+  --color-surface: #101e18;
+  --color-surface-secondary: #14231c;
+  --color-surface-elevated: #17291f;
+  --color-surface-selected: #1c3527;
+
+  --color-text-primary: #f4faf6;
+  --color-text-secondary: #d6e5da;
+  --color-text-muted: #a7c0b0;
+  --color-text-inverse: #0a1510;
+  --color-text-link: #9ccdb2;
+
+  --color-border: #26392e;
+  --color-border-subtle: #1a2b22;
+  --color-border-strong: #3a5243;
+  --color-border-focus: #76a88d;
+
+  /* Filled controls: mid evergreen that keeps white labels at 6.3:1 instead of
+     the 2.4:1 a brightened brand-700 would give, and still separates from the
+     card behind it. */
+  --color-action: #2c6b4d;
+  --color-action-hover: #37805d;
+
+  --color-danger: #c93a34;
+  --color-danger-hover: #d94d46;
 }
 
 /* Dark-only brand adjustments. The light ramps above stay untouched so
@@ -299,16 +345,19 @@
    — dark mode re-tints, it does not re-semantic. */
 .dark {
   /* Washes: 50/100 are surface tints in light mode; in dark they must get
-     DARKER, not lighter, or a brand-50 chip would glow white-on-dark. */
-  --color-brand-50: #0f1f18;
-  --color-brand-100: #152a20;
-  --color-brand-200: #1d3a2c;
+     DARKER, not lighter, or a brand-50 chip would glow white-on-dark. They
+     sit one step ABOVE the card, though, so `hover:bg-brand-50` on a table
+     row is actually visible rather than a darker smudge. */
+  --color-brand-50: #17291f;
+  --color-brand-100: #1d3428;
+  --color-brand-200: #2b4638;
 
-  /* Accents brighten two steps so icons/links stay legible on dark wells. */
+  /* Accents brighten so icons/links stay legible on dark wells. Filled
+     surfaces use --color-action instead (see above). */
   --color-brand-600: #4e8a6b;
-  --color-brand-700: #76a88d;
-  --color-brand-800: #a3c6b3;
-  --color-brand-900: #cde0d5;
+  --color-brand-700: #8fbfa4;
+  --color-brand-800: #b4d3c2;
+  --color-brand-900: #d9eadd;
 
   /* Earth (Frappe) tints track the same logic. */
   --color-earth-50: #241a12;
@@ -316,9 +365,9 @@
   --color-earth-200: #402e1d;
 
   /* Red/amber/sky are the alert vocabularies; tints darken, accents lighten. */
-  --color-red-50: #291114;
-  --color-red-100: #38171c;
-  --color-red-200: #52232a;
+  --color-red-50: #2a1214;
+  --color-red-100: #3a181d;
+  --color-red-200: #55242b;
   --color-red-600: #f87171;
   --color-red-700: #fca5a5;
 
@@ -329,8 +378,11 @@
   --color-amber-800: #f0d174;
   --color-amber-900: #f8e9b3;
 
-  --color-sky-50: #101a24;
-  --color-sky-800: #9eb2c3;
+  /* Informational tints use the same cool green-grey as the rest of the dark
+     surfaces; a blue wash was the only cool band left and read as a glitch. */
+  --color-sky-50: #10201f;
+  --color-sky-100: #18302e;
+  --color-sky-800: #a9cfc6;
 
   /* Public-site tokens in dark mode: washes darken, accent type brightens, so
      the navy bands stay navy while the light sections flip with the rest of
@@ -346,7 +398,10 @@
 
 @layer base {
   body {
-    @apply bg-brand-50/60 text-slate-800 antialiased transition-colors duration-200;
+    /* Solid canvas in dark mode: `brand-50/60` over the themed canvas produced
+       a slightly different green in every browser depending on the root
+       backdrop, which broke the seamless page wash. */
+    @apply bg-brand-50/60 text-slate-800 antialiased transition-colors duration-200 dark:bg-slate-50;
   }
 
   h1,
@@ -361,6 +416,16 @@
      (backgrounds, borders, text) without animating layout. */
   html.dark {
     color-scheme: dark;
+  }
+
+  /* Native checkboxes/radios/range sliders default to the OS blue, which was
+     the only cool accent left in the green system (see the filter checkboxes
+     on Barangay dispersal). */
+  input[type="checkbox"],
+  input[type="radio"],
+  input[type="range"],
+  progress {
+    accent-color: var(--color-action);
   }
 }
 
@@ -392,11 +457,15 @@
 /* Buttons — pill shaped, per the design brief. btn-primary keeps its exact
    colors in dark mode (white-on-brand-700 still clears AA against the dark
    well); only the focus ring brightens. */
+/* Primary action. Uses --color-action (not brand-700) because brand-700 is
+   also the icon/link colour and brightens in dark mode; that left white label
+   text on a pale green fill at 2.4:1. --color-action stays saturated enough
+   for white text in both themes. */
 @utility btn-primary {
   @apply inline-flex items-center justify-center gap-2 rounded-pill
-    bg-brand-700 px-5 py-2.5 text-sm font-semibold text-white transition
-    hover:bg-brand-800 focus-visible:outline-2 focus-visible:outline-offset-2
-    focus-visible:outline-brand-700
+    bg-action px-5 py-2.5 text-sm font-semibold text-white transition
+    hover:bg-action-hover focus-visible:outline-2 focus-visible:outline-offset-2
+    focus-visible:outline-brand-400
     disabled:cursor-not-allowed disabled:opacity-60;
 }
 
@@ -407,7 +476,7 @@
     hover:text-brand-800 focus-visible:outline-2 focus-visible:outline-offset-2
     focus-visible:outline-brand-700
     disabled:cursor-not-allowed disabled:opacity-60
-    dark:bg-slate-950/50 dark:text-slate-700 dark:hover:bg-slate-100/60;
+    dark:border-slate-300/70 dark:bg-slate-950/50 dark:text-slate-700 dark:hover:bg-slate-100/60;
 }
 
 /* Outline button tuned for use on top of the green overlay panel. */
@@ -2177,4 +2246,297 @@
   .cvo-map--modes .maplibregl-ctrl-bottom-right {
     transform: translateY(-2.5rem);
   }
+}
+
+/* ============================================================================
+   Dashboard sidebar
+   ----------------------------------------------------------------------------
+   The rail is DARK IN BOTH THEMES, so it cannot use the brand-* ramp for its
+   text: in dark mode that ramp's 100/200 steps become dark surface tints, which
+   is why inactive labels used to disappear into the background (1.1:1).
+
+   Everything below is scoped to the rail and driven by --sidebar-* variables,
+   measured against the rail background:
+
+     inactive label  #c6dace on #0e2019   10.1:1  AAA
+     inactive icon   #96b5a2 on #0e2019    6.7:1  AA
+     group label     #82a08e on #0e2019    5.2:1  AA
+     active label    #ffffff on #223b2c   12.8:1  AAA
+
+   The rail also restores a literal white for `--color-white`, because the
+   theme re-points that token to a panel colour; without it, `bg-white/10`
+   hover overlays and `text-white` labels would tint dark instead of light.
+   This mirrors `.public-on-dark` for the public bands.
+   ========================================================================= */
+.cvo-sidebar {
+  --color-white: #ffffff;
+
+  --sidebar-bg: #163b2a;
+  --sidebar-border: rgb(255 255 255 / 0.1);
+  --sidebar-text: #d8e7dd;
+  --sidebar-text-strong: #ffffff;
+  --sidebar-icon: #a5c4b3;
+  --sidebar-label: #8fae9c;
+  --sidebar-hover: rgb(255 255 255 / 0.08);
+  --sidebar-active: rgb(255 255 255 / 0.13);
+  --sidebar-active-edge: rgb(255 255 255 / 0.16);
+  --sidebar-accent: #e2f1e7;
+
+  background: var(--sidebar-bg);
+  color: var(--sidebar-text);
+}
+
+.dark .cvo-sidebar {
+  --sidebar-bg: #0e2019;
+  --sidebar-border: rgb(255 255 255 / 0.07);
+  --sidebar-text: #c6dace;
+  --sidebar-icon: #96b5a2;
+  --sidebar-label: #82a08e;
+  --sidebar-hover: rgb(255 255 255 / 0.07);
+  --sidebar-active: rgb(255 255 255 / 0.11);
+  --sidebar-active-edge: rgb(255 255 255 / 0.14);
+  --sidebar-accent: #8fd0ac;
+}
+
+.cvo-sidebar__divider {
+  border-color: var(--sidebar-border);
+}
+
+.cvo-sidebar__label {
+  padding: 0.375rem 0.75rem 0.25rem;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--sidebar-label);
+}
+
+.cvo-sidebar__link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  border-radius: 0.75rem;
+  padding: 0.5625rem 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--sidebar-text);
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+.cvo-sidebar__link:hover {
+  background: var(--sidebar-hover);
+  color: var(--sidebar-text-strong);
+}
+
+.cvo-sidebar__link:focus-visible {
+  outline: 2px solid var(--sidebar-accent);
+  outline-offset: 2px;
+}
+
+.cvo-sidebar__link[aria-current="page"] {
+  background: var(--sidebar-active);
+  box-shadow: inset 0 0 0 1px var(--sidebar-active-edge);
+  color: var(--sidebar-text-strong);
+  font-weight: 600;
+}
+
+/* Left accent bar: a second, non-colour cue for the current page. */
+.cvo-sidebar__link[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  height: 1.125rem;
+  width: 3px;
+  border-radius: 9999px;
+  background: var(--sidebar-accent);
+  transform: translateY(-50%);
+}
+
+.cvo-sidebar__icon {
+  flex: none;
+  height: 1.25rem;
+  width: 1.25rem;
+  color: var(--sidebar-icon);
+}
+
+.cvo-sidebar__link:hover .cvo-sidebar__icon,
+.cvo-sidebar__link[aria-current="page"] .cvo-sidebar__icon {
+  color: var(--sidebar-accent);
+}
+
+.cvo-sidebar__link--sm {
+  gap: 0.625rem;
+  padding: 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.cvo-sidebar__link--sm .cvo-sidebar__icon {
+  height: 1rem;
+  width: 1rem;
+}
+
+.cvo-sidebar__link--boxed {
+  border: 1px solid var(--sidebar-active-edge);
+  background: color-mix(in oklab, var(--sidebar-text) 6%, transparent);
+}
+
+.cvo-sidebar__link--muted {
+  color: var(--sidebar-label);
+}
+
+.cvo-sidebar__link--muted .cvo-sidebar__icon {
+  color: var(--sidebar-label);
+  opacity: 0.85;
+}
+
+.cvo-sidebar__chip {
+  margin-left: auto;
+  border-radius: var(--radius-pill);
+  background: color-mix(in oklab, var(--sidebar-text) 12%, transparent);
+  padding: 0.125rem 0.5rem;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--sidebar-text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cvo-sidebar__link {
+    transition: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   `text-white` on dark mode
+   ---------------------------------------------------------------------------
+   --color-white is re-pointed to the raised panel colour so that every
+   `bg-white` card flips for free. The same token is what `text-white` reads,
+   which turned white label text on green/red fills into a near-black colour.
+   The theme's dark surfaces are all dark, so literal white is always the
+   intended colour for text-white in dark mode. Unlayered, so it wins over the
+   utility layer without !important. Alpha variants are only used inside the
+   public bands, which already restore --color-white locally.
+   ------------------------------------------------------------------------- */
+.dark .text-white,
+.dark .hover\:text-white:hover,
+.dark .focus-visible\:text-white:focus-visible,
+.dark .group:hover .group-hover\:text-white {
+  color: #ffffff;
+}
+
+/* Dark map panels. The detail panel and display-mode switch were the last
+   screens hard-coded to a white surface, which read as a flashbulb over the
+   dark UI. The basemap itself keeps its light cartography. */
+.dark .map-panel {
+  border-color: var(--color-slate-200);
+  background: var(--color-white);
+  color: var(--color-slate-800);
+}
+
+.dark .map-panel__grab {
+  background: rgb(255 255 255 / 0.18);
+}
+
+.dark .map-panel__head {
+  border-bottom-color: var(--color-slate-200);
+  background: linear-gradient(180deg, #14231c 0%, #101e18 100%);
+}
+
+.dark .map-panel__title,
+.dark .map-panel__stat-value {
+  color: var(--color-slate-900);
+}
+
+.dark .map-panel__subtitle,
+.dark .map-panel__foot,
+.dark .map-panel__stat-label {
+  color: var(--color-slate-400);
+}
+
+.dark .map-panel__close {
+  border-color: var(--color-slate-200);
+  background: var(--color-slate-100);
+  color: var(--color-slate-500);
+}
+
+.dark .map-panel__close:hover {
+  background: var(--color-slate-200);
+  color: var(--color-slate-900);
+}
+
+.dark .map-panel__foot {
+  border-top-color: var(--color-slate-200);
+  background: var(--color-white);
+}
+
+.dark .map-panel__stat {
+  background: var(--color-slate-100);
+}
+
+.dark .cvo-mode-switch {
+  border-color: var(--color-slate-200);
+  background: rgb(16 30 24 / 0.94);
+}
+
+.dark .cvo-mode-switch__button {
+  color: var(--color-slate-500);
+}
+
+.dark .cvo-mode-switch__button:hover {
+  background: var(--color-brand-50);
+  color: var(--color-slate-900);
+}
+
+.dark .cvo-mode-switch__button--active,
+.dark .cvo-mode-switch__button--active:hover {
+  background: var(--color-action);
+  color: #ffffff;
+}
+
+/* Recharts paints its grid, axes and default tooltip with fixed light colours
+   (a #e5e2d9 grid, #666 ticks, a white popup). Stroke/fill are presentation
+   attributes, so CSS can re-point them without touching every chart; only the
+   tooltip's inline background needs !important, since Recharts writes it as an
+   inline style. */
+.dark .recharts-cartesian-grid line {
+  stroke: var(--color-slate-200);
+}
+
+.dark .recharts-cartesian-axis-line,
+.dark .recharts-cartesian-tick-line {
+  stroke: var(--color-slate-200);
+}
+
+.dark .recharts-text,
+.dark .recharts-cartesian-axis-tick-value {
+  fill: var(--color-slate-400);
+}
+
+.dark .recharts-default-tooltip {
+  border: 1px solid var(--color-border) !important;
+  border-radius: 0.75rem;
+  background-color: var(--color-surface-elevated) !important;
+  color: var(--color-text-primary) !important;
+  box-shadow: 0 18px 40px -24px rgb(0 0 0 / 0.7);
+}
+
+.dark .recharts-tooltip-label {
+  color: var(--color-text-secondary) !important;
+}
+
+.dark .recharts-tooltip-item {
+  color: var(--color-text-primary) !important;
+}
+
+/* Recharts' hover cursor is a #ccc band by default, which reads as a white bar
+   sitting on top of the series it is meant to highlight. */
+.dark .recharts-tooltip-cursor {
+  fill: rgb(255 255 255 / 0.06);
 }

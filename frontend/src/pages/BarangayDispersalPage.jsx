@@ -479,8 +479,8 @@ export default function BarangayDispersalPage({ roleKey = "admin" }) {
               onClick={() => updateParams({ metric: option.key === "dispersed" ? "" : option.key })}
               className={`rounded-pill px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                 metric === option.key
-                  ? "bg-brand-700 text-white"
-                  : "bg-slate-100 text-slate-600 hover:bg-brand-50 hover:text-brand-800 dark:bg-slate-800 dark:text-slate-300"
+                  ? "bg-action text-white"
+                  : "bg-slate-100 text-slate-600 hover:bg-brand-50 hover:text-brand-800 dark:bg-slate-100 dark:text-slate-600"
               }`}
             >
               {option.label}
@@ -501,7 +501,7 @@ export default function BarangayDispersalPage({ roleKey = "admin" }) {
               key={option.key}
               type="button"
               onClick={option.onClick}
-              className="rounded-pill border border-slate-200 px-3 py-1 text-xs font-semibold text-slate-600 hover:border-brand-300 hover:text-brand-800 dark:border-slate-700 dark:text-slate-300"
+              className="rounded-pill border border-slate-200 px-3 py-1 text-xs font-semibold text-slate-600 hover:border-brand-300 hover:text-brand-800 dark:border-slate-200 dark:text-slate-600"
             >
               {option.label}
             </button>
@@ -568,7 +568,7 @@ export default function BarangayDispersalPage({ roleKey = "admin" }) {
             <legend className="filter-label">Event types</legend>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2 pt-0.5">
               {EVENT_TYPES.map((type) => (
-                <label key={type.key} className="flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300">
+                <label key={type.key} className="flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-600">
                   <input
                     type="checkbox"
                     checked={eventTypes.includes(type.key)}
@@ -591,7 +591,7 @@ export default function BarangayDispersalPage({ roleKey = "admin" }) {
           </fieldset>
 
           <label
-            className="filter-field flex-row items-center gap-2 text-xs text-slate-600 dark:text-slate-300"
+            className="filter-field flex-row items-center gap-2 text-xs text-slate-600 dark:text-slate-600"
             title={anyPopulation ? undefined : "Add barangay populations in System Settings first"}
           >
             <input
@@ -739,7 +739,7 @@ export default function BarangayDispersalPage({ roleKey = "admin" }) {
             </section>
 
             {metricSummary?.sentence && (
-              <p className="text-sm text-slate-600 dark:text-slate-300">{metricSummary.sentence}</p>
+              <p className="text-sm text-slate-600 dark:text-slate-600">{metricSummary.sentence}</p>
             )}
 
             {per1000 && coverage && !coverage.complete && (
@@ -842,7 +842,7 @@ export default function BarangayDispersalPage({ roleKey = "admin" }) {
                         The selected barangays compared across every metric, in the current display unit.
                       </caption>
                       <thead>
-                        <tr className="border-b border-slate-200 text-[11px] tracking-wide text-slate-500 uppercase dark:border-slate-700">
+                        <tr className="border-b border-slate-200 text-[11px] tracking-wide text-slate-500 uppercase dark:border-slate-200">
                           <th scope="col" className="py-2 pr-3 font-semibold">Metric</th>
                           {compareRows.map((row) => (
                             <th key={row.barangay_id} scope="col" className="py-2 pr-3 text-right font-semibold">
@@ -862,8 +862,8 @@ export default function BarangayDispersalPage({ roleKey = "admin" }) {
                           { key: RATE_METRIC, label: "Re-dispersal rate" },
                           { key: "rate_denominator", label: "Rate n (animals)", per1000: false },
                         ].map((row) => (
-                          <tr key={row.key} className="border-b border-slate-100 dark:border-slate-800">
-                            <th scope="row" className="py-1.5 pr-3 font-medium text-slate-700 dark:text-slate-300">
+                          <tr key={row.key} className="border-b border-slate-100 dark:border-slate-200/70">
+                            <th scope="row" className="py-1.5 pr-3 font-medium text-slate-700 dark:text-slate-600">
                               {row.label}
                               {row.key === "rate_denominator" ? "" : per1000 && row.per1000 !== false ? " /1,000" : ""}
                             </th>
@@ -936,8 +936,8 @@ export default function BarangayDispersalPage({ roleKey = "admin" }) {
                     Dispersed, re-dispersed and net movement per barangay, with the re-dispersal rate and its denominator. Click a column heading to sort.
                   </caption>
                   <thead>
-                    <tr className="border-b border-slate-200 text-[11px] tracking-wide text-slate-500 uppercase dark:border-slate-700">
-                      <th scope="col" className="sticky left-0 top-0 z-20 w-14 bg-white py-2 pr-3 font-semibold dark:bg-slate-900">
+                    <tr className="border-b border-slate-200 text-[11px] tracking-wide text-slate-500 uppercase dark:border-slate-200">
+                      <th scope="col" className="sticky left-0 top-0 z-20 w-14 bg-white py-2 pr-3 font-semibold dark:bg-slate-100">
                         Rank
                       </th>
                       {COLUMNS.map((column) => {
@@ -947,7 +947,7 @@ export default function BarangayDispersalPage({ roleKey = "admin" }) {
                             key={column.key}
                             scope="col"
                             aria-sort={active ? (sortDir === "asc" ? "ascending" : "descending") : "none"}
-                            className={`sticky top-0 z-10 bg-white py-2 pr-3 font-semibold dark:bg-slate-900 ${
+                            className={`sticky top-0 z-10 bg-white py-2 pr-3 font-semibold dark:bg-slate-100 ${
                               column.align === "right" ? "text-right" : "text-left"
                             } ${column.key === "name" ? "left-14 z-20" : ""}`}
                           >
@@ -977,12 +977,12 @@ export default function BarangayDispersalPage({ roleKey = "admin" }) {
                       return (
                         <tr
                           key={row.barangay_id}
-                          className={`border-b border-slate-100 dark:border-slate-800 ${highlighted ? "font-semibold" : ""}`}
+                          className={`border-b border-slate-100 dark:border-slate-200/70 ${highlighted ? "font-semibold" : ""}`}
                         >
-                          <td className="sticky left-0 z-10 w-14 bg-white py-1.5 pr-3 tabular-nums dark:bg-slate-900">
+                          <td className="sticky left-0 z-10 w-14 bg-white py-1.5 pr-3 tabular-nums dark:bg-slate-100">
                             {rank === undefined ? "—" : `#${rank}`}
                           </td>
-                          <th scope="row" className="sticky left-14 z-10 bg-white py-1.5 pr-3 text-left font-medium dark:bg-slate-900">
+                          <th scope="row" className="sticky left-14 z-10 bg-white py-1.5 pr-3 text-left font-medium dark:bg-slate-100">
                             {row.name}
                           </th>
                           <td className="py-1.5 pr-3 text-right tabular-nums">
@@ -1023,9 +1023,9 @@ export default function BarangayDispersalPage({ roleKey = "admin" }) {
                     )}
                   </tbody>
                   <tfoot>
-                    <tr className="border-t border-slate-300 font-semibold text-slate-700 dark:border-slate-700 dark:text-slate-200">
-                      <td className="sticky left-0 z-10 w-14 bg-white py-2 pr-3 dark:bg-slate-900" />
-                      <th scope="row" className="sticky left-14 z-10 bg-white py-2 pr-3 text-left dark:bg-slate-900">
+                    <tr className="border-t border-slate-300 font-semibold text-slate-700 dark:border-slate-200 dark:text-slate-200">
+                      <td className="sticky left-0 z-10 w-14 bg-white py-2 pr-3 dark:bg-slate-100" />
+                      <th scope="row" className="sticky left-14 z-10 bg-white py-2 pr-3 text-left dark:bg-slate-100">
                         City total
                       </th>
                       <td className="py-2 pr-3 text-right tabular-nums">

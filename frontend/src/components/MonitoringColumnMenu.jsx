@@ -26,7 +26,7 @@ export function MonitoringColumnMenu({ columns, visible, onChange, compact }) {
 
   return (
     <details className="relative">
-      <summary className="inline-flex h-10 cursor-pointer list-none items-center justify-center gap-1.5 rounded-pill border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700 [&::-webkit-details-marker]:hidden dark:border-slate-300/70 dark:bg-slate-950/40 dark:text-slate-300">
+      <summary className="inline-flex h-10 cursor-pointer list-none items-center justify-center gap-1.5 rounded-pill border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700 [&::-webkit-details-marker]:hidden dark:border-slate-300/70 dark:bg-slate-950/40 dark:text-slate-600">
         <Icon name="sliders" className="h-3.5 w-3.5" />
         Columns
       </summary>

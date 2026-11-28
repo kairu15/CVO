@@ -138,7 +138,7 @@ export function LogoutConfirmDialog({ open, onClose, returnFocusRef }) {
           type="button"
           onClick={handleLogout}
           disabled={signingOut || closing}
-          className="inline-flex w-full items-center justify-center gap-2 rounded-pill bg-red-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-red-700 active:bg-red-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+          className="inline-flex w-full items-center justify-center gap-2 rounded-pill bg-danger px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-danger-hover active:bg-red-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
         >
           {signingOut ? (
             <>

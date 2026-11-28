@@ -176,7 +176,7 @@ export function DirectionsMap({ route, origin, destination }) {
     <div className="relative isolate">
       <div
         ref={containerRef}
-        className="cvo-map-shell h-[60vh] min-h-[420px] w-full rounded-xl border border-slate-200 dark:border-slate-700"
+        className="cvo-map-shell h-[60vh] min-h-[420px] w-full rounded-xl border border-slate-200 dark:border-slate-200"
         role="application"
         aria-label="Driving route from your location to the City Veterinary Office"
       />

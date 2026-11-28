@@ -884,7 +884,7 @@ export default function RolesPermissionsPage({ roleKey = "admin" }) {
                   setConfirmLockout(null);
                   await flip(role, key, false, label);
                 }}
-                className="rounded-pill bg-rose-600 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-700 disabled:opacity-60"
+                className="rounded-pill bg-danger px-4 py-2 text-sm font-semibold text-white hover:bg-danger-hover disabled:opacity-60"
               >
                 Remove capability
               </button>
@@ -939,7 +939,7 @@ export default function RolesPermissionsPage({ roleKey = "admin" }) {
                     withDependencies: true,
                   });
                 }}
-                className="rounded-pill bg-brand-700 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-800 disabled:opacity-60"
+                className="rounded-pill bg-action px-4 py-2 text-sm font-semibold text-white hover:bg-action-hover disabled:opacity-60"
               >
                 Grant required permissions
               </button>
@@ -1000,7 +1000,7 @@ export default function RolesPermissionsPage({ roleKey = "admin" }) {
                     }`,
                   );
                 }}
-                className="rounded-pill bg-rose-600 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-700 disabled:opacity-60"
+                className="rounded-pill bg-danger px-4 py-2 text-sm font-semibold text-white hover:bg-danger-hover disabled:opacity-60"
               >
                 Revoke all
               </button>

@@ -165,7 +165,7 @@ export function BarangaySearch({ names, value = "", onSelect, onClear }) {
             onClick={clear}
             aria-label="Clear the barangay search and reset the view"
             title="Clear search and reset the view"
-            className="absolute right-1 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+            className="absolute right-1 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700 dark:hover:bg-slate-200/70 dark:hover:text-slate-200"
           >
             <Icon name="close" className="h-3.5 w-3.5" />
           </button>
@@ -183,7 +183,7 @@ export function BarangaySearch({ names, value = "", onSelect, onClear }) {
           id={listId}
           role="listbox"
           aria-label="Barangays"
-          className="absolute left-0 right-0 top-full z-20 mt-1.5 max-h-64 overflow-y-auto rounded-xl border border-slate-200 bg-white py-1 shadow-lg dark:border-slate-700 dark:bg-slate-900"
+          className="absolute left-0 right-0 top-full z-20 mt-1.5 max-h-64 overflow-y-auto rounded-xl border border-slate-200 bg-white py-1 shadow-lg dark:border-slate-200 dark:bg-slate-100"
         >
           {matches.length === 0 && (
             <li className="px-3 py-2.5 text-xs text-slate-500" role="status">
@@ -206,8 +206,8 @@ export function BarangaySearch({ names, value = "", onSelect, onClear }) {
                   onClick={() => commit(name)}
                   className={`flex h-11 w-full items-center gap-2 px-3 text-left text-xs transition-colors ${
                     active
-                      ? "bg-brand-50 text-brand-900 dark:bg-slate-800 dark:text-slate-100"
-                      : "text-slate-700 dark:text-slate-300"
+                      ? "bg-brand-50 text-brand-900 dark:bg-slate-100 dark:text-slate-900"
+                      : "text-slate-700 dark:text-slate-600"
                   }`}
                 >
                   {selected && (

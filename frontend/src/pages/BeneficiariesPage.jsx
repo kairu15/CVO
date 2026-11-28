@@ -824,7 +824,7 @@ export default function BeneficiariesPage() {
       >
         <button
           type="button"
-          className="rounded-pill bg-brand-700 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-brand-800 disabled:cursor-not-allowed disabled:opacity-60"
+          className="rounded-pill bg-action px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-action-hover disabled:cursor-not-allowed disabled:opacity-60"
           onClick={() => setBulkOpen(true)}
           disabled={bulkBusy}
         >
@@ -1141,7 +1141,7 @@ export default function BeneficiariesPage() {
           </button>
           <button
             type="button"
-            className="btn-primary bg-red-600 hover:bg-red-700"
+            className="btn-primary bg-danger hover:bg-danger-hover"
             onClick={confirmBulkDelete}
             disabled={bulkBusy}
           >

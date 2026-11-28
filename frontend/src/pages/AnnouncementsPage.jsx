@@ -385,22 +385,22 @@ export default function AnnouncementsPage() {
             )}
           </div>
 
-          <div className="space-y-2.5 rounded-xl border border-slate-100 p-4 dark:border-slate-800">
-            <label className="flex items-center gap-2.5 text-sm text-slate-700 dark:text-slate-300">
+          <div className="space-y-2.5 rounded-xl border border-slate-100 p-4 dark:border-slate-200/70">
+            <label className="flex items-center gap-2.5 text-sm text-slate-700 dark:text-slate-600">
               <input
                 type="checkbox"
                 checked={form.published}
                 onChange={update("published")}
-                className="h-4 w-4 rounded border-slate-300 text-brand-700 focus:ring-2 focus:ring-brand-700 dark:border-slate-400"
+                className="h-4 w-4 rounded border-slate-300 text-brand-700 focus:ring-2 focus:ring-brand-700 dark:border-slate-300"
               />
               Published — visible on the landing page
             </label>
-            <label className="flex items-center gap-2.5 text-sm text-slate-700 dark:text-slate-300">
+            <label className="flex items-center gap-2.5 text-sm text-slate-700 dark:text-slate-600">
               <input
                 type="checkbox"
                 checked={form.pinned}
                 onChange={update("pinned")}
-                className="h-4 w-4 rounded border-slate-300 text-brand-700 focus:ring-2 focus:ring-brand-700 dark:border-slate-400"
+                className="h-4 w-4 rounded border-slate-300 text-brand-700 focus:ring-2 focus:ring-brand-700 dark:border-slate-300"
               />
               Pinned — listed before newer announcements
             </label>

@@ -1125,7 +1125,7 @@ export default function SystemSettingsPage({ roleKey = "admin" }) {
                                   type="button"
                                   disabled={refBusy}
                                   onClick={() => deletePurok(purok)}
-                                  className="rounded-pill bg-rose-600 px-3 py-1 text-[11px] font-semibold text-white hover:bg-rose-700 disabled:opacity-50"
+                                  className="rounded-pill bg-danger px-3 py-1 text-[11px] font-semibold text-white hover:bg-danger-hover disabled:opacity-50"
                                 >
                                   Confirm delete
                                 </button>

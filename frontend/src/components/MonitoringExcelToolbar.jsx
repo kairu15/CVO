@@ -4,6 +4,12 @@ import { useInvalidate } from "../api/queries";
 import { getErrorMessage } from "../api/client";
 import { Icon } from "./Icons";
 
+/** "1 sheet" / "3 sheets" — the import summary never shows a bare "(s)". */
+function countOf(value, singular, plural = `${singular}s`) {
+  const count = value ?? 0;
+  return `${count} ${count === 1 ? singular : plural}`;
+}
+
 /**
  * Import / export toolbar for the CVO "Livestock Monthly Monitoring Report"
  * Excel workbook — admin only.
@@ -117,21 +123,26 @@ export function MonitoringExcelToolbar({
         <div className="card w-full border-brand-200 bg-brand-50 px-4 py-3 text-sm text-brand-900">
           <p className="font-semibold">Import complete</p>
           <ul className="mt-1.5 space-y-0.5 text-xs">
-            <li>{summary.sheets} sheet(s) read, {summary.rows_read} row(s) processed</li>
             <li>
-              {summary.beneficiaries_matched} farmer(s) matched, {summary.beneficiaries_created} created
+              {countOf(summary.sheets, "sheet")} read, {" "}
+              {countOf(summary.rows_read, "row")} processed
             </li>
             <li>
-              {summary.records_created} monitoring record(s) added, {summary.records_skipped} duplicate(s) skipped
+              {countOf(summary.beneficiaries_matched, "farmer")} matched,{" "}
+              {summary.beneficiaries_created} created
+            </li>
+            <li>
+              {countOf(summary.records_created, "monitoring record")} added,{" "}
+              {countOf(summary.records_skipped, "duplicate")} skipped
             </li>
             {Array.isArray(summary.animal_types) && summary.animal_types.length > 0 && (
-              <li>Animal type(s) in the file: {summary.animal_types.join(", ")}</li>
+              <li>Animal types in the file: {summary.animal_types.join(", ")}</li>
             )}
           </ul>
           {summary.errors?.length > 0 && (
             <details className="mt-2 text-xs text-red-700">
               <summary className="cursor-pointer font-medium">
-                {summary.errors.length} row(s) had problems
+                {countOf(summary.errors.length, "row")} had problems
               </summary>
               <ul className="mt-1 list-inside list-disc">
                 {summary.errors.slice(0, 5).map((message, index) => (

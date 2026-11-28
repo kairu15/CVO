@@ -584,7 +584,7 @@ export default function MonitoringPage({ roleKey }) {
                         aria-pressed={groupBy === "animal_type"}
                         className={`segment-button transition ${
                           groupBy === "animal_type"
-                            ? "bg-brand-700 text-white"
+                            ? "bg-action text-white"
                             : "text-slate-600 hover:bg-brand-50 dark:text-slate-400"
                         }`}
                       >
@@ -596,7 +596,7 @@ export default function MonitoringPage({ roleKey }) {
                         aria-pressed={groupBy === "address"}
                         className={`segment-button transition ${
                           groupBy === "address"
-                            ? "bg-brand-700 text-white"
+                            ? "bg-action text-white"
                             : "text-slate-600 hover:bg-brand-50 dark:text-slate-400"
                         }`}
                       >
@@ -890,7 +890,7 @@ export default function MonitoringPage({ roleKey }) {
           </button>
           <button
             type="button"
-            className="btn-primary bg-red-600 hover:bg-red-700"
+            className="btn-primary bg-danger hover:bg-danger-hover"
             onClick={confirmBulkDelete}
             disabled={bulkBusy}
           >

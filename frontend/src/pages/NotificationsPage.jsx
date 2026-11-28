@@ -381,7 +381,7 @@ export default function NotificationsPage({ roleKey = "admin" }) {
               <button
                 type="button"
                 onClick={markAllRead}
-                className="rounded-pill bg-brand-100 px-3.5 py-1.5 text-xs font-semibold text-brand-800 transition hover:bg-brand-500 hover:text-white"
+                className="rounded-pill bg-brand-100 px-3.5 py-1.5 text-xs font-semibold text-brand-800 transition hover:bg-action hover:text-white"
               >
                 Mark {unreadEvents} as read
               </button>

@@ -54,7 +54,7 @@ describe("IdleSessionGuard", () => {
     expect(screen.getByText("2s")).toBeInTheDocument();
 
     act(() => {
-      fireEvent.click(screen.getByRole("button", { name: "Stay signed in" }));
+      fireEvent.click(screen.getByRole("button", { name: "Stay logged in" }));
     });
 
     expect(screen.queryByText(/Are you still there/)).not.toBeInTheDocument();
@@ -100,7 +100,7 @@ describe("IdleSessionGuard", () => {
 
     tick(3000);
     act(() => {
-      fireEvent.click(screen.getByRole("button", { name: "Sign out now" }));
+      fireEvent.click(screen.getByRole("button", { name: "Log out now" }));
     });
 
     expect(auth.logout).toHaveBeenCalledTimes(1);

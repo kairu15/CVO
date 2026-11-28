@@ -1513,7 +1513,7 @@ function BarangayMapImpl({
   const pressedClass =
     "border-brand-600 bg-brand-50 text-brand-800";
   const mapBoxClass =
-    `cvo-map-shell ${height} ${shellClassName} rounded-xl border border-slate-200 dark:border-slate-700`.trim();
+    `cvo-map-shell ${height} ${shellClassName} rounded-xl border border-slate-200 dark:border-slate-200`.trim();
 
   return (
     <div className="cvo-map-frame">
@@ -1585,7 +1585,7 @@ function BarangayMapImpl({
                 <button
                   type="button"
                   onClick={() => boundaries.reload()}
-                  className="mt-3 inline-flex h-11 items-center rounded-lg bg-brand-700 px-4 text-xs font-semibold text-white hover:bg-brand-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700"
+                  className="mt-3 inline-flex h-11 items-center rounded-lg bg-action px-4 text-xs font-semibold text-white hover:bg-action-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700"
                 >
                   Try again
                 </button>

@@ -52,7 +52,7 @@ export function PaginationFooter({
           <label className="flex items-center gap-1.5">
             <span className="sr-only">Rows per page</span>
             <select
-              className="rounded-pill border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-600 dark:border-slate-200/60 dark:bg-transparent dark:text-slate-300"
+              className="rounded-pill border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-600 dark:border-slate-200/60 dark:bg-transparent dark:text-slate-600"
               value={pageSize ?? pageSizeOptions[0]}
               onChange={(event) => onPageSizeChange(Number(event.target.value))}
               aria-label="Rows per page"
@@ -83,7 +83,7 @@ export function PaginationFooter({
           type="button"
           onClick={() => onPageChange(page + 1)}
           disabled={page >= lastPage}
-          className="inline-flex items-center gap-1 rounded-pill border border-slate-200 bg-white px-3.5 py-1.5 font-semibold text-slate-800 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-200/60 dark:bg-transparent dark:text-slate-100 dark:hover:bg-slate-100/40"
+          className="inline-flex items-center gap-1 rounded-pill border border-slate-200 bg-white px-3.5 py-1.5 font-semibold text-slate-800 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-200/60 dark:bg-transparent dark:text-slate-900 dark:hover:bg-slate-100/40"
         >
           Next
           <Icon name="chevron-down" className="h-3.5 w-3.5 rotate-90" />

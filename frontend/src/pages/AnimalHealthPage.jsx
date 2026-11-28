@@ -1209,7 +1209,7 @@ export default function AnimalHealthPage({ roleKey = "technician" }) {
             <button
               type="button"
               onClick={() => chooseStatus("attention")}
-              className="ml-auto rounded-pill bg-red-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-red-700"
+              className="ml-auto rounded-pill bg-danger px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-danger-hover"
             >
               Review attention list
             </button>

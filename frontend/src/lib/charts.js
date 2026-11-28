@@ -1,13 +1,19 @@
+import { useMemo } from "react";
+import { useThemeOptional } from "../context/ThemeContext";
+
 /**
  * Shared chart tokens — the UI's own brand/earth palette from index.css, as
- * concrete values for SVG. Recharts must never fall back to its defaults: a
- * chart is part of this app, not an app embedded in it.
+ * concrete values for SVG.
  *
- * Used by the Reports screen and the Admin Dashboard Overview, so both
- * surfaces draw from the same palette.
+ * Two sets are needed because Recharts writes colours as SVG presentation
+ * attributes, which CSS utilities can't reach: the light palette's deep greens
+ * (#163b2a, #2d6a4f) are 1.2–2.2:1 against the dark card and read as holes in
+ * the chart. The dark set keeps the same family and ordering, lifted so every
+ * series clears 3:1 against #101e18. Used by the Reports screen and the Admin
+ * Dashboard Overview, so both surfaces draw from the same palette.
  */
 
-export const CHART_COLORS = {
+const LIGHT = {
   primary: "#2d6a4f", // Evergreen — Classic Evergreen
   accent: "#4e8a6b", // Evergreen — Cedar Leaf
   deep: "#163b2a", // Evergreen — Deep Fir
@@ -21,14 +27,52 @@ export const CHART_COLORS = {
   neutral: "#7992a8", // Ink 300
 };
 
+const DARK = {
+  primary: "#5ea886", // Classic Evergreen, lifted for a dark card
+  accent: "#83c2a1", // Cedar Leaf, lifted
+  deep: "#a9d6bc", // Deep Fir becomes the lightest green series
+  sage: "#7fa887",
+  olive: "#b3c072",
+  earth: "#d7a67f",
+  sand: "#e6cdb0",
+  clay: "#c68f61",
+  highlight: "#e6bb5c",
+  ink: "#9fb6cc",
+  neutral: "#b6c9d8",
+};
+
 /** The donut's slice palette: greens for the herd, warm and olive for the rest. */
-export const PIE_COLORS = [
-  CHART_COLORS.primary,
-  CHART_COLORS.accent,
-  CHART_COLORS.olive,
-  CHART_COLORS.earth,
-  CHART_COLORS.highlight,
-  CHART_COLORS.deep,
+const pieFor = (colors) => [
+  colors.primary,
+  colors.accent,
+  colors.olive,
+  colors.earth,
+  colors.highlight,
+  colors.deep,
 ];
 
-export const AXIS_STYLE = { fontSize: 11, fill: "#536f8b" };
+/**
+ * Chart palette for the current theme.
+ *
+ * @returns {{
+ *   colors: typeof LIGHT,
+ *   pie: string[],
+ *   axis: { fontSize: number, fill: string },
+ * }}
+ */
+export function useChartColors() {
+  // Page-level tests mount a chart without the app shell; light is the
+  // sensible default there and matches the first paint before the theme
+  // class is applied.
+  const theme = useThemeOptional()?.theme ?? "light";
+
+  return useMemo(() => {
+    const colors = theme === "dark" ? DARK : LIGHT;
+
+    return {
+      colors,
+      pie: pieFor(colors),
+      axis: { fontSize: 11, fill: theme === "dark" ? "#a7c0b0" : "#536f8b" },
+    };
+  }, [theme]);
+}

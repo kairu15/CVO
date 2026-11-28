@@ -30,7 +30,7 @@ import { Icon } from "../components/Icons";
 import { FilterField, FilterToolbar } from "../components/FilterToolbar";
 import { SearchField } from "../components/SearchField";
 import { getRole } from "../config/roles";
-import { CHART_COLORS, PIE_COLORS, AXIS_STYLE } from "../lib/charts";
+import { useChartColors } from "../lib/charts";
 import { useChart } from "../hooks/useChart";
 import { ChartCard } from "../components/ChartCard";
 import { StatCard } from "../components/StatCard";
@@ -180,6 +180,7 @@ function VerificationCard({ roleKey }) {
 export default function ReportsPage({ roleKey = "admin" }) {
   const config = getRole(roleKey);
   const navigate = useNavigate();
+  const { colors: chartColors, pie: chartPie, axis: chartAxis } = useChartColors();
 
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -714,7 +715,9 @@ export default function ReportsPage({ roleKey = "admin" }) {
             </div>
             {(dispersals.unclassified ?? 0) > 0 && (
               <p className="mt-3 text-[11px] text-slate-500">
-                {dispersals.unclassified} delivery record(s) use an animal type not yet mapped to the master list.
+                {dispersals.unclassified}{" "}
+                {dispersals.unclassified === 1 ? "delivery record uses" : "delivery records use"} an
+                animal type not yet mapped to the master list.
               </p>
             )}
           </section>
@@ -792,27 +795,27 @@ export default function ReportsPage({ roleKey = "admin" }) {
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={trend} margin={{ top: 8, right: 16, bottom: 0, left: -16 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#e5e2d9" />
-                <XAxis dataKey="label" tick={AXIS_STYLE} tickLine={false} />
-                <YAxis allowDecimals={false} tick={AXIS_STYLE} tickLine={false} />
+                <XAxis dataKey="label" tick={chartAxis} tickLine={false} />
+                <YAxis allowDecimals={false} tick={chartAxis} tickLine={false} />
                 <Tooltip />
                 <Legend wrapperStyle={{ fontSize: 12 }} />
                 <Line
                   type="monotone"
                   dataKey="dispersals"
                   name="Dispersals"
-                  stroke={CHART_COLORS.primary}
+                  stroke={chartColors.primary}
                   strokeWidth={2}
-                  dot={{ r: 3, fill: CHART_COLORS.primary }}
+                  dot={{ r: 3, fill: chartColors.primary }}
                   activeDot={{ r: 5 }}
                 />
                 <Line
                   type="monotone"
                   dataKey="re_dispersals"
                   name="Re-dispersals"
-                  stroke={CHART_COLORS.earth}
+                  stroke={chartColors.earth}
                   strokeWidth={2}
                   strokeDasharray="5 3"
-                  dot={{ r: 3, fill: CHART_COLORS.earth }}
+                  dot={{ r: 3, fill: chartColors.earth }}
                 />
               </LineChart>
             </ResponsiveContainer>
@@ -837,19 +840,19 @@ export default function ReportsPage({ roleKey = "admin" }) {
                   <CartesianGrid strokeDasharray="3 3" stroke="#e5e2d9" vertical={false} />
                   <XAxis
                     dataKey="barangay"
-                    tick={{ ...AXIS_STYLE, fontSize: 10 }}
+                    tick={{ ...chartAxis, fontSize: 10 }}
                     tickLine={false}
                     interval={0}
                     angle={-40}
                     textAnchor="end"
                     height={60}
                   />
-                  <YAxis allowDecimals={false} tick={AXIS_STYLE} tickLine={false} />
+                  <YAxis allowDecimals={false} tick={chartAxis} tickLine={false} />
                   <Tooltip />
                   <Bar
                     dataKey="dispersals"
                     name="Dispersals"
-                    fill={CHART_COLORS.accent}
+                    fill={chartColors.accent}
                     radius={[4, 4, 0, 0]}
                     cursor="pointer"
                     onClick={(entry) => {
@@ -873,10 +876,10 @@ export default function ReportsPage({ roleKey = "admin" }) {
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={compliance} margin={{ top: 8, right: 16, bottom: 0, left: -16 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#e5e2d9" />
-                  <XAxis dataKey="label" tick={AXIS_STYLE} tickLine={false} />
+                  <XAxis dataKey="label" tick={chartAxis} tickLine={false} />
                   <YAxis
                     domain={[0, 100]}
-                    tick={AXIS_STYLE}
+                    tick={chartAxis}
                     tickLine={false}
                     tickFormatter={(v) => `${v}%`}
                   />
@@ -885,9 +888,9 @@ export default function ReportsPage({ roleKey = "admin" }) {
                     type="monotone"
                     dataKey="rate"
                     name="Compliant (%)"
-                    stroke={CHART_COLORS.primary}
+                    stroke={chartColors.primary}
                     strokeWidth={2}
-                    dot={{ r: 3, fill: CHART_COLORS.primary }}
+                    dot={{ r: 3, fill: chartColors.primary }}
                     connectNulls={false}
                   />
                 </LineChart>
@@ -916,7 +919,7 @@ export default function ReportsPage({ roleKey = "admin" }) {
                     paddingAngle={2}
                   >
                     {distribution.map((entry, index) => (
-                      <Cell key={entry.animal_type} fill={PIE_COLORS[index % PIE_COLORS.length]} />
+                      <Cell key={entry.animal_type} fill={chartPie[index % chartPie.length]} />
                     ))}
                   </Pie>
                   <Tooltip />
@@ -940,16 +943,16 @@ export default function ReportsPage({ roleKey = "admin" }) {
                   margin={{ top: 8, right: 24, bottom: 0, left: 24 }}
                 >
                   <CartesianGrid strokeDasharray="3 3" stroke="#e5e2d9" horizontal={false} />
-                  <XAxis type="number" allowDecimals={false} tick={AXIS_STYLE} tickLine={false} />
+                  <XAxis type="number" allowDecimals={false} tick={chartAxis} tickLine={false} />
                   <YAxis
                     type="category"
                     dataKey="technician"
                     width={120}
-                    tick={{ ...AXIS_STYLE, fontSize: 10 }}
+                    tick={{ ...chartAxis, fontSize: 10 }}
                     tickLine={false}
                   />
                   <Tooltip />
-                  <Bar dataKey="households" name="Households" fill={CHART_COLORS.earth} radius={[0, 4, 4, 0]} barSize={18} />
+                  <Bar dataKey="households" name="Households" fill={chartColors.earth} radius={[0, 4, 4, 0]} barSize={18} />
                 </BarChart>
               </ResponsiveContainer>
             </ChartCard>

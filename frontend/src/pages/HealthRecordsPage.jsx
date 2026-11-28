@@ -1182,7 +1182,7 @@ export default function HealthRecordsPage({ roleKey = "technician" }) {
           </button>
           <button
             type="button"
-            className="btn-primary bg-red-600 hover:bg-red-700"
+            className="btn-primary bg-danger hover:bg-danger-hover"
             onClick={confirmBulkDelete}
             disabled={bulkBusy}
           >

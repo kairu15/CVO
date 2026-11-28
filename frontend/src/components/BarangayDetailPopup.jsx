@@ -46,9 +46,9 @@ function formatDate(iso) {
 
 function StatTile({ label, value, tone = "" }) {
   return (
-    <div className="rounded-lg bg-slate-50 px-2.5 py-2 dark:bg-slate-800/60">
+    <div className="rounded-lg bg-slate-50 px-2.5 py-2 dark:bg-slate-100/70">
       <p className="text-[10px] font-semibold tracking-wide text-slate-500 uppercase">{label}</p>
-      <p className={`mt-0.5 font-display text-base font-bold tabular-nums ${tone || "text-slate-900 dark:text-slate-100"}`}>
+      <p className={`mt-0.5 font-display text-base font-bold tabular-nums ${tone || "text-slate-900 dark:text-slate-900"}`}>
         {value}
       </p>
     </div>
@@ -71,11 +71,11 @@ function HandoverList({ items, total, kind }) {
           return (
             <li
               key={item.event_id}
-              className="flex items-start justify-between gap-3 rounded-lg border border-slate-100 px-2.5 py-2 dark:border-slate-800"
+              className="flex items-start justify-between gap-3 rounded-lg border border-slate-100 px-2.5 py-2 dark:border-slate-200/70"
             >
               <div className="min-w-0">
                 <p
-                  className={`truncate text-xs font-semibold text-slate-900 dark:text-slate-100 ${
+                  className={`truncate text-xs font-semibold text-slate-900 dark:text-slate-900 ${
                     household?.masked ? "italic" : ""
                   }`}
                 >
@@ -211,16 +211,16 @@ export function BarangayDetailPopup({
     <div
       ref={cardRef}
       tabIndex={-1}
-      className="cvo-barangay-card absolute z-[600] flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl outline-none focus-visible:outline-2 focus-visible:outline-brand-700 dark:border-slate-700 dark:bg-slate-900"
+      className="cvo-barangay-card absolute z-[600] flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl outline-none focus-visible:outline-2 focus-visible:outline-brand-700 dark:border-slate-200 dark:bg-slate-100"
       style={style}
       role="dialog"
       aria-labelledby={titleId}
       data-testid="barangay-detail-popup"
     >
-      <header className="flex items-start justify-between gap-3 border-b border-slate-100 px-4 py-3 dark:border-slate-800">
+      <header className="flex items-start justify-between gap-3 border-b border-slate-100 px-4 py-3 dark:border-slate-200/70">
         <div className="min-w-0">
           <p className="text-[10px] font-semibold tracking-wide text-slate-500 uppercase">Barangay</p>
-          <h2 id={titleId} className="truncate font-display text-sm font-bold text-slate-900 dark:text-slate-100">
+          <h2 id={titleId} className="truncate font-display text-sm font-bold text-slate-900 dark:text-slate-900">
             {name}
           </h2>
           {row?.population !== null && row?.population !== undefined && (
@@ -233,7 +233,7 @@ export function BarangayDetailPopup({
           type="button"
           onClick={onClose}
           aria-label="Close barangay details"
-          className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700 dark:hover:bg-slate-800 dark:hover:text-slate-100"
+          className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700 dark:hover:bg-slate-200/70 dark:hover:text-slate-100"
         >
           <span aria-hidden="true" className="text-xl leading-none">
             ×
@@ -277,7 +277,7 @@ export function BarangayDetailPopup({
         )}
 
         {state.status === "ready" && !recorded && (
-          <p className="mt-4 rounded-lg bg-slate-50 px-3 py-4 text-xs text-slate-600 dark:bg-slate-800/60 dark:text-slate-300">
+          <p className="mt-4 rounded-lg bg-slate-50 px-3 py-4 text-xs text-slate-600 dark:bg-slate-100/70 dark:text-slate-600">
             No dispersals recorded for {name} in this period.
           </p>
         )}
@@ -309,7 +309,7 @@ export function BarangayDetailPopup({
               <div
                 role="tablist"
                 aria-label="Handovers"
-                className="flex gap-1 border-b border-slate-100 dark:border-slate-800"
+                className="flex gap-1 border-b border-slate-100 dark:border-slate-200/70"
                 onKeyDown={onTablistKeyDown}
               >
                 {TABS.map((option) => {

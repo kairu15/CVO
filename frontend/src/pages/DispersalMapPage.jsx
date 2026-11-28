@@ -653,7 +653,7 @@ export default function DispersalMapPage({ roleKey }) {
                   aria-pressed={pinView === key}
                   className={`segment-button transition ${
                     pinView === key
-                      ? "bg-brand-700 text-white"
+                      ? "bg-action text-white"
                       : "text-slate-600 hover:bg-brand-50"
                   }`}
                 >

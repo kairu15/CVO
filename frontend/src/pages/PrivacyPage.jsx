@@ -111,7 +111,7 @@ export default function PrivacyPage() {
           </section>
         </div>
 
-        <p className="mt-12 border-t border-slate-200/70 pt-6 text-xs text-slate-500 dark:border-slate-800">
+        <p className="mt-12 border-t border-slate-200/70 pt-6 text-xs text-slate-500 dark:border-slate-200/70">
           This notice covers the public website only. Last reviewed{" "}
           {new Date().getFullYear()}.
         </p>

@@ -399,7 +399,7 @@ function ConfirmInline({ title, description, confirmLabel, onCancel, onConfirm }
       <p className="font-display text-sm font-semibold text-slate-900">{title}</p>
       <p className="mt-1 text-xs text-slate-600">{description}</p>
       <div className="mt-3 flex gap-2">
-        <button type="button" onClick={onConfirm} className="btn-primary bg-red-600 text-xs hover:bg-red-700">
+        <button type="button" onClick={onConfirm} className="btn-primary bg-danger text-xs hover:bg-danger-hover">
           {confirmLabel}
         </button>
         <button type="button" onClick={onCancel} className="btn-secondary text-xs">

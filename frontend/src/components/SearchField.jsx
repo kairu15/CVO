@@ -59,7 +59,7 @@ export function SearchField({
             type="button"
             onClick={() => onChange("")}
             aria-label="Clear search"
-            className="absolute top-1/2 right-1.5 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-brand-700 dark:hover:bg-slate-800 dark:hover:text-slate-100"
+            className="absolute top-1/2 right-1.5 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-brand-700 dark:hover:bg-slate-200/70 dark:hover:text-slate-100"
           >
             <Icon name="close" className="h-3.5 w-3.5" />
           </button>

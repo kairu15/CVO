@@ -1,4 +1,4 @@
-import { Suspense, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { getRole, roleFromPath, roleLabel } from "../config/roles";
@@ -11,18 +11,49 @@ import { SkeletonList } from "./Skeleton";
 import { useSiteConfig } from "../hooks/useSiteConfig";
 import { usePresenceHeartbeat } from "../hooks/usePresenceHeartbeat";
 
+/** Desktop rail width preference. Absent means expanded. */
+const COLLAPSED_KEY = "cvo.sidebarCollapsed";
+
+/** Matches the drawer's exit animation in index.css. */
+const DRAWER_EXIT_MS = 180;
+
+function readCollapsed() {
+  try {
+    return localStorage.getItem(COLLAPSED_KEY) === "1";
+  } catch {
+    return false; // storage blocked (private mode) — start expanded
+  }
+}
+
 /**
  * Shared shell for every role dashboard: role-conditional sidebar, top header
  * and a content area. Only the sidebar contents and header label change
- * between roles, which keeps the four dashboards feeling like one system.
+ * between roles, which keeps the dashboards feeling like one system.
  *
  * The shell describes the dashboard being *viewed* rather than the user's own
  * role, because an all access account can be looking at any of them.
+ *
+ * Two navigation modes, split at `lg` (1024px):
+ *  - Desktop/landscape tablet: a fixed rail that the user can collapse to
+ *    icons only. The choice persists in localStorage and the content column
+ *    eases between the two widths, so nothing jumps or overlaps.
+ *  - Phone/portrait tablet: an off-canvas drawer. It is hidden until the
+ *    header's menu button opens it, carries the FULL labelled navigation, and
+ *    closes on a link, the backdrop, the close button or Escape. Background
+ *    scrolling is locked while it is open.
+ *
+ * The collapsed state is deliberately desktop-only: the drawer always renders
+ * expanded, because an icon-only rail is a poor primary navigation on a phone.
  */
 export function DashboardLayout() {
   const { user } = useAuth();
   const location = useLocation();
-  const [drawerPath, setDrawerPath] = useState(null);
+  const [collapsed, setCollapsed] = useState(readCollapsed);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [drawerClosing, setDrawerClosing] = useState(false);
+  const closingRef = useRef(false);
+  const closeTimer = useRef(null);
+  const openedPath = useRef(null);
 
   // The admin-configured inactivity window (System Settings → Session). Null
   // until the public site config loads, in which case the guard keeps its own
@@ -35,9 +66,90 @@ export function DashboardLayout() {
   // (`user` becomes null) without any other wiring.
   usePresenceHeartbeat(Boolean(user));
 
-  // The drawer is only "open" for the route it was opened on, so navigating
-  // (including with the browser back button) closes it without an effect.
-  const drawerOpen = drawerPath === location.pathname;
+  // Persist the rail preference across reloads. Best-effort: private mode may
+  // block storage without breaking the toggle for this session.
+  useEffect(() => {
+    try {
+      localStorage.setItem(COLLAPSED_KEY, collapsed ? "1" : "0");
+    } catch {
+      // ignore
+    }
+  }, [collapsed]);
+
+  const openDrawer = useCallback(() => {
+    window.clearTimeout(closeTimer.current);
+    closingRef.current = false;
+    setDrawerClosing(false);
+    openedPath.current = location.pathname;
+    setDrawerOpen(true);
+  }, [location.pathname]);
+
+  const closeDrawer = useCallback(
+    (animated = true) => {
+      if (closingRef.current) return;
+
+      if (!animated) {
+        setDrawerOpen(false);
+        setDrawerClosing(false);
+        return;
+      }
+
+      closingRef.current = true;
+      setDrawerClosing(true);
+      closeTimer.current = window.setTimeout(() => {
+        closingRef.current = false;
+        setDrawerClosing(false);
+        setDrawerOpen(false);
+      }, DRAWER_EXIT_MS);
+    },
+    [],
+  );
+
+  // A route change from outside the drawer (browser back, programmatic
+  // navigation) must not leave a modal drawer — and its scroll lock — behind.
+  // Link clicks set `closingRef` first, so their animated close is preserved.
+  useEffect(() => {
+    if (!drawerOpen || closingRef.current) return;
+    if (openedPath.current === location.pathname) return;
+    setDrawerOpen(false);
+  }, [location.pathname, drawerOpen]);
+
+  // Lock the page behind the drawer, and close on Escape while it is open.
+  // Kept until the exit animation ends so the page cannot scroll underneath.
+  useEffect(() => {
+    if (!drawerOpen) return undefined;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    function onKeyDown(event) {
+      if (event.key === "Escape") closeDrawer();
+    }
+
+    document.addEventListener("keydown", onKeyDown);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [drawerOpen, closeDrawer]);
+
+  // Rotating to landscape or crossing the desktop breakpoint with the drawer
+  // open would hide it through CSS while the body stayed locked.
+  useEffect(() => {
+    if (typeof window.matchMedia !== "function") return undefined;
+
+    const media = window.matchMedia("(min-width: 1024px)");
+
+    function onChange(event) {
+      if (event.matches) closeDrawer(false);
+    }
+
+    media.addEventListener("change", onChange);
+    return () => media.removeEventListener("change", onChange);
+  }, [closeDrawer]);
+
+  useEffect(() => () => window.clearTimeout(closeTimer.current), []);
 
   const activeRole = roleFromPath(location.pathname) ?? user?.role;
   const config = getRole(activeRole);
@@ -52,33 +164,51 @@ export function DashboardLayout() {
     : roleLabel(user?.role);
 
   return (
-    <div className="min-h-screen lg:pl-72">
-      {/* Desktop sidebar */}
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-72 border-r border-slate-200/70 lg:block">
+    <div
+      className={`cvo-shell min-h-screen ${collapsed ? "lg:pl-20" : "lg:pl-72"}`}
+    >
+      {/* Desktop rail — expanded (icons + labels) or collapsed (icons only). */}
+      <aside
+        id="app-sidebar"
+        className={`fixed inset-y-0 left-0 z-40 hidden border-r border-slate-200/70 lg:block ${
+          collapsed ? "w-20" : "w-72"
+        }`}
+      >
         <DashboardSidebar
           userRole={user?.role}
           activeRole={activeRole}
           permissions={user?.permissions}
+          collapsed={collapsed}
+          onToggleCollapse={() => setCollapsed((previous) => !previous)}
         />
       </aside>
 
-      {/* Mobile drawer */}
+      {/* Mobile drawer: full labels, solid rail, semi-transparent backdrop. */}
       {drawerOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden">
-          {/* Click-away surface. Keyboard users get the drawer's own close
-              button instead, so this stays out of the tab order. */}
+        <div className="fixed inset-0 z-50 overflow-hidden lg:hidden">
+          {/* Click-away surface. Keyboard users get the close button and
+              Escape instead, so this stays out of the tab order. */}
           <div
             aria-hidden="true"
-            onClick={() => setDrawerPath(null)}
-            className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm dark:bg-black/60"
+            onClick={() => closeDrawer()}
+            className={`absolute inset-0 bg-slate-900/50 dark:bg-black/65 ${
+              drawerClosing ? "cvo-drawer-backdrop--closing" : "cvo-drawer-backdrop"
+            }`}
           />
-          <div className="absolute inset-y-0 left-0 w-72 max-w-[85%] shadow-panel">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Navigation"
+            className={`absolute inset-y-0 left-0 w-72 max-w-[85vw] shadow-panel ${
+              drawerClosing ? "cvo-drawer--closing" : "cvo-drawer"
+            }`}
+          >
             <DashboardSidebar
               userRole={user?.role}
               activeRole={activeRole}
               permissions={user?.permissions}
-              onNavigate={() => setDrawerPath(null)}
-              onClose={() => setDrawerPath(null)}
+              onNavigate={() => closeDrawer()}
+              onClose={() => closeDrawer()}
             />
           </div>
         </div>
@@ -88,7 +218,7 @@ export function DashboardLayout() {
         <DashboardHeader
           title={title}
           subtitle={subtitle}
-          onOpenSidebar={() => setDrawerPath(location.pathname)}
+          onOpenSidebar={openDrawer}
         />
         <main className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8">
           <OfflineBanner />

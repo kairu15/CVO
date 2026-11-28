@@ -267,6 +267,20 @@
 }
 
 /*
+ * Scrollbars (application-wide).
+ *
+ * A muted gray-green thumb on a transparent track: present enough to grab,
+ * quiet enough not to compete with the content. The WebKit rules below set the
+ * 6px width in Chrome/Edge/Safari; Firefox cannot size a scrollbar past its
+ * "thin" step, so it gets the same colours through the standard properties
+ * (see the @supports block at the end of this file).
+ */
+:root {
+  --scrollbar-thumb: #a9bdb1;
+  --scrollbar-thumb-hover: #8aa596;
+}
+
+/*
  * Dark equivalents of the light background/ink/surface colors.
  *
  * Only the NEUTRAL and near-white tokens are re-pointed. The brand/earth
@@ -338,6 +352,11 @@
 
   --color-danger: #c93a34;
   --color-danger-hover: #d94d46;
+
+  /* Scrollbar thumb: a pale sage at low opacity, so it stays visible on the
+     card (#101e18) and the page (#0a1510) without becoming a bright rail. */
+  --scrollbar-thumb: rgb(186 209 196 / 0.26);
+  --scrollbar-thumb-hover: rgb(186 209 196 / 0.44);
 }
 
 /* Dark-only brand adjustments. The light ramps above stay untouched so
@@ -2258,10 +2277,10 @@
    Everything below is scoped to the rail and driven by --sidebar-* variables,
    measured against the rail background:
 
-     inactive label  #c6dace on #0e2019   10.1:1  AAA
+     inactive label  #c6dace on #0e2019   11.6:1  AAA
      inactive icon   #96b5a2 on #0e2019    6.7:1  AA
-     group label     #82a08e on #0e2019    5.2:1  AA
-     active label    #ffffff on #223b2c   12.8:1  AAA
+     group label     #82a08e on #0e2019    5.9:1  AA
+     active label    #ffffff on #1d352a   11.8:1  AAA
 
    The rail also restores a literal white for `--color-white`, because the
    theme re-points that token to a panel colour; without it, `bg-white/10`
@@ -2277,10 +2296,11 @@
   --sidebar-text-strong: #ffffff;
   --sidebar-icon: #a5c4b3;
   --sidebar-label: #8fae9c;
-  --sidebar-hover: rgb(255 255 255 / 0.08);
-  --sidebar-active: rgb(255 255 255 / 0.13);
-  --sidebar-active-edge: rgb(255 255 255 / 0.16);
+  --sidebar-hover: rgb(255 255 255 / 0.07);
+  --sidebar-active: rgb(226 241 231 / 0.14);
+  --sidebar-active-edge: rgb(255 255 255 / 0.14);
   --sidebar-accent: #e2f1e7;
+  --sidebar-well: rgb(0 0 0 / 0.12);
 
   background: var(--sidebar-bg);
   color: var(--sidebar-text);
@@ -2292,39 +2312,167 @@
   --sidebar-text: #c6dace;
   --sidebar-icon: #96b5a2;
   --sidebar-label: #82a08e;
-  --sidebar-hover: rgb(255 255 255 / 0.07);
-  --sidebar-active: rgb(255 255 255 / 0.11);
-  --sidebar-active-edge: rgb(255 255 255 / 0.14);
+  --sidebar-hover: rgb(255 255 255 / 0.06);
+  --sidebar-active: rgb(143 208 172 / 0.13);
+  --sidebar-active-edge: rgb(143 208 172 / 0.2);
   --sidebar-accent: #8fd0ac;
+  --sidebar-well: rgb(0 0 0 / 0.18);
 }
 
 .cvo-sidebar__divider {
   border-color: var(--sidebar-border);
 }
 
-.cvo-sidebar__label {
-  padding: 0.375rem 0.75rem 0.25rem;
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.12em;
+/* ---------------------------------------------------------------------------
+   Header — logo, wordmark and the signed-in role.
+   ------------------------------------------------------------------------- */
+.cvo-sidebar__header {
+  background: color-mix(in oklab, #000 6%, transparent);
+}
+
+/* Scoped to the rail so the shared Brand keeps its public/landing sizes. */
+.cvo-sidebar__brand img {
+  height: 2.25rem;
+  width: 2.25rem;
+  border-radius: 0.625rem;
+}
+
+.cvo-sidebar__brand > span > span:first-child {
+  font-size: 0.8125rem;
+  letter-spacing: 0.005em;
+}
+
+.cvo-sidebar__brand > span > span:last-child {
+  margin-top: 0.0625rem;
+  font-size: 0.6875rem;
+  color: rgb(255 255 255 / 0.68);
+}
+
+/* ---------------------------------------------------------------------------
+   Scroll area.
+   The scrollbar itself is the global one (see the "Scrollbars" section): the
+   rail only needs to stop a scroll gesture from chaining to the page.
+   ------------------------------------------------------------------------- */
+.cvo-sidebar__scroll {
+  overscroll-behavior: contain;
+}
+
+/* ---------------------------------------------------------------------------
+   Dashboard switcher — a recessed control, visually apart from navigation.
+   ------------------------------------------------------------------------- */
+.cvo-sidebar__switcher {
+  margin-bottom: 1rem;
+  border: 1px solid var(--sidebar-border);
+  border-radius: 0.875rem;
+  background: var(--sidebar-well);
+  padding: 0.375rem;
+}
+
+.cvo-sidebar__switcher-label {
+  padding: 0.25rem 0.5rem 0.375rem;
+  font-size: 0.5625rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  line-height: 1;
   text-transform: uppercase;
   color: var(--sidebar-label);
+}
+
+.cvo-sidebar__switch-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cvo-sidebar__link--switch {
+  gap: 0.5rem;
+  min-height: 2rem;
+  border-radius: 0.625rem;
+  padding: 0.4375rem 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.cvo-sidebar__link--switch .cvo-sidebar__icon {
+  height: 1rem;
+  width: 1rem;
+}
+
+/* The switcher uses the tinted pill as its "current" cue, not the nav bar. */
+.cvo-sidebar__link--switch[aria-current="page"]::before {
+  display: none;
+}
+
+.cvo-sidebar__switch-check {
+  margin-left: auto;
+  height: 0.875rem;
+  width: 0.875rem;
+  flex: none;
+  color: var(--sidebar-accent);
+}
+
+/* ---------------------------------------------------------------------------
+   Navigation groups and items.
+   ------------------------------------------------------------------------- */
+.cvo-sidebar__nav {
+  display: flex;
+  flex-direction: column;
+}
+
+.cvo-sidebar__group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cvo-sidebar__group + .cvo-sidebar__group {
+  margin-top: 1rem;
+}
+
+/* The closing Notifications band gets a rule instead of a label. */
+.cvo-sidebar__group--tail {
+  margin-top: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--sidebar-border);
+}
+
+.cvo-sidebar__group-label {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  margin: 0.125rem 0 0.375rem;
+  padding: 0 0.75rem;
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  color: var(--sidebar-label);
+}
+
+.cvo-sidebar__group-label::after {
+  content: "";
+  height: 1px;
+  flex: 1 1 auto;
+  background: var(--sidebar-border);
 }
 
 .cvo-sidebar__link {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  border-radius: 0.75rem;
-  padding: 0.5625rem 0.75rem;
-  font-size: 0.875rem;
+  gap: 0.6875rem;
+  min-height: 2.25rem;
+  border-radius: 0.625rem;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.8125rem;
   font-weight: 500;
-  line-height: 1.25;
+  line-height: 1.2;
   color: var(--sidebar-text);
   transition:
-    background-color 150ms ease,
-    color 150ms ease;
+    background-color 140ms ease,
+    color 140ms ease,
+    box-shadow 140ms ease;
 }
 
 .cvo-sidebar__link:hover {
@@ -2344,13 +2492,14 @@
   font-weight: 600;
 }
 
-/* Left accent bar: a second, non-colour cue for the current page. */
+/* Short accent bar: a second, non-colour cue for the current page. It sits
+   just inside the pill so it reads as an indicator, not a border. */
 .cvo-sidebar__link[aria-current="page"]::before {
   content: "";
   position: absolute;
   top: 50%;
-  left: 0;
-  height: 1.125rem;
+  left: 0.375rem;
+  height: 1rem;
   width: 3px;
   border-radius: 9999px;
   background: var(--sidebar-accent);
@@ -2359,9 +2508,10 @@
 
 .cvo-sidebar__icon {
   flex: none;
-  height: 1.25rem;
-  width: 1.25rem;
+  height: 1.125rem;
+  width: 1.125rem;
   color: var(--sidebar-icon);
+  transition: color 140ms ease;
 }
 
 .cvo-sidebar__link:hover .cvo-sidebar__icon,
@@ -2382,8 +2532,9 @@
 }
 
 .cvo-sidebar__link--boxed {
-  border: 1px solid var(--sidebar-active-edge);
-  background: color-mix(in oklab, var(--sidebar-text) 6%, transparent);
+  margin-bottom: 1rem;
+  border: 1px solid var(--sidebar-border);
+  background: var(--sidebar-well);
 }
 
 .cvo-sidebar__link--muted {
@@ -2407,9 +2558,239 @@
   color: var(--sidebar-text);
 }
 
+/* ---------------------------------------------------------------------------
+   Footer — pinned logout, separated from the scrolling list.
+   ------------------------------------------------------------------------- */
+.cvo-sidebar__footer {
+  padding: 0.625rem 0.75rem;
+  border-top: 1px solid var(--sidebar-border);
+  background: color-mix(in oklab, #000 6%, transparent);
+}
+
+.cvo-sidebar__logout {
+  width: 100%;
+  min-height: 2.25rem;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.cvo-sidebar__logout:hover {
+  background: var(--sidebar-hover);
+  color: var(--sidebar-text-strong);
+}
+
+/* ---------------------------------------------------------------------------
+   Collapse toggle
+   --------------------------------------------------------------------------- */
+.cvo-sidebar__toggle {
+  display: inline-flex;
+  height: 2rem;
+  width: 2rem;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--sidebar-border);
+  border-radius: 0.5rem;
+  background: var(--sidebar-well);
+  color: var(--sidebar-icon);
+  transition:
+    background-color 140ms ease,
+    color 140ms ease;
+}
+
+.cvo-sidebar__toggle:hover {
+  background: var(--sidebar-hover);
+  color: var(--sidebar-text-strong);
+}
+
+.cvo-sidebar__toggle:focus-visible {
+  outline: 2px solid var(--sidebar-accent);
+  outline-offset: 2px;
+}
+
+/* Under the seal when collapsed: the expand affordance stays in view. */
+.cvo-sidebar__collapse-bar {
+  display: flex;
+  justify-content: center;
+  flex: none;
+  padding: 0.375rem;
+  border-bottom: 1px solid var(--sidebar-border);
+  background: color-mix(in oklab, #000 6%, transparent);
+}
+
+/* ---------------------------------------------------------------------------
+   Collapsed rail — icons only
+   ---------------------------------------------------------------------------
+   Width itself is the layout's concern (`w-20`); everything here removes the
+   text while keeping icons, active state and hit areas aligned on the same
+   centre line.
+   ------------------------------------------------------------------------- */
+.cvo-sidebar--collapsed .cvo-sidebar__brand > span,
+.cvo-sidebar--collapsed .cvo-sidebar__switcher-label,
+.cvo-sidebar--collapsed .cvo-sidebar__switch-check,
+.cvo-sidebar--collapsed .cvo-sidebar__group-label,
+.cvo-sidebar--collapsed .cvo-sidebar__link-label,
+.cvo-sidebar--collapsed .cvo-sidebar__chip,
+.cvo-sidebar--collapsed .cvo-sidebar__badge,
+.cvo-sidebar--collapsed .cvo-sidebar__link .sr-only {
+  display: none;
+}
+
+.cvo-sidebar--collapsed .cvo-sidebar__scroll {
+  padding-inline: 0.5rem;
+}
+
+.cvo-sidebar--collapsed .cvo-sidebar__switcher {
+  padding: 0.25rem;
+}
+
+.cvo-sidebar--collapsed .cvo-sidebar__link {
+  justify-content: center;
+  gap: 0;
+  width: 2.75rem;
+  margin-inline: auto;
+  padding: 0.5625rem;
+}
+
+.cvo-sidebar--collapsed .cvo-sidebar__link--switch {
+  min-height: 2rem;
+  padding: 0.375rem;
+}
+
+.cvo-sidebar--collapsed .cvo-sidebar__link--boxed {
+  margin-bottom: 0.75rem;
+}
+
+/* Section headings are gone, so a hairline carries the grouping instead. */
+.cvo-sidebar--collapsed .cvo-sidebar__group + .cvo-sidebar__group {
+  margin-top: 0.5rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--sidebar-border);
+}
+
+.cvo-sidebar--collapsed .cvo-sidebar__footer {
+  padding: 0.5rem;
+}
+
+.cvo-sidebar--collapsed .cvo-sidebar__logout {
+  justify-content: center;
+  gap: 0;
+  width: 2.75rem;
+  margin-inline: auto;
+  padding: 0.5625rem;
+}
+
+/* ---------------------------------------------------------------------------
+   Icon tooltip (collapsed rail only; portalled to <body>)
+   ------------------------------------------------------------------------- */
+.cvo-sidebar__tooltip {
+  position: fixed;
+  z-index: 80;
+  transform: translateY(-50%);
+  padding: 0.375rem 0.625rem;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  border-radius: 0.5rem;
+  background: #0a1712;
+  box-shadow: 0 10px 30px -12px rgb(0 0 0 / 0.65);
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: cvo-tooltip-in 120ms ease-out both;
+}
+
+@keyframes cvo-tooltip-in {
+  from {
+    opacity: 0;
+    transform: translate(-3px, -50%);
+  }
+  to {
+    opacity: 1;
+    transform: translate(0, -50%);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Shell width transition + mobile drawer motion
+   ------------------------------------------------------------------------- */
+.cvo-shell {
+  transition: padding-left 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#app-sidebar {
+  transition: width 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes cvo-drawer-in {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes cvo-drawer-out {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes cvo-backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes cvo-backdrop-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+.cvo-drawer {
+  animation: cvo-drawer-in 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.cvo-drawer--closing {
+  animation: cvo-drawer-out 180ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+.cvo-drawer-backdrop {
+  animation: cvo-backdrop-in 200ms ease-out both;
+}
+
+.cvo-drawer-backdrop--closing {
+  animation: cvo-backdrop-out 180ms ease-in both;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .cvo-sidebar__link {
+  .cvo-sidebar__link,
+  .cvo-sidebar__icon,
+  .cvo-sidebar__toggle,
+  .cvo-shell,
+  #app-sidebar {
     transition: none;
+  }
+
+  .cvo-sidebar__tooltip,
+  .cvo-drawer,
+  .cvo-drawer--closing,
+  .cvo-drawer-backdrop,
+  .cvo-drawer-backdrop--closing {
+    animation: none;
   }
 }
 
@@ -2539,4 +2920,50 @@
    sitting on top of the series it is meant to highlight. */
 .dark .recharts-tooltip-cursor {
   fill: rgb(255 255 255 / 0.06);
+}
+
+/* ============================================================================
+   Scrollbars — application-wide
+   ----------------------------------------------------------------------------
+   Applies to the page, the dashboard sidebar, table wrappers, dropdowns,
+   drawers, textareas and the map panel: every native scroll container inherits
+   the same 6px thumb and transparent track. Unlayered so component utilities
+   cannot widen it again.
+
+   Chrome/Edge/Safari take the WebKit pseudo-elements. Firefox has no part
+   selectors, so it gets `thin` plus the same colours through the standard
+   properties — deliberately behind a @supports test, because Chrome honours
+   `scrollbar-width` by switching to the native bar and ignoring the 6px size.
+   ========================================================================= */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  border-radius: 9999px;
+  background-color: var(--scrollbar-thumb);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--scrollbar-thumb-hover);
+}
+
+/* No stepper arrows on Windows' classic scrollbars. */
+::-webkit-scrollbar-button {
+  display: none;
+  height: 0;
+  width: 0;
+}
+
+@supports (-moz-appearance: none) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) transparent;
+  }
 }

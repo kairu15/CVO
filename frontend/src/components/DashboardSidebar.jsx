@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { NavLink } from "react-router-dom";
 import { dashboardsFor, getRole, roleLabel, visibleNav } from "../config/roles";
 import { useUnreadNotificationsCount } from "../api/queries";
@@ -27,6 +28,13 @@ import { LogoutConfirmDialog } from "./LogoutConfirmDialog";
  * `onClose` is only passed by the mobile drawer, which needs its own dismiss
  * button because the drawer covers all but a sliver of the screen.
  *
+ * Desktop rail: `collapsed` hides labels, group headings and the switcher
+ * caption, leaving the same icons and active state. A fixed-position tooltip
+ * (rendered in a portal, so the scroll container cannot clip it) returns each
+ * label on hover OR focus; an `aria-label` keeps the icon-only links named for
+ * assistive tech. `onToggleCollapse` is only supplied by the desktop instance,
+ * so the mobile drawer is always fully labelled.
+ *
  * Styling: the rail is dark in BOTH themes, so its colours come from the
  * scoped `.cvo-sidebar` variables in index.css rather than from the brand
  * ramp. Brand-100/-200 are surface tints in dark mode; using them for rail
@@ -40,8 +48,11 @@ export function DashboardSidebar({
   permissions = [],
   onNavigate,
   onClose,
+  collapsed = false,
+  onToggleCollapse,
 }) {
   const [confirming, setConfirming] = useState(false);
+  const [tip, setTip] = useState(null);
   const logoutButtonRef = useRef(null);
 
   const config = getRole(activeRole);
@@ -54,10 +65,62 @@ export function DashboardSidebar({
   const { data: unreadNotifications = 0 } = useUnreadNotificationsCount();
   const badgeCounts = { notifications: unreadNotifications };
 
+  /**
+   * Tooltip props for the icon-only state. In expanded mode this is empty, so
+   * accessible names keep coming from the visible label. `aria-controls` on
+   * the toggle only makes sense for the desktop rail, which owns `#app-sidebar`.
+   */
+  function tipProps(label) {
+    if (!collapsed) return {};
+
+    return {
+      "aria-label": label,
+      onMouseEnter: (event) => {
+        const rect = event.currentTarget.getBoundingClientRect();
+        const rail = event.currentTarget.closest(".cvo-sidebar");
+        const left = rail ? rail.getBoundingClientRect().right + 10 : rect.right + 10;
+        setTip({ label, top: rect.top + rect.height / 2, left });
+      },
+      onMouseLeave: () => setTip(null),
+      onFocus: (event) => {
+        const rect = event.currentTarget.getBoundingClientRect();
+        const rail = event.currentTarget.closest(".cvo-sidebar");
+        const left = rail ? rail.getBoundingClientRect().right + 10 : rect.right + 10;
+        setTip({ label, top: rect.top + rect.height / 2, left });
+      },
+      onBlur: () => setTip(null),
+    };
+  }
+
+  function toggleCollapsed() {
+    setTip(null);
+    onToggleCollapse?.();
+  }
+
   return (
-    <div className="cvo-sidebar flex h-full flex-col">
-      <div className="cvo-sidebar__divider flex h-16 shrink-0 items-center justify-between gap-2 border-b px-5">
-        <Brand subtitle={roleLabel(userRole)} onBrand />
+    <div
+      className={`cvo-sidebar flex h-full flex-col${
+        collapsed ? " cvo-sidebar--collapsed" : ""
+      }`}
+    >
+      <div
+        className={`cvo-sidebar__header cvo-sidebar__divider flex h-16 shrink-0 items-center gap-2 border-b ${
+          collapsed ? "justify-center px-2" : "justify-between px-4"
+        }`}
+      >
+        <Brand className="cvo-sidebar__brand" subtitle={roleLabel(userRole)} onBrand />
+        {onToggleCollapse && !collapsed && (
+          <button
+            type="button"
+            onClick={toggleCollapsed}
+            aria-label="Collapse sidebar"
+            aria-expanded="true"
+            aria-controls="app-sidebar"
+            className="cvo-sidebar__toggle"
+          >
+            <Icon name="arrow-left" className="h-4 w-4" />
+          </button>
+        )}
         {onClose && (
           <button
             type="button"
@@ -70,13 +133,33 @@ export function DashboardSidebar({
         )}
       </div>
 
-      <div className="flex-1 overflow-y-auto px-3 py-4">
+      {/* Collapsed rail keeps the expand affordance visible under the seal. */}
+      {onToggleCollapse && collapsed && (
+        <div className="cvo-sidebar__collapse-bar">
+          <button
+            type="button"
+            onClick={toggleCollapsed}
+            aria-label="Expand sidebar"
+            aria-expanded="false"
+            aria-controls="app-sidebar"
+            className="cvo-sidebar__toggle"
+            {...tipProps("Expand sidebar")}
+          >
+            <Icon name="arrow-right" className="h-4 w-4" />
+          </button>
+        </div>
+      )}
+
+      <div
+        className="cvo-sidebar__scroll flex-1 overflow-y-auto px-3 pt-3 pb-4"
+        onScroll={() => setTip(null)}
+      >
         {switchable.length > 1 && (
-          <div className="mb-4 rounded-xl border border-white/10 bg-white/5 p-2">
-            <p className="cvo-sidebar__label px-2">
+          <div className="cvo-sidebar__switcher">
+            <p className="cvo-sidebar__switcher-label">
               All access · {switchable.length} dashboards
             </p>
-            <ul className="mt-1 space-y-0.5">
+            <ul className="cvo-sidebar__switch-list">
               {switchable.map((key) => {
                 const role = getRole(key);
 
@@ -85,15 +168,15 @@ export function DashboardSidebar({
                     <NavLink
                       to={role.path}
                       onClick={onNavigate}
-                      className="cvo-sidebar__link cvo-sidebar__link--sm"
+                      className="cvo-sidebar__link cvo-sidebar__link--switch"
+                      {...tipProps(role.shortLabel)}
                     >
                       <Icon name={role.icon} className="cvo-sidebar__icon" />
-                      <span className="truncate">{role.shortLabel}</span>
+                      <span className="cvo-sidebar__link-label truncate">
+                        {role.shortLabel}
+                      </span>
                       {key === activeRole && (
-                        <Icon
-                          name="check"
-                          className="ml-auto h-3.5 w-3.5 shrink-0 text-[var(--sidebar-accent)]"
-                        />
+                        <Icon name="check" className="cvo-sidebar__switch-check" />
                       )}
                     </NavLink>
                   </li>
@@ -107,22 +190,32 @@ export function DashboardSidebar({
           <NavLink
             to={owningDashboard.path}
             onClick={onNavigate}
-            className="cvo-sidebar__link cvo-sidebar__link--sm cvo-sidebar__link--boxed mb-4"
+            className="cvo-sidebar__link cvo-sidebar__link--sm cvo-sidebar__link--boxed"
+            {...tipProps(`Back to my ${owningDashboard.shortLabel} dashboard`)}
           >
             <Icon name="arrow-left" className="cvo-sidebar__icon" />
-            Back to my {owningDashboard.shortLabel} dashboard
+            <span className="cvo-sidebar__link-label truncate">
+              Back to my {owningDashboard.shortLabel} dashboard
+            </span>
           </NavLink>
         )}
 
-        <nav aria-label="Dashboard" className="space-y-3">
+        <nav aria-label="Dashboard" className="cvo-sidebar__nav">
           {nav.map((band, bandIndex) => (
-            <div key={band.group ?? `band-${bandIndex}`} className="space-y-1">
+            <div
+              key={band.group ?? `band-${bandIndex}`}
+              className={`cvo-sidebar__group${
+                !band.group && bandIndex > 0 ? " cvo-sidebar__group--tail" : ""
+              }`}
+            >
               {/* Named group header; ungrouped bands (Overview, the closing
                   row) render without one. */}
-              {band.group && <p className="cvo-sidebar__label">{band.group}</p>}
+              {band.group && <p className="cvo-sidebar__group-label">{band.group}</p>}
 
               {band.items.map((item) => {
                 const badgeCount = item.badge ? badgeCounts[item.badge] ?? 0 : 0;
+                const tipLabel =
+                  badgeCount > 0 ? `${item.label} (${badgeCount} unread)` : item.label;
 
                 return item.to ? (
                   <NavLink
@@ -136,16 +229,19 @@ export function DashboardSidebar({
                        they stay lit on their own sub-routes. */
                     end={item.to === config?.path}
                     className="cvo-sidebar__link"
+                    {...tipProps(tipLabel)}
                   >
                     {({ isActive }) => (
                       <>
                         <Icon name={item.icon} className="cvo-sidebar__icon" />
-                        <span className="truncate">{item.label}</span>
+                        <span className="cvo-sidebar__link-label truncate">
+                          {item.label}
+                        </span>
                         {badgeCount > 0 && !isActive && (
                           <>
                             <span
                               aria-hidden="true"
-                              className="ml-auto grid h-5 min-w-5 shrink-0 place-items-center rounded-full bg-danger px-1.5 text-[10px] font-bold text-white"
+                              className="cvo-sidebar__badge ml-auto grid h-5 min-w-5 shrink-0 place-items-center rounded-full bg-danger px-1.5 text-[10px] font-bold text-white"
                             >
                               {badgeCount > 9 ? "9+" : badgeCount}
                             </span>
@@ -160,9 +256,12 @@ export function DashboardSidebar({
                     key={item.label}
                     className="cvo-sidebar__link cvo-sidebar__link--muted cursor-not-allowed"
                     title="This module has not been built yet"
+                    {...tipProps(`${item.label} (coming soon)`)}
                   >
                     <Icon name={item.icon} className="cvo-sidebar__icon" />
-                    <span className="truncate">{item.label}</span>
+                    <span className="cvo-sidebar__link-label truncate">
+                      {item.label}
+                    </span>
                     <span className="cvo-sidebar__chip">Soon</span>
                   </span>
                 );
@@ -172,17 +271,36 @@ export function DashboardSidebar({
         </nav>
       </div>
 
-      <div className="cvo-sidebar__divider shrink-0 border-t p-3">
+      <div className="cvo-sidebar__footer shrink-0">
         <button
           ref={logoutButtonRef}
           type="button"
-          onClick={() => setConfirming(true)}
-          className="cvo-sidebar__link w-full font-semibold"
+          onClick={() => {
+            setTip(null);
+            setConfirming(true);
+          }}
+          className="cvo-sidebar__link cvo-sidebar__logout"
+          {...tipProps("Log out")}
         >
           <Icon name="logout" className="cvo-sidebar__icon" />
-          Log out
+          <span className="cvo-sidebar__link-label">Log out</span>
         </button>
       </div>
+
+      {/* Portal: a fixed tooltip inside the rail's scroll container would still
+          be clipped by its overflow on some browsers. */}
+      {tip &&
+        createPortal(
+          <div
+            role="tooltip"
+            aria-hidden="true"
+            className="cvo-sidebar__tooltip"
+            style={{ top: `${tip.top}px`, left: `${tip.left}px` }}
+          >
+            {tip.label}
+          </div>,
+          document.body,
+        )}
 
       <LogoutConfirmDialog
         open={confirming}

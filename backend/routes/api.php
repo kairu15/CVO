@@ -9,6 +9,7 @@ use App\Http\Controllers\AnimalHealthController;
 use App\Http\Controllers\AnimalTypeController;
 use App\Http\Controllers\AnnouncementController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\BackupController;
 use App\Http\Controllers\BarangayController;
 use App\Http\Controllers\BeneficiaryController;
 use App\Http\Controllers\CaseNoteController;
@@ -755,6 +756,55 @@ Route::prefix('v1')->middleware(['auth:sanctum', TrackUserActivity::class])->gro
         Route::get('/activity-logs/{id}', [ActivityLogController::class, 'show'])
             ->whereNumber('id')
             ->middleware('permission:view_activity_logs')->name('api.admin.activity-logs.show');
+
+        // Backup & Recovery. Reads are gated by backups.view; every mutating
+        // action has its own capability and a throttle. Passwords and the
+        // backup passphrase are accepted only in request bodies, never echoed.
+        Route::prefix('backups')->group(function (): void {
+            Route::get('/', [BackupController::class, 'index'])
+                ->middleware('permission:backups.view')->name('api.admin.backups');
+            Route::post('/run', [BackupController::class, 'run'])
+                ->middleware(['permission:backups.create', 'throttle:6,1,backup-run'])
+                ->name('api.admin.backups.run');
+            Route::get('/settings', [BackupController::class, 'settings'])
+                ->middleware('permission:backups.view')->name('api.admin.backups.settings');
+            Route::patch('/settings', [BackupController::class, 'updateSettings'])
+                ->middleware(['permission:backups.manage_settings', 'throttle:10,1,backup-settings'])
+                ->name('api.admin.backups.settings.update');
+            Route::post('/integrity/run', [BackupController::class, 'runIntegrity'])
+                ->middleware(['permission:backups.create', 'throttle:6,1,integrity-run'])
+                ->name('api.admin.backups.integrity.run');
+            Route::get('/findings', [BackupController::class, 'findings'])
+                ->middleware('permission:backups.view')->name('api.admin.backups.findings');
+            Route::patch('/findings/{finding}/review', [BackupController::class, 'review'])
+                ->middleware(['permission:backups.create', 'throttle:20,1,integrity-review'])
+                ->name('api.admin.backups.findings.review');
+            Route::post('/upload/init', [BackupController::class, 'uploadInit'])
+                ->middleware(['permission:backups.restore', 'throttle:6,1,backup-upload'])
+                ->name('api.admin.backups.upload.init');
+            Route::post('/upload/{upload}/chunk', [BackupController::class, 'uploadChunk'])
+                ->middleware(['permission:backups.restore', 'throttle:120,1,backup-chunk'])
+                ->name('api.admin.backups.upload.chunk');
+            Route::post('/upload/{upload}/complete', [BackupController::class, 'uploadComplete'])
+                ->middleware(['permission:backups.restore', 'throttle:6,1,backup-upload-complete'])
+                ->name('api.admin.backups.upload.complete');
+            Route::get('/{backup}', [BackupController::class, 'show'])
+                ->middleware('permission:backups.view')->name('api.admin.backups.show');
+            Route::get('/{backup}/download', [BackupController::class, 'download'])
+                ->middleware(['permission:backups.download', 'throttle:6,1,backup-download'])
+                ->name('api.admin.backups.download');
+            Route::post('/{backup}/verify', [BackupController::class, 'verify'])
+                ->middleware(['permission:backups.create', 'throttle:6,1,backup-verify'])
+                ->name('api.admin.backups.verify');
+            Route::patch('/{backup}/keep', [BackupController::class, 'keep'])
+                ->middleware('permission:backups.create')->name('api.admin.backups.keep');
+            Route::delete('/{backup}', [BackupController::class, 'destroy'])
+                ->middleware(['permission:backups.create', 'throttle:6,1,backup-delete'])
+                ->name('api.admin.backups.destroy');
+            Route::post('/{backup}/restore', [BackupController::class, 'restore'])
+                ->middleware(['permission:backups.restore', 'throttle:3,1,backup-restore'])
+                ->name('api.admin.backups.restore');
+        });
 
         // Offline sync conflicts — the admin audit view of conflicts logged
         // by field staff (reuses the audit-trail permission; it is the same

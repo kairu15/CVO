@@ -78,7 +78,22 @@ run_as_app php artisan storage:link >/dev/null 2>&1 || true
 
 # -----------------------------------------------------------------------------
 # 5. Migrations
+#
+# Take a verified backup before any deploy that has pending migrations. This
+# ordering is the whole point: a failed migration must still leave the last
+# good state recoverable. No passphrase means backups are disabled and the
+# deploy proceeds (with the warning), matching the feature's opt-in rule.
 # -----------------------------------------------------------------------------
+if [ "${APP_ENV:-production}" = "production" ] && [ -n "${BACKUP_PASSPHRASE:-}" ]; then
+    if run_as_app php artisan migrate:status 2>/dev/null | grep -qi 'Pending'; then
+        log "Pending migrations — creating a pre-deploy backup"
+        if ! run_as_app php artisan backup:run --type=full --no-upload; then
+            log "ERROR: pre-deploy backup failed; refusing to run migrations"
+            exit 1
+        fi
+    fi
+fi
+
 log "Running migrations"
 run_as_app php artisan migrate --force
 

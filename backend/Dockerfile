@@ -53,6 +53,7 @@ RUN apk add --no-cache \
         freetype-dev \
         sqlite-dev \
         su-exec \
+        mariadb-client \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
     && docker-php-ext-install -j"$(nproc)" \
         pdo_mysql \
@@ -159,6 +160,9 @@ COPY backend/ .
 RUN composer dump-autoload --optimize --no-interaction
 
 RUN mkdir -p \
+        storage/app/backups \
+        storage/app/private \
+        storage/app/public \
         storage/framework/cache/data \
         storage/framework/sessions \
         storage/framework/views \
@@ -207,6 +211,9 @@ RUN composer dump-autoload \
         --classmap-authoritative \
         --no-interaction \
     && mkdir -p \
+        storage/app/backups \
+        storage/app/private \
+        storage/app/public \
         storage/framework/cache/data \
         storage/framework/sessions \
         storage/framework/views \

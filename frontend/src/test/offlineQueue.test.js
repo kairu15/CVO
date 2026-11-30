@@ -4,7 +4,9 @@ import {
   createMemoryStore,
   discard,
   enqueue,
+  exportPending,
   flushQueue,
+  importPending,
   getQueue,
   isNetworkError,
   markPending,
@@ -50,6 +52,25 @@ describe("offlineQueue", () => {
   beforeEach(() => {
     vi.resetAllMocks();
     __setStoreForTests(createMemoryStore());
+  });
+
+  it("exports pending data encrypted and re-imports it without duplicating rows", async () => {
+    await enqueue(note(1));
+    await enqueue(note(2));
+
+    const blob = await exportPending("local-export-passphrase");
+    const text = await blob.text();
+    expect(text).not.toContain("note 1");
+
+    await discard((await getQueue())[0].id);
+    await discard((await getQueue())[0].id);
+    expect(await getQueue()).toEqual([]);
+
+    const result = await importPending({ text: async () => text }, "local-export-passphrase");
+    expect(result.imported).toBe(2);
+    expect((await getQueue()).map((row) => row.label)).toEqual(["note 1", "note 2"]);
+
+    await expect(importPending({ text: async () => text }, "wrong-passphrase")).rejects.toThrow();
   });
 
   it("keeps queued submissions in insertion order", async () => {

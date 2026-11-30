@@ -336,6 +336,7 @@ class FieldVisitController extends Controller
         $previous = $visit->photos()->latest('id')->first();
         if ($previous) {
             Storage::disk('secure')->delete($previous->image_path);
+            app(\App\Services\Backup\FileLedger::class)->forget('secure', $previous->image_path);
             $previous->delete();
         }
 
@@ -444,6 +445,7 @@ class FieldVisitController extends Controller
 
         if ($photo) {
             Storage::disk('secure')->delete($photo->image_path);
+            app(\App\Services\Backup\FileLedger::class)->forget('secure', $photo->image_path);
             $photo->delete();
 
             $this->audit->log($request->user(), 'field_visit_photo_deleted', $photo);

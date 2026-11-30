@@ -98,6 +98,33 @@ services:
       SEED_ACCOUNT_PASSWORD: ${SEED_ACCOUNT_PASSWORD:-}
       # Never seed staff accounts in production unless explicitly asked.
       RUN_SEEDERS: ${RUN_SEEDERS:-false}
+      # Backups are encrypted at rest; an empty passphrase disables backup
+      # creation and restore rather than writing readable archives.
+      BACKUP_PASSPHRASE: ${BACKUP_PASSPHRASE:-}
+      BACKUP_DISKS: ${BACKUP_DISKS:-local}
+      BACKUP_SCHEDULE_ENABLED: ${BACKUP_SCHEDULE_ENABLED:-true}
+      BACKUP_FULL_CRON: ${BACKUP_FULL_CRON:-}
+      BACKUP_DATABASE_CRON: ${BACKUP_DATABASE_CRON:-}
+      BACKUP_VERIFY_CRON: ${BACKUP_VERIFY_CRON:-}
+      INTEGRITY_CHECK_CRON: ${INTEGRITY_CHECK_CRON:-}
+      BACKUP_KEEP_DAILY: ${BACKUP_KEEP_DAILY:-7}
+      BACKUP_KEEP_WEEKLY: ${BACKUP_KEEP_WEEKLY:-4}
+      BACKUP_KEEP_MONTHLY: ${BACKUP_KEEP_MONTHLY:-12}
+      BACKUP_MIN_FREE_MB: ${BACKUP_MIN_FREE_MB:-512}
+      BACKUP_KEEP_VERIFIED_DAYS: ${BACKUP_KEEP_VERIFIED_DAYS:-365}
+      BACKUP_MAX_UPLOAD_MB: ${BACKUP_MAX_UPLOAD_MB:-2048}
+      BACKUP_UPLOAD_CHUNK_MB: ${BACKUP_UPLOAD_CHUNK_MB:-8}
+      BACKUP_SCRATCH_DB_USERNAME: ${BACKUP_SCRATCH_DB_USERNAME:-}
+      BACKUP_SCRATCH_DB_PASSWORD: ${BACKUP_SCRATCH_DB_PASSWORD:-}
+      INTEGRITY_ROW_DROP_PERCENT: ${INTEGRITY_ROW_DROP_PERCENT:-20}
+      INTEGRITY_ALERT_THROTTLE_MINUTES: ${INTEGRITY_ALERT_THROTTLE_MINUTES:-360}
+    volumes:
+      # Uploaded photos/signatures/avatars and the backups volume live outside
+      # the container so `docker compose up --build` cannot erase them.
+      # `backup_storage` is deliberately a SEPARATE volume from the database.
+      - app_storage:/var/www/html/storage/app
+      - app_logs:/var/www/html/storage/logs
+      - backup_storage:/var/www/html/storage/app/backups
     depends_on:
       db:
         condition: service_healthy
@@ -149,6 +176,9 @@ services:
 
 volumes:
   db_data:
+  app_storage:
+  app_logs:
+  backup_storage:
 
 networks:
   cvo:

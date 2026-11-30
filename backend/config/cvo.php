@@ -318,4 +318,67 @@ return [
     |
     */
     'archive_retention_days' => (int) env('CVO_ARCHIVE_RETENTION_DAYS', 90),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Backup, restore and integrity
+    |--------------------------------------------------------------------------
+    |
+    | BACKUP_PASSPHRASE is intentionally read only from the environment. It is
+    | never written to the database, logs, tests, manifest, or repository.
+    | Empty disables backup creation/restore instead of producing unreadable
+    | (or worse, unencrypted) archives.
+    |
+    | BACKUP_DISKS is a comma-separated list; `local` is always the verified
+    | first copy. Any other name must be a disk defined in config/filesystems
+    | (the shipped `s3` disk is the no-extra-dependency remote option).
+    */
+    'backup' => [
+        'passphrase' => env('BACKUP_PASSPHRASE', ''),
+        'storage_path' => env('BACKUP_STORAGE_PATH', storage_path('app/backups')),
+        'disks' => array_values(array_filter(array_map(
+            'trim',
+            explode(',', (string) env('BACKUP_DISKS', 'local')),
+        ))),
+        'schedule_enabled' => filter_var(env('BACKUP_SCHEDULE_ENABLED', true), FILTER_VALIDATE_BOOL),
+        // Empty (common in compose files that pass optional vars) must fall
+        // back to the default rather than producing an invalid cron string.
+        'full_cron' => env('BACKUP_FULL_CRON') ?: '0 2 * * *',
+        'database_cron' => env('BACKUP_DATABASE_CRON') ?: '0 */6 * * *',
+        'verify_cron' => env('BACKUP_VERIFY_CRON') ?: '0 3 * * 1',
+        'integrity_cron' => env('INTEGRITY_CHECK_CRON') ?: '15 2 * * *',
+        'timezone' => 'Asia/Manila',
+        'retention' => [
+            'daily' => (int) env('BACKUP_KEEP_DAILY', 7),
+            'weekly' => (int) env('BACKUP_KEEP_WEEKLY', 4),
+            'monthly' => (int) env('BACKUP_KEEP_MONTHLY', 12),
+            'floor' => 3,
+        ],
+        'dump_binary' => env('BACKUP_DUMP_BINARY', ''),
+        'mysql_binary' => env('BACKUP_MYSQL_BINARY', ''),
+        'max_upload_mb' => (int) env('BACKUP_MAX_UPLOAD_MB', 2048),
+        'chunk_mb' => (int) env('BACKUP_UPLOAD_CHUNK_MB', 8),
+        'min_free_mb' => (int) env('BACKUP_MIN_FREE_MB', 512),
+        'keep_verified_days' => (int) env('BACKUP_KEEP_VERIFIED_DAYS', 365),
+        'row_drop_threshold_percent' => (float) env('INTEGRITY_ROW_DROP_PERCENT', 20),
+        'alert_throttle_minutes' => (int) env('INTEGRITY_ALERT_THROTTLE_MINUTES', 360),
+        'file_roots' => [
+            'private' => storage_path('app/private'),
+            'public' => storage_path('app/public'),
+        ],
+        // Never include the backup volume or ephemeral framework caches in a
+        // file backup. The secure disk lives under app/private/secure.
+        'excluded_paths' => [
+            storage_path('app/private/backups'),
+            storage_path('app/backups'),
+        ],
+        'scratch_database_prefix' => 'cvo_verify_',
+        // Optional privileged account used ONLY for the weekly scratch
+        // restore test. It needs CREATE/DROP and full access to the throwaway
+        // schema; the live DB user intentionally does not. Empty falls back to
+        // the live credentials (which will refuse the test without grants).
+        'scratch_username' => env('BACKUP_SCRATCH_DB_USERNAME', ''),
+        'scratch_password' => env('BACKUP_SCRATCH_DB_PASSWORD', ''),
+        'app_version' => env('APP_VERSION', 'dev'),
+    ],
 ];

@@ -548,6 +548,206 @@ export async function flushQueue() {
 }
 
 /**
+ * Export the pending queue as an encrypted-at-rest file.
+ *
+ * The user supplies a local passphrase for this file only; it is never sent to
+ * the server, stored in IndexedDB, or reused as BACKUP_PASSPHRASE. Photos are
+ * embedded as data URLs so a single export is self-contained.
+ *
+ * @returns {Promise<Blob>}
+ */
+export async function exportPending(passphrase) {
+  if (!passphrase || passphrase.length < 8) {
+    throw new Error("Use at least 8 characters for the pending-data passphrase.");
+  }
+
+  const items = await getQueue();
+  const serializable = [];
+
+  for (const item of items) {
+    const copy = { ...item };
+    if (item.photo?.blob instanceof Blob) {
+      copy.photo = {
+        ...item.photo,
+        blob: await blobToDataUrl(item.photo.blob),
+        __dataUrl: true,
+      };
+    }
+    serializable.push(copy);
+  }
+
+  const plain = new TextEncoder().encode(JSON.stringify({
+    format: "cvo-offline-queue/1",
+    createdAt: new Date().toISOString(),
+    items: serializable,
+  }));
+
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const key = await queueKey(passphrase, salt);
+  const ciphertext = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, plain);
+
+  return new Blob([JSON.stringify({
+    format: "cvo-offline-queue-encrypted/1",
+    salt: bytesToBase64(salt),
+    iv: bytesToBase64(iv),
+    data: bytesToBase64(new Uint8Array(ciphertext)),
+  })], { type: "application/json" });
+}
+
+/**
+ * Import a previously exported pending queue. Imported items are new queue
+ * rows with status pending; existing conflict checking still runs on replay,
+ * so a stale edit parks as a conflict rather than overwriting silently.
+ * Duplicate rows (same kind, createdAt and serverId) are skipped.
+ */
+export async function importPending(file, passphrase) {
+  const envelope = JSON.parse(await file.text());
+  if (envelope?.format !== "cvo-offline-queue-encrypted/1") {
+    throw new Error("This is not a CVO pending-data export.");
+  }
+
+  let plain;
+  try {
+    const key = await queueKey(passphrase, base64ToBytes(envelope.salt));
+    const clear = await crypto.subtle.decrypt(
+      { name: "AES-GCM", iv: base64ToBytes(envelope.iv) },
+      key,
+      base64ToBytes(envelope.data),
+    );
+    plain = JSON.parse(new TextDecoder().decode(clear));
+  } catch {
+    throw new Error("Wrong passphrase or damaged pending-data file.");
+  }
+
+  if (plain?.format !== "cvo-offline-queue/1" || !Array.isArray(plain.items)) {
+    throw new Error("The pending-data file has an unsupported format.");
+  }
+
+  const existing = await getQueue();
+  const seen = new Set(existing.map(queueFingerprint));
+  let imported = 0;
+  let skipped = 0;
+
+  for (const raw of plain.items) {
+    if (!raw || !raw.kind || typeof raw.payload !== "object") {
+      skipped += 1;
+      continue;
+    }
+    const fingerprint = queueFingerprint(raw);
+    if (seen.has(fingerprint)) {
+      skipped += 1;
+      continue;
+    }
+
+    let photo = raw.photo ?? null;
+    if (photo?.__dataUrl && typeof photo.blob === "string") {
+      photo = { ...photo, blob: dataUrlToBlob(photo.blob), __dataUrl: undefined };
+    }
+
+    await backing().add({
+      kind: raw.kind,
+      mode: raw.mode === "update" ? "update" : "create",
+      payload: raw.payload,
+      photo,
+      serverId: raw.serverId ?? null,
+      label: raw.label ?? null,
+      userId: raw.userId ?? null,
+      status: "pending",
+      error: null,
+      attempts: 0,
+      resolve: null,
+      conflict: null,
+      createdAt: raw.createdAt ?? new Date().toISOString(),
+    });
+    seen.add(fingerprint);
+    imported += 1;
+  }
+
+  notify();
+  return { imported, skipped };
+}
+
+/** Pending items older than N days or a nearly-full origin trigger a warning. */
+export async function queueHealth(maxAgeDays = 3) {
+  const items = await getQueue();
+  const oldest = items.reduce((min, item) => {
+    const time = new Date(item.createdAt).getTime();
+    return Number.isFinite(time) ? Math.min(min, time) : min;
+  }, Date.now());
+  const ageDays = items.length ? (Date.now() - oldest) / 86_400_000 : 0;
+  let usage = null;
+
+  try {
+    const estimate = await navigator.storage?.estimate?.();
+    if (estimate?.quota) usage = estimate.usage / estimate.quota;
+  } catch {
+    // Storage estimate is optional.
+  }
+
+  return {
+    count: items.length,
+    ageDays,
+    old: ageDays >= maxAgeDays,
+    nearFull: usage !== null && usage >= 0.85,
+    usage,
+  };
+}
+
+async function queueKey(passphrase, salt) {
+  const material = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(passphrase),
+    "PBKDF2",
+    false,
+    ["deriveKey"],
+  );
+
+  return crypto.subtle.deriveKey(
+    { name: "PBKDF2", salt, iterations: 210000, hash: "SHA-256" },
+    material,
+    { name: "AES-GCM", length: 256 },
+    false,
+    ["encrypt", "decrypt"],
+  );
+}
+
+function queueFingerprint(item) {
+  return `${item.kind}|${item.createdAt}|${item.serverId ?? ""}|${JSON.stringify(item.payload ?? {})}`;
+}
+
+function blobToDataUrl(blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(blob);
+  });
+}
+
+function dataUrlToBlob(dataUrl) {
+  const [header, payload] = dataUrl.split(",");
+  const mime = /data:([^;]+)/.exec(header)?.[1] ?? "application/octet-stream";
+  const binary = atob(payload);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  return new Blob([bytes], { type: mime });
+}
+
+function bytesToBase64(bytes) {
+  let binary = "";
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary);
+}
+
+function base64ToBytes(value) {
+  const binary = atob(String(value ?? ""));
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  return bytes;
+}
+
+/**
  * Resolve a detected conflict.
  *
  * - "overwrite": keep the technician's offline version (last-write-wins). The

@@ -84,17 +84,23 @@ class PublicDocumentController extends Controller
     {
         $file = $request->file('file');
 
+        $path = $file->store('public-documents');
+
         $document = PublicDocument::create([
             'title' => $request->validated('title'),
             'description' => $request->validated('description'),
             'category' => $request->validated('category'),
             'disk' => 'local',
-            'file_path' => $file->store('public-documents'),
+            'file_path' => $path,
             'original_name' => $file->getClientOriginalName(),
             'mime' => $file->getMimeType(),
             'size_bytes' => $file->getSize(),
             'published_at' => $request->boolean('published') ? now() : null,
         ]);
+
+        if ($path) {
+            app(\App\Services\Backup\FileLedger::class)->record('local', $path, PublicDocument::class, $document->id);
+        }
 
         return response()->json(['data' => $document], Response::HTTP_CREATED);
     }
@@ -127,6 +133,7 @@ class PublicDocumentController extends Controller
     public function destroy(PublicDocument $document): JsonResponse
     {
         Storage::disk($document->disk)->delete($document->file_path);
+        app(\App\Services\Backup\FileLedger::class)->forget($document->disk, $document->file_path);
         $document->delete();
 
         return response()->json([], Response::HTTP_NO_CONTENT);

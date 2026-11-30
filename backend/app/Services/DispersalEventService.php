@@ -170,6 +170,7 @@ class DispersalEventService
         $path = 'dispersal-signatures/'.strtolower(Str::random(40)).'.png';
 
         Storage::disk('secure')->put($path, $binary);
+        app(\App\Services\Backup\FileLedger::class)->record('secure', $path);
 
         return $path;
     }

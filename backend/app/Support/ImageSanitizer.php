@@ -128,10 +128,22 @@ class ImageSanitizer
             };
         }
 
-        return Storage::disk('secure')->putFileAs(
+        $path = Storage::disk('secure')->putFileAs(
             $directory,
             $file,
             strtolower(\Illuminate\Support\Str::random(40)).'.'.$extension,
         );
+
+        // Record the bytes at write time: the integrity scan can then tell a
+        // modified or missing upload from a file the app never created.
+        try {
+            app(\App\Services\Backup\FileLedger::class)->record('secure', (string) $path);
+        } catch (\Throwable $e) {
+            // A ledger hiccup must not lose a validated upload; the next
+            // integrity baseline/scan reports the file as unknown.
+            report($e);
+        }
+
+        return $path;
     }
 }

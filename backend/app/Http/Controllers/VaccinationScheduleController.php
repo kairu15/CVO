@@ -100,6 +100,7 @@ class VaccinationScheduleController extends Controller
 
         if ($vaccination->photo_path) {
             Storage::disk('secure')->delete($vaccination->photo_path);
+            app(\App\Services\Backup\FileLedger::class)->forget('secure', $vaccination->photo_path);
         }
 
         $vaccination->forceFill(['photo_path' => $path])->save();

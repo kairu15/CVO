@@ -1,4 +1,6 @@
+import { useRef } from "react";
 import { useOfflineQueue } from "../context/OfflineQueueContext";
+import { exportPending, importPending } from "../lib/offlineQueue";
 
 /**
  * The list of queued offline submissions and their state.
@@ -22,13 +24,62 @@ const ACTION =
 
 export function SyncQueueList({ className = "", emptyText = "Nothing waiting to sync." }) {
   const { online, syncing, items, retry, remove, resolveConflict } = useOfflineQueue();
+  const fileInput = useRef(null);
 
   if (items.length === 0) {
     return <li className={`text-[11px] text-slate-500 ${className}`}>{emptyText}</li>;
   }
 
+  async function exportItems() {
+    const passphrase = window.prompt("Choose a passphrase for this pending-data file (at least 8 characters). Keep it separate from the server backup passphrase.");
+    if (!passphrase) return;
+    try {
+      const blob = await exportPending(passphrase);
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `cvo-pending-${new Date().toISOString().slice(0, 10)}.cvoqueue`;
+      link.click();
+      URL.revokeObjectURL(url);
+    } catch (error) {
+      window.alert(error.message);
+    }
+  }
+
+  async function importItems(file) {
+    if (!file) return;
+    const passphrase = window.prompt("Enter the passphrase for this pending-data file.");
+    if (!passphrase) return;
+    try {
+      const result = await importPending(file, passphrase);
+      window.alert(`Imported ${result.imported} pending item(s); skipped ${result.skipped}.`);
+    } catch (error) {
+      window.alert(error.message);
+    }
+  }
+
   return (
     <>
+      <li className={`flex flex-wrap items-center gap-2 pb-1 ${className}`}>
+        <button type="button" onClick={exportItems} className={`${ACTION} text-brand-800 ring-brand-200 hover:bg-brand-50`}>
+          Export pending data
+        </button>
+        <input
+          ref={fileInput}
+          type="file"
+          accept=".cvoqueue,application/json"
+          className="sr-only"
+          onChange={(event) => {
+            const file = event.target.files?.[0];
+            event.target.value = "";
+            importItems(file);
+          }}
+        />
+        <button type="button" onClick={() => fileInput.current?.click()} className={`${ACTION} text-slate-700 ring-slate-200 hover:bg-slate-100`}>
+          Import pending data
+        </button>
+        <span className="text-[10px] text-slate-400">Encrypted locally; nothing is uploaded.</span>
+      </li>
       {items.map((item) => (
         <li key={item.id} className={`flex flex-wrap items-start gap-x-3 gap-y-1 ${className}`}>
           <div className="min-w-0 flex-1">

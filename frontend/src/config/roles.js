@@ -81,6 +81,7 @@ export const roles = {
           { label: "User Management", icon: "users", to: "/dashboard/admin/users", permission: "manage_users", crossRole: true },
           { label: "Roles & Permissions", icon: "shield", to: "/dashboard/admin/roles", permission: "manage_roles", crossRole: true },
           { label: "Archive", icon: "archive", to: "/dashboard/admin/archive", permission: "beneficiaries.archive.view", crossRole: true },
+          { label: "Backup & Recovery", icon: "shield", to: "/dashboard/admin/backups", permission: "backups.view", crossRole: true },
           { label: "Audit Trail", icon: "activity", to: "/dashboard/admin/audit", permission: "view_activity_logs", crossRole: true },
           { label: "Reports", icon: "chart", to: "/dashboard/admin/reports", permission: "view_reports", crossRole: true },
           { label: "Announcements", icon: "bell", to: "/dashboard/admin/announcements", permission: "manage_settings", crossRole: true },

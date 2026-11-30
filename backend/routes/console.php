@@ -26,3 +26,46 @@ Schedule::command('alerts:compute-smart')->dailyAt('00:30');
  * Runs in the quiet window after the nightly alert scan.
  */
 Schedule::command('archive:purge-expired')->dailyAt('02:30');
+
+/*
+ * Backup and evidence integrity. These schedules only exist when enabled;
+ * production runs `schedule:run` under supervisord (see
+ * docker/supervisord.conf), not just in development.
+ *
+ * Full backup 02:00, database-only every six hours, a weekly real
+ * restore-test, and a nightly integrity walk. Locks prevent overlap and
+ * duplicate execution when more than one scheduler is alive.
+ */
+$backupSettings = app(\App\Services\Backup\BackupSettings::class)->values();
+
+if ($backupSettings['schedule_enabled']) {
+    $timezone = (string) config('cvo.backup.timezone', 'Asia/Manila');
+
+    Schedule::command('backup:run --type=full')
+        ->cron($backupSettings['full_cron'])
+        ->timezone($timezone)
+        ->withoutOverlapping(1800)
+        ->onOneServer()
+        ->runInBackground();
+
+    Schedule::command('backup:run --type=database')
+        ->cron($backupSettings['database_cron'])
+        ->timezone($timezone)
+        ->withoutOverlapping(1800)
+        ->onOneServer()
+        ->runInBackground();
+
+    Schedule::command('backup:verify --restore-test')
+        ->cron((string) config('cvo.backup.verify_cron', '0 3 * * 1'))
+        ->timezone($timezone)
+        ->withoutOverlapping(1800)
+        ->onOneServer()
+        ->runInBackground();
+
+    Schedule::command('integrity:check')
+        ->cron((string) config('cvo.backup.integrity_cron', '15 2 * * *'))
+        ->timezone($timezone)
+        ->withoutOverlapping(900)
+        ->onOneServer()
+        ->runInBackground();
+}

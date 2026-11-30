@@ -67,6 +67,17 @@ return [
             'report' => false,
         ],
 
+        /*
+         * Encrypted backup sets. On production this path is its own named
+         * volume (backup_storage), deliberately separate from db_data so a
+         * database restore cannot overwrite the backups it may need.
+         */
+        'backups' => [
+            'driver' => 'local',
+            'root' => storage_path('app/backups'),
+            'throw' => true,
+        ],
+
         's3' => [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),

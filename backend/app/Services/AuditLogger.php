@@ -4,9 +4,11 @@ namespace App\Services;
 
 use App\Models\ActivityLog;
 use App\Models\User;
+use App\Support\AuditHashChain;
 use App\Support\SensitiveMask;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -76,7 +78,12 @@ class AuditLogger
         $context = $this->withOfflineContext($context);
 
         try {
-            ActivityLog::create([
+            // The chain lock keeps two simultaneous writers from both linking
+            // to the same predecessor. Database cache locks are atomic and
+            // work across php-fpm workers; array cache is per-process, which
+            // is sufficient in tests.
+            Cache::lock('cvo-audit-chain', 15)->block(10, function () use ($actor, $action, $target, $context, $oldValues, $newValues): void {
+                $log = ActivityLog::create([
                 'actor_id' => $actor instanceof User ? $actor->id : $actor,
                 // Identity is snapshotted beside the id: an account may be
                 // renamed or deactivated later, and a historical row must
@@ -92,7 +99,18 @@ class AuditLogger
                 'context' => $context === [] ? null : $context,
                 'old_values' => $oldValues === null || $oldValues === [] ? null : SensitiveMask::apply($oldValues),
                 'new_values' => $newValues === null || $newValues === [] ? null : SensitiveMask::apply($newValues),
-            ]);
+                ]);
+
+                $previous = ActivityLog::query()
+                    ->where('id', '<', $log->id)
+                    ->orderByDesc('id')
+                    ->value('row_hash');
+
+                $log->forceFill([
+                    'prev_hash' => $previous,
+                    'row_hash' => AuditHashChain::fromModel($log, $previous),
+                ])->saveQuietly();
+            });
         } catch (\Throwable $e) {
             report($e);
 

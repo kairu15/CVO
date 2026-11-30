@@ -286,6 +286,7 @@ class CaseNoteService
 
         if ($note->photo_path) {
             Storage::disk('secure')->delete($note->photo_path);
+            app(\App\Services\Backup\FileLedger::class)->forget('secure', $note->photo_path);
         }
 
         $note->forceFill(['photo_path' => $path])->save();

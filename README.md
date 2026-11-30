@@ -226,7 +226,7 @@ CVO/
 - **Seeding is off by default.** `RUN_SEEDERS=false` in both compose files, so a restart never recreates accounts or data. Seed once with `php artisan db:seed --force` or by setting `RUN_SEEDERS=true` for a single boot.
 - **Idempotency:** seeders use `updateOrCreate`, so re-seeding updates existing rows instead of duplicating them.
 - **Production data:** no sample beneficiaries, animals, visits, or demo accounts are created by any committed seeder. Real program data is entered by staff through the application.
-- **Backups:** the production database lives in the `db_data` volume; see [READMEProduction.md](READMEProduction.md#9-backups--data) for dump and restore commands. Take a dump before any deploy that includes migrations.
+- **Backups:** encrypted database and file backups run automatically in production, with offline `.cvobak` copies, guarded restore, and audit/file integrity checks. See [READMEProduction.md](READMEProduction.md#9-backups-recovery--integrity) and the operator runbook [docs/RECOVERY.md](docs/RECOVERY.md). Take a backup before any deploy that includes migrations.
 
 ## 9. Local development setup
 
@@ -402,6 +402,7 @@ Important groups:
 - **Mail:** `MAIL_MAILER`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS`. `MAIL_PASSWORD` is a Google App password, never committed.
 - **Seeding:** `RUN_SEEDERS`, `SEED_ACCOUNT_PASSWORD`.
 - **Security tuning:** `SECURITY_SESSION_IDLE`, `SECURITY_SESSION_ABSOLUTE`, `SECURITY_TOKEN_IDLE`, `SECURITY_TOKEN_ABSOLUTE`, lockout and upload limits (see `backend/config/security.php`).
+- **Backups / integrity:** `BACKUP_PASSPHRASE`, `BACKUP_DISKS`, `BACKUP_SCHEDULE_ENABLED`, `BACKUP_FULL_CRON`, `BACKUP_DATABASE_CRON`, `BACKUP_KEEP_*`, `BACKUP_MIN_FREE_MB`, `BACKUP_SCRATCH_DB_USERNAME` / `BACKUP_SCRATCH_DB_PASSWORD`, `INTEGRITY_*`. The passphrase is environment-only and never echoed by the UI.
 - **Geocoding:** `GEOCODING_CA_BUNDLE` for hosts without a CA bundle.
 
 ## 13. Security considerations
@@ -446,6 +447,7 @@ CVO is developed as a capstone project for the **City Veterinary Office of Bayaw
 ## 16. Documentation
 
 - [READMEProduction.md](READMEProduction.md) — production deployment, TLS, Render, backups, upgrades, troubleshooting.
+- [docs/RECOVERY.md](docs/RECOVERY.md) — encrypted backup/restore runbook, USB and bare-metal recovery, tamper investigation.
 - [backend/README.md](backend/README.md) — API structure, authentication, and endpoint groups.
 - [frontend/README.md](frontend/README.md) — SPA structure, map stack, and auth flow.
 - [mobile/README.md](mobile/README.md) — Expo setup and the field geo-tagging screen.

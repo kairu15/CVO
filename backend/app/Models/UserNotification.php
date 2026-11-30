@@ -146,6 +146,8 @@ class UserNotification extends Model
 
     public const TYPE_CLUSTER_ALERT = 'cluster-alert';
 
+    public const TYPE_INTEGRITY_FINDING = 'integrity-finding';
+
     /** Every Smart Alert type — the set the daily scan owns and reconciles. */
     public const SMART_TYPES = [
         self::TYPE_SMART_VACCINATION_OVERDUE,
@@ -166,6 +168,7 @@ class UserNotification extends Model
         self::TYPE_ANIMAL_EVENT_VOIDED,
         ...self::SMART_TYPES,
         self::TYPE_CLUSTER_ALERT,
+        self::TYPE_INTEGRITY_FINDING,
     ];
 
     /**
@@ -190,6 +193,7 @@ class UserNotification extends Model
         self::TYPE_SMART_NO_RECENT_VISIT => [self::CATEGORY_FIELD_VISITS, self::PRIORITY_HIGH],
         self::TYPE_SMART_BARANGAY_FLAG => [self::CATEGORY_MONITORING, self::PRIORITY_HIGH],
         self::TYPE_CLUSTER_ALERT => [self::CATEGORY_SECURITY, self::PRIORITY_CRITICAL],
+        self::TYPE_INTEGRITY_FINDING => [self::CATEGORY_SECURITY, self::PRIORITY_CRITICAL],
     ];
 
     protected $fillable = [

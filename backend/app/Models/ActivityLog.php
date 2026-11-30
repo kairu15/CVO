@@ -156,6 +156,19 @@ class ActivityLog extends Model
         // Feature 3 — the spatial cluster scan and its human review.
         'cluster_alert_created',
         'cluster_alert_reviewed',
+
+        // Backup, recovery and evidence integrity.
+        'backup_created',
+        'backup_verified',
+        'backup_failed',
+        'backup_uploaded',
+        'backup_uploaded_remote',
+        'backup_exported_usb',
+        'backup_restored',
+        'backup_deleted',
+        'backup_settings_updated',
+        'integrity_check',
+        'integrity_reviewed',
     ];
 
     public const UPDATED_AT = null;
@@ -173,6 +186,8 @@ class ActivityLog extends Model
         'context',
         'old_values',
         'new_values',
+        'prev_hash',
+        'row_hash',
     ];
 
     protected function casts(): array

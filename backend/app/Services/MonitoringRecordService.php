@@ -502,6 +502,7 @@ class MonitoringRecordService
         } catch (Throwable $error) {
             if ($signaturePath !== null) {
                 Storage::disk('secure')->delete($signaturePath);
+                app(\App\Services\Backup\FileLedger::class)->forget('secure', $signaturePath);
             }
 
             throw $error;
@@ -541,6 +542,7 @@ class MonitoringRecordService
             // The transaction rolled back; the file it wrote must not survive.
             if ($newPath !== null) {
                 Storage::disk('secure')->delete($newPath);
+                app(\App\Services\Backup\FileLedger::class)->forget('secure', $newPath);
             }
 
             throw $error;
@@ -549,6 +551,7 @@ class MonitoringRecordService
         // Committed: the replaced image is no longer referenced by any row.
         if ($newPath !== null && $previousPath !== null && $previousPath !== $newPath) {
             Storage::disk('secure')->delete($previousPath);
+            app(\App\Services\Backup\FileLedger::class)->forget('secure', $previousPath);
         }
 
         return $record->refresh();
@@ -590,6 +593,8 @@ class MonitoringRecordService
                 'signature' => 'The signature could not be saved. Please try again.',
             ]);
         }
+
+        app(\App\Services\Backup\FileLedger::class)->record('secure', $path);
 
         return $path;
     }

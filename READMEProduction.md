@@ -440,24 +440,137 @@ On Render: both services show **Healthy** (`/up` and `/`), and the frontend URL 
 
 ---
 
-## 9. Backups & data
+## 9. Backups, recovery & integrity
 
-All MySQL data lives in the Compose volume **`db_data`**.
+CVO ships its own encrypted backup system. The full operator runbook is
+[docs/RECOVERY.md](docs/RECOVERY.md); this section is the production summary.
 
-```bash
-# Logical dump (run on the host; requires mysql client or a container)
-docker compose --env-file .env.production -f docker-compose.prod.yml exec -T db \
-  sh -lc 'mysqldump -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" "$MYSQL_DATABASE"' \
-  > "backup-$(date +%F-%H%M).sql"
+### Data volumes
 
-# Restore
-docker compose --env-file .env.production -f docker-compose.prod.yml exec -T db \
-  sh -lc 'mysql -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" "$MYSQL_DATABASE"' < backup.sql
+| Volume | Mount | Contents |
+| --- | --- | --- |
+| `db_data` | `/var/lib/mysql` | MySQL data |
+| `app_storage` | `storage/app` | uploads, signed photos, public documents |
+| `app_logs` | `storage/logs` | Laravel logs |
+| `backup_storage` | `storage/app/backups` | encrypted local backup sets and `.cvobak` packages |
+
+`backup_storage` is separate from `app_storage` so a bad file restore cannot
+destroy the backups. All four survive `docker compose up --build`.
+
+> **Existing deployment:** older stacks had no `app_storage` volume. Before the
+> first rebuild, copy the running container's uploads to the host, start the
+> new stack, then copy them into the volume. The exact commands are in
+> [docs/RECOVERY.md §2](docs/RECOVERY.md#2-where-backups-live). Do this before
+> `up -d --build`, not after.
+
+Never run `docker compose down -v`: it deletes every volume above.
+
+### Required configuration
+
+```dotenv
+# A long office passphrase. Without it backups are disabled, never written
+# unencrypted. There is no recovery key: losing it loses every backup.
+BACKUP_PASSPHRASE=
+
+# local is always written; add a Laravel filesystem disk for an off-server copy.
+BACKUP_DISKS=local
+BACKUP_SCHEDULE_ENABLED=true
+
+# Needed only for the weekly throwaway-schema restore test. The live DB user
+# should NOT have CREATE DATABASE rights.
+BACKUP_SCRATCH_DB_USERNAME=
+BACKUP_SCRATCH_DB_PASSWORD=
 ```
 
-- Take dumps **before** every deploy that includes migrations.
-- `docker compose down` keeps `db_data`; `down -v` **destroys it** — never run `-v` in production.
-- For an external/Render database, use that provider's snapshot feature as well.
+Store the passphrase in a password manager and on paper in two separate
+physical locations. Do not put it in the repository, chat, tickets or the USB
+label. Changing it later only affects new backups; old packages still need the
+old passphrase.
+
+### Schedule
+
+Production supervisord runs the scheduler and queue worker, so these execute
+without a host cron entry. Defaults are Asia/Manila and can be changed in
+**Admin → Backup & Recovery → Settings** (restart the backend to pick up
+`.env` cron changes):
+
+| Job | Default |
+| --- | --- |
+| Full backup (database + files) | daily 02:00 |
+| Database-only | every 6 hours |
+| Scratch restore test | Monday 03:00 |
+| Integrity check | daily 02:15 |
+| Archive purge | daily 02:30, after the full backup |
+
+A pre-migration backup also runs in `backend/docker/entrypoint.sh` whenever
+`migrate:status` reports pending migrations. An empty passphrase skips it with
+a warning rather than creating a readable dump. Failed backups, verification
+(including the weekly scratch restore test) and restores email the
+administrators.
+
+### Operate
+
+```bash
+COMPOSE="docker compose --env-file .env.production -f docker-compose.prod.yml"
+
+# Full backup now, verify locally and upload to configured remote disks.
+$COMPOSE exec -T backend php artisan backup:run --type=full
+
+# Verify the newest set and restore it into a throwaway schema.
+$COMPOSE exec -T backend php artisan backup:verify --restore-test
+
+# Copy the newest verified package to a mounted USB/offline directory.
+$COMPOSE exec -T backend php artisan backup:export-usb /media/usb/cvo
+
+# Daily tamper/evidence check.
+$COMPOSE exec -T backend php artisan integrity:check
+
+# Dry-run a restore, then queue the real one from the admin page or CLI.
+$COMPOSE exec -T backend php artisan backup:restore <set-id> --database --files --dry-run
+$COMPOSE exec -T backend php artisan backup:restore <set-id> --database --files
+```
+
+The admin page `/dashboard/admin/backups` shows status, disk space, the latest
+verified set, download/upload, retention, restore confirmation (password plus
+typed `RESTORE`), and **System health** findings. Permissions are
+`backups.view`, `backups.create`, `backups.download`, `backups.restore` and
+`backups.manage_settings`.
+
+### Offline package
+
+Downloading creates `<set-id>.cvobak`, a ZIP of already encrypted parts plus
+`header.json` and `manifest.json`. The SHA-256 is shown in the UI and returned
+as `X-Backup-SHA256`; write it with the USB label. The passphrase is still
+required to decrypt it.
+
+A bare-metal recovery can import the package directly:
+
+```bash
+$COMPOSE cp ./cvo-backup-....cvobak backend:/tmp/
+$COMPOSE exec -T backend php artisan backup:restore /tmp/cvo-backup-....cvobak --database --files
+```
+
+Use the same `APP_KEY` as the original deployment. The command verifies every
+checksum, imports the set, takes a safety backup, enables maintenance mode,
+restores, migrates, clears caches and audits the result.
+
+### Retention and limits
+
+Default retention is 7 daily, 4 weekly and 12 monthly, with a hard floor of 3
+sets; a set marked **Keep** is never pruned. Pruning deletes local parts and
+remote uploads with an audit entry. Verified sets are also kept for
+`BACKUP_KEEP_VERIFIED_DAYS` (default 365).
+
+The local volume is still one failure domain until a remote disk or USB copy
+exists. Remote uploads are whole-package, not resumable; browser uploads are
+chunked. The scratch restore test needs `BACKUP_SCRATCH_DB_*` or equivalent
+MySQL grants. Integrity findings are evidence, not prevention, and CVO does
+not auto-fix tampered rows or files. See the limits in
+[docs/RECOVERY.md §10](docs/RECOVERY.md#10-limits).
+
+For an external/Render database, keep the provider's snapshots as well; the
+CVO backup is the application-consistent copy, not a replacement for the
+provider's disaster recovery.
 
 ---
 

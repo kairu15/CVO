@@ -499,6 +499,24 @@
 }
 
 /* Outline button tuned for use on top of the green overlay panel. */
+@utility btn-danger {
+  @apply inline-flex items-center justify-center gap-2 rounded-pill
+    bg-red-600 px-5 py-2.5 text-sm font-semibold text-white transition
+    hover:bg-red-700 focus-visible:outline-2 focus-visible:outline-offset-2
+    focus-visible:outline-red-400
+    disabled:cursor-not-allowed disabled:opacity-60;
+}
+
+@utility btn-icon {
+  @apply inline-flex h-8 w-8 items-center justify-center rounded-lg
+    border border-slate-200 bg-white text-slate-600 transition
+    hover:border-brand-300 hover:bg-brand-50 hover:text-brand-800
+    focus-visible:outline-2 focus-visible:outline-offset-2
+    focus-visible:outline-brand-700 disabled:cursor-not-allowed
+    disabled:opacity-40 dark:border-slate-200/60 dark:bg-slate-900/60
+    dark:text-slate-300 dark:hover:bg-slate-100/40;
+}
+
 @utility btn-on-brand {
   @apply inline-flex items-center justify-center gap-2 rounded-pill
     border-2 border-white/80 bg-transparent px-6 py-2.5 text-sm font-semibold

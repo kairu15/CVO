@@ -1,4 +1,14 @@
+import { webcrypto } from "node:crypto";
+import { TextEncoder, TextDecoder } from "node:util";
+
 import "@testing-library/jest-dom/vitest";
+
+// jsdom ships no WebCrypto; the offline queue encrypts exports at rest.
+if (!globalThis.crypto?.subtle) {
+  Object.defineProperty(globalThis, "crypto", { value: webcrypto, configurable: true });
+}
+if (!globalThis.TextEncoder) globalThis.TextEncoder = TextEncoder;
+if (!globalThis.TextDecoder) globalThis.TextDecoder = TextDecoder;
 
 // Initialise i18next so components using useTranslation resolve English
 // strings in tests, exactly as the app does on a fresh visit.

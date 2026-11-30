@@ -386,6 +386,7 @@ class BeneficiaryArchiveService
         foreach ($files as $path) {
             try {
                 Storage::disk('secure')->delete($path);
+                app(\App\Services\Backup\FileLedger::class)->forget('secure', $path);
             } catch (Throwable $exception) {
                 Log::warning('archive.file_delete_failed', ['path' => $path, 'error' => $exception->getMessage()]);
             }

@@ -204,6 +204,7 @@ class ProfileService
 
         if ($user->avatar_path) {
             Storage::disk('secure')->delete($user->avatar_path);
+            app(\App\Services\Backup\FileLedger::class)->forget('secure', $user->avatar_path);
         }
 
         $user->fill(['avatar_path' => $path])->save();
@@ -215,6 +216,7 @@ class ProfileService
     {
         if ($user->avatar_path) {
             Storage::disk('secure')->delete($user->avatar_path);
+            app(\App\Services\Backup\FileLedger::class)->forget('secure', $user->avatar_path);
             $user->fill(['avatar_path' => null])->save();
         }
 

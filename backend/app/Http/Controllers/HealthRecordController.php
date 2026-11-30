@@ -156,6 +156,7 @@ class HealthRecordController extends Controller
 
         if ($record->photo_path) {
             Storage::disk('secure')->delete($record->photo_path);
+            app(\App\Services\Backup\FileLedger::class)->forget('secure', $record->photo_path);
         }
 
         $record->forceFill(['photo_path' => $path])->save();

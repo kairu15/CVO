@@ -28,6 +28,7 @@ const PublicDocumentsPage = lazy(() => import("../pages/PublicDocumentsPage"));
 const MonitoringPage = lazy(() => import("../pages/MonitoringPage"));
 const TechnicianAssignmentsPage = lazy(() => import("../pages/TechnicianAssignmentsPage"));
 const BeneficiariesPage = lazy(() => import("../pages/BeneficiariesPage"));
+const ArchivePage = lazy(() => import("../pages/ArchivePage"));
 const UserManagementPage = lazy(() => import("../pages/UserManagementPage"));
 const ReportsPage = lazy(() => import("../pages/ReportsPage"));
 const BarangayDispersalPage = lazy(() => import("../pages/BarangayDispersalPage"));
@@ -179,6 +180,14 @@ export default function AppRoutes() {
               element={
                 <RoleRoute dashboard="admin" permission="assign_technicians">
                   <BeneficiariesPage />
+                </RoleRoute>
+              }
+            />
+            <Route
+              path="/dashboard/admin/archive"
+              element={
+                <RoleRoute dashboard="admin" permission="beneficiaries.archive.view">
+                  <ArchivePage />
                 </RoleRoute>
               }
             />

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\ArchivedOwnership;
 use Database\Factories\AnimalOwnershipEventFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -124,6 +125,14 @@ class AnimalOwnershipEvent extends Model
      */
     protected static function booted(): void
     {
+        // Archived households and their archived animals are invisible to
+        // every Eloquent read of the chain (flight path, dashboards, reports).
+        // Raw query-builder bases apply ArchivedOwnership::constrain()
+        // themselves — they do not pass through model scopes.
+        static::addGlobalScope('archive_visibility', function (Builder $query): void {
+            ArchivedOwnership::constrain($query);
+        });
+
         static::saving(function (self $event): void {
             if (! $event->exists) {
                 return;

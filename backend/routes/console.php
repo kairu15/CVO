@@ -19,3 +19,10 @@ Artisan::command('inspire', function () {
  * hand with `php artisan alerts:compute-smart`.
  */
 Schedule::command('alerts:compute-smart')->dailyAt('00:30');
+
+/*
+ * Archive retention. Households deleted more than
+ * config('cvo.archive_retention_days') ago are erased for good (0 disables).
+ * Runs in the quiet window after the nightly alert scan.
+ */
+Schedule::command('archive:purge-expired')->dailyAt('02:30');

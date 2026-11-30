@@ -55,6 +55,29 @@ class BeneficiaryPolicy
     }
 
     /**
+     * The Archive is an administrator-only surface. Requiring the role as
+     * well as the capability means a technician can never reach deleted
+     * household PII even if the capability is granted by mistake.
+     */
+    public function archiveView(User $user): bool
+    {
+        return $user->role === 'admin'
+            && $user->hasPermission('beneficiaries.archive.view');
+    }
+
+    public function archiveRestore(User $user): bool
+    {
+        return $user->role === 'admin'
+            && $user->hasPermission('beneficiaries.archive.restore');
+    }
+
+    public function archivePurge(User $user): bool
+    {
+        return $user->role === 'admin'
+            && $user->hasPermission('beneficiaries.archive.purge');
+    }
+
+    /**
      * Admin-only: attach/detach a technician.
      */
     public function assignTechnician(User $user): bool

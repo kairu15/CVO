@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { adminApi } from "../api/adminApi";
 import { useAutoRefresh } from "../api/queries";
 import { getErrorMessage } from "../api/client";
@@ -30,6 +30,7 @@ import { useBarangays } from "../hooks/useBarangays";
 import { useAnimalTypeGroups } from "../hooks/useAnimalTypes";
 import { useTechnicianOptions } from "../hooks/useTechnicianOptions";
 import { useToast } from "../context/ToastContext";
+import { useAuth } from "../context/AuthContext";
 
 /**
  * Admin "Beneficiaries" screen — the directory administrators enrol and
@@ -46,6 +47,10 @@ import { useToast } from "../context/ToastContext";
  */
 export default function BeneficiariesPage() {
   const toast = useToast();
+  const { user } = useAuth();
+  const canViewArchive = (user?.permissions ?? []).includes(
+    "beneficiaries.archive.view",
+  );
   const [params, setParams] = useSearchParams();
   const technicians = useTechnicianOptions();
   const [barangays] = useBarangays();
@@ -342,8 +347,11 @@ export default function BeneficiariesPage() {
 
       toast.success(
         failed > 0
-          ? `Deleted ${result.deleted} of ${result.deleted + failed} beneficiaries; ${failed} could not be deleted.`
-          : `Deleted ${result.deleted} ${result.deleted === 1 ? "beneficiary" : "beneficiaries"}.`,
+          ? `Moved ${result.deleted} of ${result.deleted + failed} beneficiaries to the Archive; ${failed} could not be moved.`
+          : `Moved ${result.deleted} ${result.deleted === 1 ? "beneficiary" : "beneficiaries"} to the Archive.`,
+        canViewArchive
+          ? { action: { label: "Open Archive", href: "/dashboard/admin/archive" } }
+          : undefined,
       );
     } catch (err) {
       toast.error(getErrorMessage(err));
@@ -1124,15 +1132,27 @@ export default function BeneficiariesPage() {
       >
         <div className="space-y-3 text-sm text-slate-600">
           <p>
-            This removes <strong>{selected.size}</strong> selected
+            This moves <strong>{selected.size}</strong> selected
             household{selected.size === 1 ? "" : "s"} and all associated records —
             monitoring history, health records, case notes, field visits, visit
-            photos, technician assignments and notifications.
+            photos, technician assignments and animals — to the Archive.
+            Notifications are erased and cannot be restored.
           </p>
           <p>
-            The records are archived (not erased) for the office's audit and
-            retention, and can only be restored by a database administrator.
+            Nothing is erased yet. An administrator can restore the
+            household{selected.size === 1 ? "" : "s"} from the Archive, or
+            delete {selected.size === 1 ? "it" : "them"} permanently from there.
           </p>
+          {canViewArchive && (
+            <p>
+              <Link
+                to="/dashboard/admin/archive"
+                className="font-semibold text-brand-700 underline decoration-brand-300 underline-offset-2 hover:text-brand-800"
+              >
+                Open the Archive
+              </Link>
+            </p>
+          )}
         </div>
 
         <div className="mt-5 flex justify-end gap-2">

@@ -10,7 +10,17 @@ import { ToastProvider } from "../context/ToastContext";
 // The add/edit dialog mounts auth + offline context and the map picker. Only
 // the directory is under test here, so those collaborators are stubbed.
 vi.mock("../context/AuthContext", () => ({
-  useAuth: () => ({ user: { id: 1, role: "admin" } }),
+  useAuth: () => ({
+    user: {
+      id: 1,
+      role: "admin",
+      permissions: [
+        "beneficiaries.archive.view",
+        "beneficiaries.archive.restore",
+        "beneficiaries.archive.purge",
+      ],
+    },
+  }),
 }));
 
 vi.mock("../context/OfflineQueueContext", () => ({
@@ -202,6 +212,52 @@ describe("BeneficiariesPage detail window", () => {
       await userEvent.click(within(dialog).getByRole("button", { name: "Close" }));
     });
     expect(screen.queryByRole("dialog", { name: "Beneficiary details" })).not.toBeInTheDocument();
+  });
+});
+
+describe("BeneficiariesPage archive wording", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockList();
+  });
+
+  it("moves selected households to the Archive, links there, and says so in the toast", async () => {
+    beneficiariesApi.bulkRemove.mockResolvedValue({ deleted: 2, failed_ids: [] });
+
+    renderPage();
+    await screen.findByText("Aling Nena");
+
+    await act(async () => {
+      await userEvent.click(screen.getByLabelText("Select all in Banay Banay"));
+    });
+    await act(async () => {
+      await userEvent.click(screen.getByRole("button", { name: "Delete selected" }));
+    });
+
+    const dialog = screen.getByRole("dialog");
+    expect(within(dialog).getByText(/moves/)).toHaveTextContent(
+      "This moves 2 selected households",
+    );
+    expect(within(dialog).getByRole("link", { name: "Open the Archive" })).toHaveAttribute(
+      "href",
+      "/dashboard/admin/archive",
+    );
+    expect(within(dialog).queryByText(/database administrator/)).not.toBeInTheDocument();
+
+    await act(async () => {
+      await userEvent.click(within(dialog).getByRole("button", { name: "Delete selected" }));
+    });
+
+    await waitFor(() =>
+      expect(beneficiariesApi.bulkRemove).toHaveBeenCalledWith([11, 12]),
+    );
+    expect(
+      await screen.findByText("Moved 2 beneficiaries to the Archive."),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Open Archive" })).toHaveAttribute(
+      "href",
+      "/dashboard/admin/archive",
+    );
   });
 });
 

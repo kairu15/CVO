@@ -2350,11 +2350,30 @@
 
 /* ---------------------------------------------------------------------------
    Scroll area.
-   The scrollbar itself is the global one (see the "Scrollbars" section): the
-   rail only needs to stop a scroll gesture from chaining to the page.
+
+   The rail scrolls independently from the page and the footer stays pinned,
+   but the scrollbar is hidden for a quieter surface. Hiding it does NOT hide
+   content or disable scrolling: mouse wheel, trackpad, touch, keyboard and
+   programmatic scrolling all still work, and the scroll container still
+   contains overscroll instead of moving the page behind it.
+
+   `scrollbar-width: none` covers Firefox and modern Chromium/Safari; the
+   WebKit pseudo-element covers older Safari/Chrome/Edge. `overflow-x: hidden`
+   prevents a long label from creating a second (horizontal) scrollbar; the
+   labels already truncate. The same class is used by the desktop rail and the
+   mobile drawer, so the behaviour is identical at every breakpoint.
    ------------------------------------------------------------------------- */
 .cvo-sidebar__scroll {
   overscroll-behavior: contain;
+  overflow-x: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.cvo-sidebar__scroll::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
 }
 
 /* ---------------------------------------------------------------------------

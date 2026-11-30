@@ -305,4 +305,17 @@ return [
     'analytics' => [
         'min_rate_animals' => 5,
     ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Beneficiary archive retention
+    |--------------------------------------------------------------------------
+    |
+    | How long a deleted household may stay in the Archive before the daily
+    | `archive:purge-expired` command erases it for good. 0 disables automatic
+    | purging (the Archive then only grows when an administrator erases a row
+    | by hand). The Archive page shows each row's remaining days.
+    |
+    */
+    'archive_retention_days' => (int) env('CVO_ARCHIVE_RETENTION_DAYS', 90),
 ];

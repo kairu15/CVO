@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\ActivityLogController;
+use App\Http\Controllers\ArchiveBeneficiaryController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AnalyticsController;
 use App\Http\Controllers\AnimalDispersalController;
@@ -247,6 +248,28 @@ Route::prefix('v1')->middleware(['auth:sanctum', TrackUserActivity::class])->gro
     // lineage route above.
     Route::get('beneficiaries/{id}/path', [BeneficiaryController::class, 'path'])
         ->name('api.beneficiaries.path');
+
+    /*
+     * Beneficiary Archive (recycle bin). Admin-only in the Policies as well as
+     * the capability matrix; every list/detail/action is permission-guarded.
+     * The purge carries its own throttle budget because it is destructive and
+     * requires the caller's password in the payload.
+     */
+    Route::prefix('archive/beneficiaries')->group(function (): void {
+        Route::get('/', [ArchiveBeneficiaryController::class, 'index'])
+            ->middleware('permission:beneficiaries.archive.view')
+            ->name('api.archive.beneficiaries.index');
+        Route::get('/{id}', [ArchiveBeneficiaryController::class, 'show'])
+            ->whereNumber('id')
+            ->middleware('permission:beneficiaries.archive.view')
+            ->name('api.archive.beneficiaries.show');
+        Route::post('/restore', [ArchiveBeneficiaryController::class, 'restore'])
+            ->middleware('permission:beneficiaries.archive.restore')
+            ->name('api.archive.beneficiaries.restore');
+        Route::post('/purge', [ArchiveBeneficiaryController::class, 'purge'])
+            ->middleware(['permission:beneficiaries.archive.purge', 'throttle:10,1,archive-purge'])
+            ->name('api.archive.beneficiaries.purge');
+    });
 
     // The month/year tab list for the monitoring table — must be declared
     // BEFORE the apiResource, whose {monitoring_record} binding would

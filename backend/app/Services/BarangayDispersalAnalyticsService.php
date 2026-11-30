@@ -6,6 +6,7 @@ use App\Models\AnimalOwnershipEvent;
 use App\Models\AnimalType;
 use App\Models\Barangay;
 use App\Models\User;
+use App\Support\ArchivedOwnership;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -465,9 +466,12 @@ class BarangayDispersalAnalyticsService
      */
     private function baseQuery(array $filters, array $types): Builder
     {
-        $query = DB::table('animal_ownership_events as e')
-            ->where('e.status', AnimalOwnershipEvent::STATUS_ACTIVE)
-            ->whereIn('e.event_type', $types)
+        $query = ArchivedOwnership::constrain(
+            DB::table('animal_ownership_events as e')
+                ->where('e.status', AnimalOwnershipEvent::STATUS_ACTIVE)
+                ->whereIn('e.event_type', $types),
+            'e',
+        )
             // Full-day string bounds rather than whereDate: the column reads
             // as 'Y-m-d 00:00:00' on SQLite and 'Y-m-d' on MySQL, and a range
             // comparison against both shapes stays correct while keeping the
@@ -1005,6 +1009,7 @@ class BarangayDispersalAnalyticsService
             'role' => $viewer->role,
             'min_rate_animals' => $minRateAnimals,
             'filters' => $filters,
+            'archive' => ArchivedOwnership::version(),
         ]));
     }
 }

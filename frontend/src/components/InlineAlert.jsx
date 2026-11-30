@@ -20,6 +20,12 @@ const TONES = {
     icon: "info",
     iconClass: "text-slate-400",
   },
+  warning: {
+    wrapper:
+      "border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-200/60 dark:bg-amber-100/80 dark:text-amber-900",
+    icon: "alert-circle",
+    iconClass: "text-amber-600",
+  },
 };
 
 /**
@@ -32,7 +38,7 @@ const TONES = {
  * full-width banner.
  *
  * @param {object} props
- * @param {"error"|"success"|"info"} [props.tone]
+ * @param {"error"|"success"|"info"|"warning"} [props.tone]
  * @param {string} props.message
  * @param {() => void} [props.onDismiss] renders the close button; also the
  *   callback an `autoDismiss` timer fires

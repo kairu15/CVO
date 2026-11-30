@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\AnimalOwnershipEvent;
 use App\Models\User;
+use App\Support\ArchivedOwnership;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -447,7 +448,13 @@ class DispersalMapService
             ->selectRaw("count(*) as total, coalesce(max(id), 0) as max_id, coalesce(max(updated_at), '') as updated_at")
             ->first();
 
-        return sprintf('%d:%d:%s', (int) ($row->total ?? 0), (int) ($row->max_id ?? 0), (string) ($row->updated_at ?? ''));
+        return sprintf(
+            '%d:%d:%s:%s',
+            (int) ($row->total ?? 0),
+            (int) ($row->max_id ?? 0),
+            (string) ($row->updated_at ?? ''),
+            ArchivedOwnership::version(),
+        );
     }
 
     /**
@@ -512,8 +519,11 @@ class DispersalMapService
      */
     private function scopedEvents(): Builder
     {
-        return DB::table('animal_ownership_events as e')
-            ->where('e.status', AnimalOwnershipEvent::STATUS_ACTIVE);
+        return ArchivedOwnership::constrain(
+            DB::table('animal_ownership_events as e')
+                ->where('e.status', AnimalOwnershipEvent::STATUS_ACTIVE),
+            'e',
+        );
     }
 
     private function cacheKey(User $viewer, Carbon $date, string $mode, ?string $animalType, string $version): string

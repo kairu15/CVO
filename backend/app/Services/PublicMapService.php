@@ -40,7 +40,11 @@ class PublicMapService
      */
     public function summary(): array
     {
-        return Cache::remember(self::CACHE_KEY, now()->addMinutes(5), fn (): array => $this->build());
+        return Cache::remember(
+            self::CACHE_KEY.':'.\App\Support\ArchivedOwnership::version(),
+            now()->addMinutes(5),
+            fn (): array => $this->build(),
+        );
     }
 
     /**

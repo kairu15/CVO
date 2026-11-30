@@ -53,7 +53,7 @@ class DashboardService
     public function overview(User $viewer): array
     {
         return Cache::remember(
-            'dashboard:admin:v1',
+            'dashboard:admin:v1:' . \App\Support\ArchivedOwnership::version(),
             self::CACHE_SECONDS,
             fn (): array => $this->build($viewer),
         );

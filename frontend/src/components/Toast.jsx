@@ -150,6 +150,14 @@ function ToastCard({ toast, onDismiss }) {
         </p>
         <p className="mt-0.5 text-sm leading-snug text-slate-600">
           {toast.message}
+          {toast.action && (
+            <a
+              href={toast.action.href}
+              className="mt-1 block font-semibold text-brand-700 underline decoration-brand-300 underline-offset-2 hover:text-brand-800 dark:text-brand-800"
+            >
+              {toast.action.label}
+            </a>
+          )}
         </p>
       </div>
 

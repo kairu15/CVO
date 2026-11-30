@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
  * The one effective next-due date for a household's current vaccination
@@ -12,6 +13,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class VaccinationScheduleOverride extends Model
 {
+    use SoftDeletes;
     protected $fillable = [
         'beneficiary_id',
         'next_due_on',

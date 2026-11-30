@@ -76,6 +76,15 @@ class Beneficiary extends Model
     }
 
     /**
+     * The administrator who moved this household to the Archive. Null for
+     * rows deleted before archive metadata existed and for system purges.
+     */
+    public function deletedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'deleted_by')->withTrashed();
+    }
+
+    /**
      * The technician currently assigned to monitor this beneficiary.
      */
     public function technician(): BelongsTo

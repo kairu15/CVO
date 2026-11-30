@@ -100,6 +100,13 @@ export function ToastProvider({ children }) {
 
       const id = ++nextId.current;
       const duration = resolveDuration(variant, options);
+      const action =
+        options && typeof options === "object" && options.action?.href
+          ? {
+              label: String(options.action.label ?? "Open"),
+              href: String(options.action.href),
+            }
+          : null;
 
       setToasts((prev) => {
         // Coalesce an identical visible message instead of stacking a second
@@ -109,7 +116,7 @@ export function ToastProvider({ children }) {
         );
 
         return [
-          { id, variant, message: text, duration, leaving: false },
+          { id, variant, message: text, duration, action, leaving: false },
           ...withoutDuplicate,
         ].slice(0, MAX_QUEUE);
       });

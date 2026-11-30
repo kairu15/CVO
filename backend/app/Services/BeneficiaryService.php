@@ -467,10 +467,14 @@ class BeneficiaryService
      * they cannot be soft-deleted without a re-insert collision. They are
      * transient events and are deleted outright.
      */
-    public function deleteBeneficiary(User $actor, Beneficiary $beneficiary): void
+    public function deleteBeneficiary(User $actor, Beneficiary $beneficiary): string
     {
-        DB::transaction(function () use ($beneficiary): void {
+        $batch = (string) \Illuminate\Support\Str::uuid();
+        $deletedBy = $actor->id;
+
+        DB::transaction(function () use ($actor, $beneficiary, $batch, $deletedBy): void {
             $beneficiaryId = $beneficiary->id;
+            $deletedAt = now();
 
             // Collect the ids first: once the rows are soft-deleted the
             // default scope can no longer see them.
@@ -482,17 +486,30 @@ class BeneficiaryService
                 ->where('beneficiary_id', $beneficiaryId)
                 ->pluck('id');
 
-            // Photos hang off a VISIT, not off the beneficiary.
+            // Photos hang off a VISIT, not off the beneficiary. Only LIVE rows
+            // are stamped: a photo deleted earlier keeps its own timestamp and
+            // will not come back with this household's batch.
             if ($visitIds->isNotEmpty()) {
-                FieldVisitPhoto::query()->whereIn('field_visit_id', $visitIds)->delete();
+                FieldVisitPhoto::query()
+                    ->whereIn('field_visit_id', $visitIds)
+                    ->whereNull('deleted_at')
+                    ->update([
+                        'deleted_at' => $deletedAt,
+                        'deletion_batch' => $batch,
+                        'deleted_by' => $deletedBy,
+                    ]);
             }
 
-            FieldVisitPlan::query()->where('beneficiary_id', $beneficiaryId)->delete();
-            FieldVisit::query()->where('beneficiary_id', $beneficiaryId)->delete();
-            HealthRecord::query()->where('beneficiary_id', $beneficiaryId)->delete();
-            Vaccination::query()->where('beneficiary_id', $beneficiaryId)->delete();
-            VaccinationScheduleOverride::query()->where('beneficiary_id', $beneficiaryId)->delete();
-            CaseNote::query()->where('beneficiary_id', $beneficiaryId)->delete();
+            foreach ([FieldVisitPlan::class, FieldVisit::class, HealthRecord::class, Vaccination::class, VaccinationScheduleOverride::class, CaseNote::class] as $model) {
+                $model::query()
+                    ->where('beneficiary_id', $beneficiaryId)
+                    ->whereNull('deleted_at')
+                    ->update([
+                        'deleted_at' => $deletedAt,
+                        'deletion_batch' => $batch,
+                        'deleted_by' => $deletedBy,
+                    ]);
+            }
 
             // A dispersal event can touch this household as the recipient, as
             // the parent whose animal produced the offspring, or as the
@@ -503,12 +520,43 @@ class BeneficiaryService
                         ->orWhere('parent_beneficiary_id', $beneficiaryId)
                         ->orWhere('new_beneficiary_id', $beneficiaryId);
                 })
-                ->delete();
+                ->whereNull('deleted_at')
+                ->update([
+                    'deleted_at' => $deletedAt,
+                    'deletion_batch' => $batch,
+                    'deleted_by' => $deletedBy,
+                ]);
 
             // The household's whole monitoring history.
-            MonitoringRecord::query()->where('beneficiary_id', $beneficiaryId)->delete();
+            MonitoringRecord::query()
+                ->where('beneficiary_id', $beneficiaryId)
+                ->whereNull('deleted_at')
+                ->update([
+                    'deleted_at' => $deletedAt,
+                    'deletion_batch' => $batch,
+                    'deleted_by' => $deletedBy,
+                ]);
 
-            TechnicianAssignment::query()->where('beneficiary_id', $beneficiaryId)->delete();
+            TechnicianAssignment::query()
+                ->where('beneficiary_id', $beneficiaryId)
+                ->whereNull('deleted_at')
+                ->update([
+                    'deleted_at' => $deletedAt,
+                    'deletion_batch' => $batch,
+                    'deleted_by' => $deletedBy,
+                ]);
+
+            // Animals the household still owns leave the map/analytics with
+            // it. Animals that already moved on are deliberately untouched,
+            // and ownership events are never rewritten here.
+            \App\Models\Animal::query()
+                ->where('current_owner_id', $beneficiaryId)
+                ->whereNull('deleted_at')
+                ->update([
+                    'deleted_at' => $deletedAt,
+                    'deletion_batch' => $batch,
+                    'deleted_by' => $deletedBy,
+                ]);
 
             UserNotification::query()
                 ->where(function (Builder $q) use ($beneficiaryId, $recordIds): void {
@@ -517,7 +565,16 @@ class BeneficiaryService
                 })
                 ->delete();
 
+            // Persist the batch on the household without an extra audit row;
+            // delete() below writes the beneficiary_deleted entry as before.
+            $beneficiary->forceFill([
+                'deletion_batch' => $batch,
+                'deleted_by' => $deletedBy,
+            ])->saveQuietly();
+
             $beneficiary->delete();
         });
+
+        return $batch;
     }
 }

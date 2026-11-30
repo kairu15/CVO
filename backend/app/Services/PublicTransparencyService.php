@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\AnimalOwnershipEvent;
 use App\Models\Barangay;
 use App\Models\Beneficiary;
+use App\Support\ArchivedOwnership;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -57,7 +58,11 @@ class PublicTransparencyService
      */
     public function summary(): array
     {
-        return Cache::remember(self::CACHE_KEY, now()->addMinutes(5), fn (): array => $this->build());
+        return Cache::remember(
+            self::CACHE_KEY.':'.ArchivedOwnership::version(),
+            now()->addMinutes(5),
+            fn (): array => $this->build(),
+        );
     }
 
     /**
@@ -216,7 +221,10 @@ class PublicTransparencyService
      */
     protected function activeEvents(): \Illuminate\Database\Query\Builder
     {
-        return DB::table('animal_ownership_events as e')
-            ->where('e.status', AnimalOwnershipEvent::STATUS_ACTIVE);
+        return ArchivedOwnership::constrain(
+            DB::table('animal_ownership_events as e')
+                ->where('e.status', AnimalOwnershipEvent::STATUS_ACTIVE),
+            'e',
+        );
     }
 }

@@ -1,7 +1,8 @@
 import { render, screen, fireEvent, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PublicLayout } from "../components/PublicLayout";
+import { ThemeProvider } from "../context/ThemeContext";
 import { useSiteConfig } from "../hooks/useSiteConfig";
 
 /**
@@ -31,15 +32,40 @@ vi.mock("../hooks/usePublicMapSummary", () => ({
 function renderAt(path = "/") {
   return render(
     <MemoryRouter initialEntries={[path]}>
-      <PublicLayout>
-        <p>Page content</p>
-      </PublicLayout>
+      <ThemeProvider>
+        <PublicLayout>
+          <p>Page content</p>
+        </PublicLayout>
+      </ThemeProvider>
     </MemoryRouter>,
   );
 }
 
+// jsdom has no layout. The bar measures real element boxes, so give the nav
+// items and the bar deterministic boxes: clicking an item must move the
+// bubble x, not just repaint an active class.
+const realGetRect = Element.prototype.getBoundingClientRect;
+
 beforeEach(() => {
   vi.clearAllMocks();
+  localStorage.clear();
+  document.documentElement.classList.remove("dark");
+  Element.prototype.getBoundingClientRect = function getRect() {
+    const navKey = this.getAttribute?.("data-nav-key");
+    if (navKey) {
+      const index = ["home", "about", "services", "contact", "transparency"].indexOf(navKey);
+      const left = 100 + index * 70;
+      return { x: left, y: 10, left, top: 10, right: left + 60, bottom: 70, width: 60, height: 60, toJSON() {} };
+    }
+    if (this.getAttribute?.("data-public-bar")) {
+      return { x: 0, y: 0, left: 0, top: 0, right: 500, bottom: 76, width: 500, height: 76, toJSON() {} };
+    }
+    return { x: 0, y: 0, left: 0, top: 0, right: 0, bottom: 0, width: 0, height: 0, toJSON() {} };
+  };
+});
+
+afterEach(() => {
+  Element.prototype.getBoundingClientRect = realGetRect;
 });
 
 describe("PublicLayout (shared header + footer)", () => {
@@ -49,9 +75,8 @@ describe("PublicLayout (shared header + footer)", () => {
     // Skip link first.
     expect(screen.getByRole("link", { name: "Skip to content" })).toBeInTheDocument();
 
-    // The header carries BOTH section links and the transparency route link.
-    // The desktop nav renders first; the mobile one only exists when opened.
-    const nav = screen.getAllByRole("navigation", { name: "Main" })[0];
+    // The desktop bar renders first; the phone dock is the second copy.
+    const nav = screen.getAllByRole("navigation", { name: "Primary" })[0];
     expect(within(nav).getByRole("link", { name: "About" })).toHaveAttribute("href", "/#about");
     expect(within(nav).getByRole("link", { name: "Transparency" })).toHaveAttribute("href", "/transparency");
 
@@ -70,18 +95,59 @@ describe("PublicLayout (shared header + footer)", () => {
     expect(transparencyLink).toHaveAttribute("aria-current", "page");
   });
 
-  it("closes the mobile menu on Escape and returns focus to the toggle", async () => {
+  it("renders the phone dock with the same five destinations", () => {
     renderAt("/");
 
-    const toggle = screen.getByRole("button", { name: "Open menu" });
-    fireEvent.click(toggle);
-    // Two navs exist while the menu is open (desktop + mobile) — the menu
-    // itself is the one with the close toggle.
-    expect(screen.getByLabelText("Close menu")).toBeInTheDocument();
+    const dock = document.querySelector("[data-public-dock]");
+    expect(dock).toBeInTheDocument();
+    const dockNav = within(dock).getByRole("navigation", { name: "Primary" });
+    expect(within(dockNav).getAllByRole("link")).toHaveLength(5);
+    expect(within(dockNav).getByRole("link", { name: "Home" })).toHaveAttribute(
+      "aria-current",
+      "true",
+    );
+  });
 
-    fireEvent.keyDown(document, { key: "Escape" });
-    await waitFor(() => expect(screen.queryByLabelText("Close menu")).toBeNull());
-    expect(toggle).toHaveFocus();
+  it("moves focus with arrow keys between the five items", () => {
+    renderAt("/");
+
+    const nav = screen.getAllByRole("navigation", { name: "Primary" })[0];
+    const home = within(nav).getByRole("link", { name: "Home" });
+    const about = within(nav).getByRole("link", { name: "About" });
+
+    home.focus();
+    fireEvent.keyDown(home, { key: "ArrowRight" });
+    expect(about).toHaveFocus();
+
+    fireEvent.keyDown(about, { key: "Home" });
+    expect(home).toHaveFocus();
+  });
+
+  it("changes the active item and bubble x when an item is chosen", async () => {
+    renderAt("/");
+
+    const nav = screen.getAllByRole("navigation", { name: "Primary" })[0];
+    const bar = nav.closest("[data-public-bar]");
+    const about = within(nav).getByRole("link", { name: "About" });
+    const before = Number(bar.getAttribute("data-bubble-x"));
+
+    fireEvent.click(about);
+
+    await waitFor(() => expect(bar).toHaveAttribute("data-active-key", "about"));
+    expect(about).toHaveAttribute("aria-current", "true");
+    expect(Number(bar.getAttribute("data-bubble-x"))).toBeGreaterThan(before);
+  });
+
+  it("keeps Sign in and the theme toggle available", () => {
+    renderAt("/");
+
+    expect(screen.getAllByRole("link", { name: "Sign in" })[0]).toHaveAttribute(
+      "href",
+      "/login",
+    );
+
+    fireEvent.click(screen.getAllByRole("button", { name: "Switch to dark theme" })[0]);
+    expect(document.documentElement).toHaveClass("dark");
   });
 
   it("hides placeholder social links (href='#')", () => {
@@ -90,14 +156,5 @@ describe("PublicLayout (shared header + footer)", () => {
     expect(screen.queryByRole("link", { name: "Facebook" })).toBeNull();
   });
 
-  it("closes the mobile menu when a section link is chosen", () => {
-    renderAt("/");
 
-    fireEvent.click(screen.getByRole("button", { name: "Open menu" }));
-    // The mobile menu's "About" link closes the menu on choose.
-    const mobileNav = document.querySelector("#mobile-nav");
-    fireEvent.click(within(mobileNav).getByRole("link", { name: "About" }));
-
-    expect(screen.queryByLabelText("Close menu")).toBeNull();
-  });
 });

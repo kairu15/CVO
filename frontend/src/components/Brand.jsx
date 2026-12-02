@@ -28,7 +28,7 @@ export function Brand({ subtitle, onBrand = false, className = "" }) {
           onBrand ? "ring-1 ring-white/40" : "ring-1 ring-slate-200/70 dark:ring-slate-200/30"
         }`}
       />
-      <span className="min-w-0">
+      <span className="min-w-0" data-brand-copy>
         <span
           className={`block font-display text-sm leading-tight font-bold ${
             onBrand ? "text-white" : "text-slate-900"

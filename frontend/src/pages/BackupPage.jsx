@@ -34,7 +34,7 @@ function formatDate(value) {
 
 function StatusCard({ icon, label, value, detail, tone = "slate" }) {
   const palette = {
-    slate: "border-slate-200 bg-white text-slate-900 dark:border-slate-200/60 dark:bg-slate-900/40 dark:text-slate-100",
+    slate: "border-slate-200 bg-white text-slate-900 dark:border-slate-200/60 dark:bg-slate-200/40",
     green: "border-brand-200 bg-brand-50 text-brand-900 dark:border-brand-200/50 dark:bg-brand-100/40 dark:text-brand-900",
     amber: "border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-200/50 dark:bg-amber-100/40 dark:text-amber-900",
     red: "border-red-200 bg-red-50 text-red-800 dark:border-red-200/50 dark:bg-red-100/40 dark:text-red-800",
@@ -70,7 +70,7 @@ function Badge({ children, tone = "slate" }) {
 function Field({ id, label, hint, children }) {
   return (
     <div>
-      <label htmlFor={id} className="block text-xs font-semibold text-slate-600 dark:text-slate-300">
+      <label htmlFor={id} className="block text-xs font-semibold text-slate-600">
         {label}
       </label>
       {children}
@@ -306,7 +306,7 @@ export default function BackupPage() {
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-brand-700 dark:text-brand-300">
             {t("backup.eyebrow")}
           </p>
-          <h1 className="mt-1 font-display text-2xl font-semibold text-slate-900 dark:text-slate-50">
+          <h1 className="mt-1 font-display text-2xl font-semibold text-slate-900">
             {t("backup.title")}
           </h1>
           <p className="mt-1 max-w-2xl text-sm text-slate-500 dark:text-slate-400">
@@ -345,7 +345,7 @@ export default function BackupPage() {
             aria-pressed={tab === key}
             className={`rounded-t-xl px-4 py-2 text-sm font-semibold transition ${
               tab === key
-                ? "bg-white text-brand-800 shadow-sm dark:bg-slate-900/60 dark:text-brand-200"
+                ? "bg-white text-brand-800 shadow-sm dark:bg-slate-200/70 dark:text-slate-900"
                 : "text-slate-500 hover:text-slate-800 dark:text-slate-400"
             }`}
           >
@@ -414,7 +414,7 @@ export default function BackupPage() {
           <section className="card overflow-hidden">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-4 py-3 dark:border-slate-200/60">
               <div>
-                <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
+                <h2 className="font-display text-base font-semibold text-slate-900">
                   {t("backup.sets")}
                 </h2>
                 <p className="text-xs text-slate-500">
@@ -426,6 +426,8 @@ export default function BackupPage() {
                   ref={fileInput}
                   type="file"
                   accept=".cvobak,application/octet-stream"
+                  tabIndex={-1}
+                  aria-hidden="true"
                   className="sr-only"
                   onChange={(event) => {
                     const file = event.target.files?.[0];
@@ -480,7 +482,7 @@ export default function BackupPage() {
               <>
                 <div className="hidden overflow-x-auto sm:block">
                   <table className="min-w-full text-left text-sm">
-                    <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500 dark:bg-slate-900/40 dark:text-slate-400">
+                    <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500 dark:bg-slate-200/40 dark:text-slate-400">
                       <tr>
                         <th className="px-4 py-2.5">{t("backup.type")}</th>
                         <th className="px-4 py-2.5">{t("backup.created")}</th>
@@ -494,15 +496,15 @@ export default function BackupPage() {
                       {sets.map((set) => (
                         <tr key={set.id} className="align-top">
                           <td className="px-4 py-3">
-                            <p className="font-semibold text-slate-900 dark:text-slate-100">{set.type}</p>
+                            <p className="font-semibold text-slate-900">{set.type}</p>
                             <p className="break-all text-[11px] text-slate-400">{set.set_id}</p>
                             <p className="text-[11px] text-slate-400">{set.trigger}</p>
                             {set.kept ? <Badge tone="amber">{t("backup.kept")}</Badge> : null}
                           </td>
-                          <td className="px-4 py-3 text-slate-600 dark:text-slate-300">
+                          <td className="px-4 py-3 text-slate-600">
                             {formatDate(set.created_at)}
                           </td>
-                          <td className="px-4 py-3 text-slate-600 dark:text-slate-300">{formatBytes(set.size_bytes)}</td>
+                          <td className="px-4 py-3 text-slate-600">{formatBytes(set.size_bytes)}</td>
                           <td className="px-4 py-3">
                             <Badge tone={set.status === "verified" ? "green" : set.status === "failed" ? "red" : "amber"}>
                               {t(`backup.status_${set.status}`, set.status)}
@@ -544,7 +546,7 @@ export default function BackupPage() {
                     <li key={set.id} className="space-y-3 px-4 py-4">
                       <div className="flex items-start justify-between gap-2">
                         <div>
-                          <p className="font-semibold text-slate-900 dark:text-slate-100">{set.type}</p>
+                          <p className="font-semibold text-slate-900">{set.type}</p>
                           <p className="break-all text-[11px] text-slate-400">{set.set_id}</p>
                           <p className="text-xs text-slate-500">{formatDate(set.created_at)} · {formatBytes(set.size_bytes)}</p>
                         </div>
@@ -575,7 +577,7 @@ export default function BackupPage() {
           </section>
 
           <section className="card p-4">
-            <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">{t("backup.checklist")}</h2>
+            <h2 className="font-display text-base font-semibold text-slate-900">{t("backup.checklist")}</h2>
             <ul className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
               {[
                 ["passphrase", t("backup.checkPassphrase")],
@@ -584,7 +586,7 @@ export default function BackupPage() {
                 ["restore_tested", t("backup.checkRestoreTest")],
                 ["usb_copy", t("backup.checkUsb")],
               ].map(([key, label]) => (
-                <li key={key} className="flex items-start gap-2 text-slate-600 dark:text-slate-300">
+                <li key={key} className="flex items-start gap-2 text-slate-600">
                   <Icon
                     name={checklist[key] ? "check" : "alert-circle"}
                     className={`mt-0.5 h-4 w-4 shrink-0 ${checklist[key] ? "text-brand-600" : "text-amber-500"}`}
@@ -599,7 +601,7 @@ export default function BackupPage() {
         <section className="space-y-4">
           <div className="card flex flex-wrap items-center justify-between gap-3 p-4">
             <div>
-              <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">{t("backup.health")}</h2>
+              <h2 className="font-display text-base font-semibold text-slate-900">{t("backup.health")}</h2>
               <p className="text-xs text-slate-500">{t("backup.healthHint")}</p>
             </div>
             <button type="button" className="btn-secondary" onClick={runIntegrityCheck} disabled={busy === "integrity"}>
@@ -620,10 +622,10 @@ export default function BackupPage() {
                         <Badge tone={finding.severity === "critical" ? "red" : finding.severity === "warning" ? "amber" : "slate"}>
                           {finding.severity}
                         </Badge>
-                        <p className="font-semibold text-slate-900 dark:text-slate-100">{finding.title}</p>
+                        <p className="font-semibold text-slate-900">{finding.title}</p>
                         {finding.reviewed_at ? <Badge tone="green">{t("backup.reviewed")}</Badge> : null}
                       </div>
-                      <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">{finding.detail}</p>
+                      <p className="mt-1 text-sm text-slate-600">{finding.detail}</p>
                       <p className="mt-1 text-[11px] text-slate-400">
                         {formatDate(finding.last_seen_at)} · {t("backup.occurrences", { count: finding.occurrences })}
                       </p>
@@ -641,10 +643,10 @@ export default function BackupPage() {
         </section>
       )}
 
-      <Modal open={Boolean(restoreSet)} onClose={() => { setRestoreSet(null); resetRestore(); }} title={t("backup.restoreTitle")} contentClassName="max-w-xl">
+      <Modal open={Boolean(restoreSet)} onClose={() => { setRestoreSet(null); resetRestore(); }} title={t("backup.restoreTitle")} contentClassName="max-w-xl" trapFocus>
         {restoreSet ? (
           <div className="space-y-4">
-            <p className="text-sm text-slate-600 dark:text-slate-300">
+            <p className="text-sm text-slate-600">
               {t("backup.restoreWarning", { set: restoreSet.set_id })}
             </p>
             <div className="flex flex-wrap gap-4 text-sm">
@@ -689,9 +691,9 @@ export default function BackupPage() {
         ) : null}
       </Modal>
 
-      <Modal open={Boolean(deleteSet)} onClose={() => setDeleteSet(null)} title={t("backup.deleteTitle")} contentClassName="max-w-md">
+      <Modal open={Boolean(deleteSet)} onClose={() => setDeleteSet(null)} title={t("backup.deleteTitle")} contentClassName="max-w-md" trapFocus>
         <div className="space-y-3">
-          <p className="text-sm text-slate-600 dark:text-slate-300">{t("backup.deleteWarning", { set: deleteSet?.set_id })}</p>
+          <p className="text-sm text-slate-600">{t("backup.deleteWarning", { set: deleteSet?.set_id })}</p>
           <Field id="delete-password" label={t("backup.adminPassword")}>
             <input id="delete-password" type="password" className="field" value={deletePassword} onChange={(event) => setDeletePassword(event.target.value)} autoComplete="current-password" />
           </Field>
@@ -707,7 +709,7 @@ export default function BackupPage() {
         </div>
       </Modal>
 
-      <Modal open={settingsOpen} onClose={() => setSettingsOpen(false)} title={t("backup.settingsTitle")} contentClassName="max-w-xl">
+      <Modal open={settingsOpen} onClose={() => setSettingsOpen(false)} title={t("backup.settingsTitle")} contentClassName="max-w-xl" trapFocus>
         {settingsDraft ? (
           <div className="space-y-4">
             <label className="flex items-center gap-2 text-sm font-medium">
@@ -734,7 +736,15 @@ export default function BackupPage() {
             <p className="text-xs text-slate-500">
               {t("backup.disksHint", { disks: (settingsDraft.disks ?? []).join(", ") })}
             </p>
-            <p className="text-xs text-slate-500">{t("backup.passphraseEnvHint")}</p>
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-200/60 dark:bg-slate-200/40">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-xs font-semibold text-slate-600">{t("backup.passphraseLabel")}</span>
+                <Badge tone={configured ? "green" : "amber"}>
+                  {configured ? t("backup.passphraseConfigured") : t("backup.passphraseNotConfigured")}
+                </Badge>
+              </div>
+              <p className="mt-1 text-xs text-slate-500">{t("backup.passphraseEnvHint")}</p>
+            </div>
             <div className="flex justify-end gap-2">
               <button type="button" className="btn-secondary" onClick={() => setSettingsOpen(false)}>{t("common.cancel")}</button>
               <button type="button" className="btn-primary" onClick={saveSettings} disabled={busy === "settings"}>{t("common.save")}</button>

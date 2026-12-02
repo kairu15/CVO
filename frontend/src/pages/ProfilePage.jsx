@@ -11,6 +11,7 @@ import { InlineAlert } from "../components/InlineAlert";
 import { ButtonSpinner } from "../components/LoadingSpinner";
 import { Skeleton, SkeletonDetail, SkeletonList } from "../components/Skeleton";
 import { PasswordToggle, TextField } from "../components/TextField";
+import { useOptionalTour } from "../tour/TourProvider";
 
 /**
  * My Profile — the caller's own account, in three sections:
@@ -118,7 +119,7 @@ export function ProfilePage() {
         <SectionLink href="#preferences" icon="bell" label="Preferences" />
       </nav>
 
-      <section id="personal-information" className="card scroll-mt-24 p-6">
+      <section id="personal-information" data-tour="profile-personal" className="card scroll-mt-24 p-6">
         <SectionHeading
           icon="user"
           title="Personal information"
@@ -137,7 +138,7 @@ export function ProfilePage() {
         <RoleSection profile={profile} />
       </section>
 
-      <section id="security" className="card scroll-mt-24 p-6">
+      <section id="security" data-tour="profile-security" className="card scroll-mt-24 p-6">
         <SectionHeading
           icon="shield"
           title="Security"
@@ -165,13 +166,14 @@ export function ProfilePage() {
         </div>
       </section>
 
-      <section id="preferences" className="card scroll-mt-24 p-6">
+      <section id="preferences" data-tour="profile-preferences" className="card scroll-mt-24 p-6">
         <SectionHeading
           icon="bell"
           title="Preferences"
           description="Choose which notification categories you receive. These preferences apply to your account only."
         />
         <NotificationPreferences />
+        <TourSettings />
       </section>
     </div>
   );
@@ -303,7 +305,7 @@ function ProfileHeader({ account, onChange }) {
   const isActive = account.status !== "deactivated";
 
   return (
-    <section className="card p-6">
+    <section className="card p-6" data-tour="profile-header">
       <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
         <div className="relative h-20 w-20 shrink-0">
           {avatar ? (
@@ -970,6 +972,36 @@ function SessionsSection({ security, loading, error, onRefresh }) {
           />
         )}
       </div>
+    </div>
+  );
+}
+
+/** Clears this account's tour history so every page offers its tour again. */
+function TourSettings() {
+  const tour = useOptionalTour();
+  const toast = useToast();
+
+  if (!tour) return null;
+  const { resetAll } = tour;
+
+  return (
+    <div className="mt-6 border-t border-slate-100 pt-5 dark:border-slate-200/60">
+      <h3 className="font-display text-sm font-bold text-slate-900">Guided tours</h3>
+      <p className="mt-1 max-w-2xl text-xs text-slate-500">
+        Page tours are remembered for this account. Restart them to see the help
+        prompt and walkthrough again on every page.
+      </p>
+      <button
+        type="button"
+        onClick={() => {
+          resetAll();
+          toast.success("Page tours reset. They will be offered again on your next visit.");
+        }}
+        className="btn-secondary mt-3 text-xs"
+      >
+        <Icon name="life-buoy" className="h-4 w-4" />
+        Restart tours
+      </button>
     </div>
   );
 }

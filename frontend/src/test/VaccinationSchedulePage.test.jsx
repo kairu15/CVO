@@ -186,6 +186,18 @@ describe("VaccinationSchedulePage", () => {
   });
 
   it("opens the calendar view with the current page's due dates", async () => {
+    // The calendar opens on the current month. Pin the fixture's due dates to
+    // this month so the test stays valid on the first/last day of a month,
+    // when "yesterday" or "tomorrow" belongs to the adjacent month.
+    const now = new Date();
+    const currentMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+    vaccinationApi.schedule.mockResolvedValue({
+      data: ROWS.map((row) => (row.next_due_date
+        ? { ...row, next_due_date: `${currentMonth}-15` }
+        : row)),
+      meta: { total: 3, current_page: 1, last_page: 1, per_page: 15 },
+    });
+
     renderPage();
     await screen.findByText("Aling Nena");
 

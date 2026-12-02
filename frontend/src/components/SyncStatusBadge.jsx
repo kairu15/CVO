@@ -50,7 +50,7 @@ export function SyncStatusBadge() {
     : `${activeCount} pending sync`;
 
   return (
-    <div className="relative" ref={wrapRef}>
+    <div className="relative" ref={wrapRef} data-tour="sync-status">
       <button
         type="button"
         onClick={() => setOpen((value) => !value)}

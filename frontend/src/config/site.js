@@ -65,10 +65,10 @@ export const site = {
  * landing page and scrolls to the section. "Contact" is the footer.
  */
 export const navLinks = [
-  { label: "Home", href: "/#home" },
-  { label: "About", href: "/#about" },
-  { label: "Services", href: "/#services" },
-  { label: "Contact", href: "/#contact" },
+  { key: "home", label: "Home", href: "/#home", icon: "home", labelKey: "common.nav.home" },
+  { key: "about", label: "About", href: "/#about", icon: "info", labelKey: "common.nav.about" },
+  { key: "services", label: "Services", href: "/#services", icon: "grid", labelKey: "common.nav.services" },
+  { key: "contact", label: "Contact", href: "/#contact", icon: "mail", labelKey: "common.nav.contact" },
 ];
 
 /** True when a nav/social link is a real destination (not a placeholder). */

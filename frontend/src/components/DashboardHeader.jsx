@@ -15,6 +15,7 @@ import { ConnectivityStatus } from "./ConnectivityStatus";
 import { SyncStatusBadge } from "./SyncStatusBadge";
 import { SkeletonList } from "./Skeleton";
 import { AccountMenu } from "./AccountMenu";
+import { TourButton } from "../tour/TourButton";
 
 const SEARCH_GROUP_ICONS = {
   beneficiary: "map-pin",
@@ -105,7 +106,7 @@ export function DashboardHeader({ title, subtitle, onOpenSidebar }) {
       {/* The shell is authenticated-only, so there is no in-app back button:
           after sign-in or a refresh it would offer a route back into the
           sign-in flow. The browser's own back control still works. */}
-      <div className="flex h-16 items-center gap-3 px-4 sm:px-6">
+      <div className="flex h-16 items-center gap-2 px-4 sm:gap-3 sm:px-6">
         <button
           type="button"
           onClick={onOpenSidebar}
@@ -115,8 +116,8 @@ export function DashboardHeader({ title, subtitle, onOpenSidebar }) {
           <Icon name="menu" />
         </button>
 
-        <div className="min-w-0 flex-1">
-          <h1 className="truncate font-display text-base font-bold text-slate-900 sm:text-lg">
+        <div className="min-w-0 flex-1" data-tour="page-header">
+          <h1 className="truncate font-display text-sm font-bold text-slate-900 sm:text-lg">
             {title}
           </h1>
           {subtitle && (
@@ -168,6 +169,8 @@ export function DashboardHeader({ title, subtitle, onOpenSidebar }) {
             technician can verify nothing was lost even after days offline. */}
         <SyncStatusBadge />
 
+        <TourButton />
+
         {/* Notifications — the live alert feed (same endpoint the
             notifications page reads), with a badge only when something needs
             attention, so an empty feed reads as "all clear", not "broken". */}
@@ -177,6 +180,7 @@ export function DashboardHeader({ title, subtitle, onOpenSidebar }) {
             onClick={() => setPanel(panel === "notifications" ? null : "notifications")}
             aria-label="Notifications"
             aria-expanded={panel === "notifications"}
+            data-tour="notifications"
             className="relative grid h-10 w-10 place-items-center rounded-xl text-slate-500 transition hover:bg-brand-50 hover:text-brand-700"
           >
             <Icon name="bell" />

@@ -58,20 +58,34 @@ export default function LandingPage() {
       return undefined;
     }
 
+    // Hysteresis: the thin observation band can contain two sections for a
+    // frame. Wait 140ms before committing the new one, and ignore a candidate
+    // that is already active, so the bubble never jitters between neighbours.
+    let committed = null;
+    let timer = null;
     const observer = new IntersectionObserver(
       (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            setActiveSection(entry.target.id);
-          }
-        }
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        const next = visible[0]?.target.id;
+        if (!next || next === committed) return;
+
+        if (timer) window.clearTimeout(timer);
+        timer = window.setTimeout(() => {
+          committed = next;
+          setActiveSection(next);
+        }, 140);
       },
-      // The sticky header overlays the top of the viewport.
-      { rootMargin: "-30% 0px -60% 0px" },
+      // The floating bar overlays the top of the viewport.
+      { rootMargin: "-22% 0px -58% 0px" },
     );
 
     for (const section of sections) observer.observe(section);
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      if (timer) window.clearTimeout(timer);
+    };
   }, []);
 
   // The same stat vocabulary and numbers as the transparency page. The
@@ -96,7 +110,17 @@ export default function LandingPage() {
         id="home"
         className="public-on-dark relative scroll-mt-24 overflow-hidden text-white"
       >
-        <div className="relative z-10 mx-auto flex min-h-[34rem] max-w-6xl flex-col justify-center px-4 py-20 sm:px-6 lg:min-h-[38rem] lg:py-24">
+        {/* The slat field is deliberately visible on the right, but text sits on
+            the quiet side of this scrim so the pattern never crosses a glyph. */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-[1] bg-[linear-gradient(90deg,rgba(6,20,14,0.95)_0%,rgba(6,20,14,0.86)_38%,rgba(6,20,14,0.46)_66%,rgba(6,20,14,0.12)_100%)]"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-44 bg-gradient-to-t from-cvo-navy to-transparent"
+        />
+        <div className="relative z-10 mx-auto flex min-h-[34rem] max-w-6xl flex-col justify-center px-4 pb-20 pt-36 sm:px-6 lg:min-h-[38rem] lg:pb-24 lg:pt-40">
           <div className="max-w-3xl">
             <span className="inline-flex items-center gap-2 rounded-pill border border-white/20 bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-cvo-glint backdrop-blur-sm">
               <Icon name="sprout" className="h-4 w-4" />

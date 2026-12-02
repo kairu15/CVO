@@ -9,6 +9,13 @@
 const ICONS = {
   /* Navigation & chrome */
   menu: <path d="M4 7h16M4 12h16M4 17h16" />,
+  home: (
+    <>
+      <path d="m3.5 10.5 8.5-7 8.5 7" />
+      <path d="M5.5 9.5V20h13V9.5" />
+      <path d="M9.5 20v-5.5h5V20" />
+    </>
+  ),
   close: <path d="m6 6 12 12M18 6 6 18" />,
   mic: (
     <>
@@ -333,6 +340,12 @@ const ICONS = {
       <path d="M14 3H7.5A1.5 1.5 0 0 0 6 4.5v15A1.5 1.5 0 0 0 7.5 21h9a1.5 1.5 0 0 0 1.5-1.5V7Z" />
       <path d="M14 3v4h4" />
       <path d="M9 12.5h6M9 16.5h4" />
+    </>
+  ),
+  compass: (
+    <>
+      <circle cx="12" cy="12" r="8.8" />
+      <path d="m15.8 8.2-2.1 5.5-5.5 2.1 2.1-5.5z" />
     </>
   ),
   "life-buoy": (

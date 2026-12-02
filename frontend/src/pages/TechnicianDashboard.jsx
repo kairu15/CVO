@@ -132,7 +132,7 @@ export default function TechnicianDashboard() {
 
   return (
     <div className="space-y-6">
-      <section className="card overflow-hidden">
+      <section className="card overflow-hidden" data-tour="technician-header">
         <div className="border-b border-slate-100 bg-gradient-to-br from-brand-50 via-white to-white p-6 dark:border-slate-200/60 dark:from-brand-100/50 dark:via-slate-950 dark:to-slate-950">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="min-w-0">
@@ -160,7 +160,7 @@ export default function TechnicianDashboard() {
           </div>
         </div>
 
-        <div className="grid grid-cols-2 divide-x divide-y divide-slate-100 sm:grid-cols-4 sm:divide-y-0 dark:divide-slate-200/60">
+        <div className="grid grid-cols-2 divide-x divide-y divide-slate-100 sm:grid-cols-4 sm:divide-y-0 dark:divide-slate-200/60" data-tour="technician-kpis">
           <Kpi
             icon="users"
             label="My assigned beneficiaries"
@@ -196,7 +196,7 @@ export default function TechnicianDashboard() {
       </section>
 
       <div className="grid gap-6 lg:grid-cols-3">
-        <section className="card p-5 lg:col-span-2">
+        <section className="card p-5 lg:col-span-2" data-tour="technician-tasks">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <h3 className="font-display text-base font-bold text-slate-900">My assigned tasks</h3>
@@ -253,7 +253,7 @@ export default function TechnicianDashboard() {
           )}
         </section>
 
-        <section className="card p-5">
+        <section className="card p-5" data-tour="technician-updates">
           <div className="flex items-start justify-between gap-2">
             <div>
               <h3 className="font-display text-base font-bold text-slate-900">Important updates</h3>
@@ -288,7 +288,7 @@ export default function TechnicianDashboard() {
         </section>
       </div>
 
-      <section className="card p-5">
+      <section className="card p-5" data-tour="technician-map">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h3 className="font-display text-base font-bold text-slate-900">Assigned beneficiaries map</h3>

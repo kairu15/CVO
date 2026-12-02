@@ -20,7 +20,7 @@ export default function PrivacyPage() {
 
   return (
     <PublicLayout>
-      <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6 lg:py-14">
+      <div className="mx-auto max-w-3xl px-4 pb-10 pt-28 sm:px-6 lg:pb-14 lg:pt-32">
         <div className="max-w-3xl">
           <p className="eyebrow">Privacy notice</p>
           <h1 className="mt-3 font-display text-2xl font-bold text-slate-900 sm:text-3xl">

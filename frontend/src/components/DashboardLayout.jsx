@@ -170,6 +170,7 @@ export function DashboardLayout() {
       {/* Desktop rail — expanded (icons + labels) or collapsed (icons only). */}
       <aside
         id="app-sidebar"
+        data-tour="sidebar"
         className={`fixed inset-y-0 left-0 z-40 hidden border-r border-slate-200/70 lg:block ${
           collapsed ? "w-20" : "w-72"
         }`}
@@ -220,7 +221,7 @@ export function DashboardLayout() {
           subtitle={subtitle}
           onOpenSidebar={openDrawer}
         />
-        <main className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8">
+        <main className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8" data-tour="page-content">
           <OfflineBanner />
           {/* Signs the user out after a quiet period, with a countdown first
               (see IdleSessionGuard). Mounted in the authenticated shell only. */}

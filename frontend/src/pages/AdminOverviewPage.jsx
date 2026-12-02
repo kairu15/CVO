@@ -152,7 +152,7 @@ export default function AdminOverviewPage() {
   return (
     <div className="space-y-8">
       {/* -------------------------------------------------------- Header */}
-      <section className="card p-6">
+      <section className="card p-6" data-tour="overview-header">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <p className="eyebrow">Administrator</p>
@@ -197,7 +197,7 @@ export default function AdminOverviewPage() {
         title="Key performance indicators"
         description="The six numbers that answer “how is the program doing right now?”"
       >
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+        <div data-tour="overview-kpis" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
           <StatCard
             label="Beneficiaries"
             value={num(kpis?.beneficiaries?.total)}
@@ -584,7 +584,9 @@ export default function AdminOverviewPage() {
         to="/dashboard/admin/map"
         linkLabel="Open the dispersal map"
       >
-        <DashboardOverviewMap roleKey="admin" />
+        <div data-tour="overview-map">
+          <DashboardOverviewMap roleKey="admin" />
+        </div>
       </Section>
 
       {/* ----------------------------- Barangay dispersal analytics (widget) */}
@@ -606,7 +608,7 @@ export default function AdminOverviewPage() {
         to="/dashboard/admin/audit"
         linkLabel="Open the audit trail"
       >
-        <div className="card overflow-hidden">
+        <div data-tour="overview-audit" className="card overflow-hidden">
           {(audit ?? []).length === 0 ? (
             <div className="p-6">
               <EmptyState

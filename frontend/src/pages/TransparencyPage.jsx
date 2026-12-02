@@ -52,7 +52,7 @@ export default function TransparencyPage() {
       {/* Institutional page header: breadcrumb, purpose and the promise that
           sits behind every number below. */}
       <div className="public-on-dark border-b border-white/10 bg-cvo-navy/85 text-white">
-        <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:py-16">
+        <div className="mx-auto max-w-6xl px-4 pb-12 pt-28 sm:px-6 lg:pb-16 lg:pt-32">
           <nav aria-label="Breadcrumb">
             <ol className="flex items-center gap-2 text-xs text-white/60">
               <li>

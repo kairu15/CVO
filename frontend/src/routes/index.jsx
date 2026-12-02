@@ -7,6 +7,7 @@ import { DashboardLayout } from "../components/DashboardLayout";
 import { RouteProgress } from "../components/RouteProgress";
 import { EmptyState } from "../components/EmptyState";
 import { dashboardPathFor } from "../config/roles";
+import { TourProvider } from "../tour/TourProvider";
 import AuthPage from "../pages/AuthPage";
 import LandingPage from "../pages/LandingPage";
 import PrivacyPage from "../pages/PrivacyPage";
@@ -75,6 +76,7 @@ export default function AppRoutes() {
   return (
     <AuthProvider>
       <BrowserRouter>
+        <TourProvider>
         {/* Top progress bar for route transitions; must live inside the router */}
         <RouteProgress />
         <Routes>
@@ -408,6 +410,7 @@ export default function AppRoutes() {
 
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
+        </TourProvider>
       </BrowserRouter>
     </AuthProvider>
   );

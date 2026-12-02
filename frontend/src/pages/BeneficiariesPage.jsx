@@ -536,6 +536,7 @@ export default function BeneficiariesPage() {
             <button
               type="button"
               className="btn-primary"
+              data-tour="beneficiaries-add"
               onClick={() => {
                 setEditing(null);
                 setFormOpen(true);
@@ -593,7 +594,7 @@ export default function BeneficiariesPage() {
       {error && <InlineAlert message={error} onDismiss={() => setError(null)} />}
 
       {/* Oversight at a glance. Each worklist tile is also its own filter. */}
-      <section className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
+      <section data-tour="beneficiaries-kpis" className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
         {summaryTiles.map((tile) => {
           const clickable = Boolean(tile.attention);
           const active = clickable && tileActive(tile);
@@ -631,7 +632,7 @@ export default function BeneficiariesPage() {
       </section>
 
       {/* Filters. Every control narrows the WHOLE directory server-side. */}
-      <section className="card px-4 py-3">
+      <section data-tour="beneficiaries-filters" className="card px-4 py-3">
         <FilterToolbar
           collapsible
           search={
@@ -840,7 +841,7 @@ export default function BeneficiariesPage() {
         </button>
       </BulkActionBar>
 
-      <section className="card overflow-hidden">
+      <section data-tour="beneficiaries-list" className="card overflow-hidden">
         {loading ? (
           <SkeletonList rows={4} />
         ) : beneficiaries.length === 0 ? (

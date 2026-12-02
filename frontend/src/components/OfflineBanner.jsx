@@ -26,7 +26,7 @@ export function OfflineBanner() {
     : "border-slate-300 bg-slate-50 text-slate-700";
 
   return (
-    <section className={`mb-5 rounded-xl border px-4 py-3 text-xs ${tone}`} aria-live="polite">
+    <section className={`mb-5 rounded-xl border px-4 py-3 text-xs ${tone}`} aria-live="polite" data-tour="offline-banner">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <Icon name="refresh" className="h-4 w-4 shrink-0" />
 

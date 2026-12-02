@@ -200,7 +200,7 @@ export function DashboardSidebar({
           </NavLink>
         )}
 
-        <nav aria-label="Dashboard" className="cvo-sidebar__nav">
+        <nav aria-label="Dashboard" className="cvo-sidebar__nav" data-tour="sidebar-nav">
           {nav.map((band, bandIndex) => (
             <div
               key={band.group ?? `band-${bandIndex}`}

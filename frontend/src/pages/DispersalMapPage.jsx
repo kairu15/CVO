@@ -583,7 +583,7 @@ export default function DispersalMapPage({ roleKey }) {
 
   return (
     <div className="space-y-6">
-      <section className="card p-6">
+      <section className="card p-6" data-tour="map-header">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <p className="eyebrow">Geo-Tagged Records</p>
@@ -598,7 +598,7 @@ export default function DispersalMapPage({ roleKey }) {
           </div>
         </div>
 
-        <div className="mt-5">
+        <div className="mt-5" data-tour="map-date">
           <Suspense fallback={<div className="h-10 rounded-pill bg-slate-100" />}>
             <DateSelector
               dates={dates}
@@ -618,6 +618,7 @@ export default function DispersalMapPage({ roleKey }) {
           </p>
         </div>
 
+        <div data-tour="map-filters">
         <FilterToolbar className="mt-4">
           <FilterField label="Animal type" htmlFor="map-animal-type">
             <select
@@ -724,8 +725,9 @@ export default function DispersalMapPage({ roleKey }) {
             </div>
           </FilterFooter>
         </FilterToolbar>
+        </div>
 
-        <div className="mt-5 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-slate-200 bg-slate-200 sm:grid-cols-3 lg:grid-cols-6">
+        <div className="mt-5 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-slate-200 bg-slate-200 sm:grid-cols-3 lg:grid-cols-6" data-tour="map-stats">
           <Metric label="Animals" value={stats.animals} hint="in this view" />
           <Metric label="Households" value={stats.households} hint="represented" />
           <Metric label="Barangays" value={stats.reached} hint="with animals" />
@@ -866,7 +868,7 @@ export default function DispersalMapPage({ roleKey }) {
               barangayFilter ? "lg:grid-cols-[minmax(0,1fr)_380px]" : ""
             }`}
           >
-            <div className="min-w-0 space-y-2">
+            <div className="min-w-0 space-y-2" data-tour="map-canvas">
               {snapshotError ? (
                 <div className="card flex flex-col items-start gap-3 p-6">
                   <InlineAlert message={snapshotError} onDismiss={() => setSnapshotError(null)} />

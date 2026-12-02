@@ -6,7 +6,18 @@
     "signOut": "Sign out",
     "passwordResetPolicy": "Password resets are handled by the CVO administrator for security reasons. Contact the office at {{email}} or {{phone}} to request a new password.",
     "cancel": "Cancel",
-    "save": "Save"
+    "save": "Save",
+    "nav": {
+      "home": "Home",
+      "about": "About",
+      "services": "Services",
+      "contact": "Contact",
+      "transparency": "Transparency"
+    },
+    "theme": {
+      "toDark": "Switch to dark theme",
+      "toLight": "Switch to light theme"
+    }
   },
   "login": {
     "heading": "Sign in",
@@ -324,6 +335,226 @@
     "fullCron": "Full backup cron",
     "databaseCron": "Database backup cron",
     "disksHint": "Targets: {{disks}}. Add remote disks in the server filesystem configuration; secrets are never shown here.",
-    "passphraseEnvHint": "The passphrase is environment-only and is shown as configured/not configured. It is never stored in the database or returned by the API."
+    "passphraseLabel": "Backup passphrase",
+    "passphraseConfigured": "Configured",
+    "passphraseNotConfigured": "Not configured",
+    "passphraseEnvHint": "The passphrase is environment-only. It is never stored in the database or returned by the API."
+  },
+  "tour": {
+    "takeTour": "Take a tour of this page",
+    "promptLabel": "Guided tour available",
+    "promptTitle": "Take a quick tour?",
+    "promptBody": "Want a quick walkthrough of {{page}}? You can skip it at any time.",
+    "thisPage": "this page",
+    "start": "Start tour",
+    "notNow": "Not now",
+    "dontShow": "Don't show again",
+    "stepOf": "Step {{current}} of {{total}}",
+    "next": "Next",
+    "back": "Back",
+    "skip": "Skip tour",
+    "done": "Done",
+    "announcement": "Step {{current}} of {{total}}: {{title}}",
+    "common": {
+      "pageTitle": "The page you are on",
+      "pageBody": "This is the working area for this page. The next steps point out the controls that matter here, so you can start with confidence.",
+      "headerTitle": "Page title and global search",
+      "headerBody": "The header names the page and shows your role. On wide screens, search finds households, visits and accounts you are allowed to open.",
+      "sidebarTitle": "Your main navigation",
+      "sidebarBody": "Use the sidebar to move between modules. It only shows sections your account has permission to open, and it stays available when you collapse it.",
+      "notificationsTitle": "Notifications",
+      "notificationsBody": "The bell collects assignments, due vaccinations and record changes for your role. Open it for a quick look, or choose View all for the full feed.",
+      "helpTitle": "The tour lives here",
+      "helpBody": "Press this help button on any covered page to replay that page's tour. The tour never changes your data; leave any time with Skip tour or Escape.",
+      "publicTitle": "About this public site",
+      "publicBody": "These pages explain the city's livestock and poultry dispersal program and publish aggregate transparency figures. Personal beneficiary records are never shown here.",
+      "publicHeaderTitle": "Public navigation and sign in",
+      "publicHeaderBody": "Use the menu to move between sections or open the transparency dashboard. Staff sign in from the button on the right.",
+      "publicSigninTitle": "Staff sign in",
+      "publicSigninBody": "Staff open the sign-in page here. Public visitors never need an account to read the program information or transparency figures.",
+      "publicFooterTitle": "Contact and public links",
+      "publicFooterBody": "The footer keeps the office's address, phone, email and public links. It appears on every public page, so you can always find a way to reach the program."
+    },
+    "landing": { "name": "the landing page" },
+    "transparency": { "name": "the transparency page" },
+    "adminOverview": {
+      "name": "the admin overview",
+      "overview": {
+        "title": "The command center",
+        "body": "Every module's numbers meet here: coverage, field activity, monitoring and the newest audit events. Each section links to the page that owns its data, so you can go from a figure to the record behind it."
+      },
+      "kpis": {
+        "title": "Read the six headline numbers",
+        "body": "Beneficiaries, active technicians, recent visits, monitoring records, dispersals and visits to review. Each tile opens the module that owns it, and Visits to review already carries the review filter."
+      },
+      "map": {
+        "title": "See where the program is",
+        "body": "The overview map shows barangay coverage and dispersal distribution. Open the full dispersal map for a chosen date, animal pins and the movement path of a re-dispersed animal."
+      },
+      "audit": {
+        "title": "Know what changed",
+        "body": "Recent system activities names the administrator or technician, the record and the time. Open the audit trail for the complete, searchable history of edits, exports and sign-ins."
+      }
+    },
+    "technicianDashboard": {
+      "name": "the technician dashboard",
+      "overview": {
+        "title": "Your work for today",
+        "body": "This is a work queue, not a statistics wall. It starts with what is planned or overdue, then your assigned households, so you can choose the next visit without hunting through menus."
+      },
+      "kpis": {
+        "title": "Four counts to plan the day",
+        "body": "Assigned households, pending field visits, completed visits and pending dispersal records. The amber hint tells you how many visits are already overdue."
+      },
+      "tasks": {
+        "title": "Start from My assigned tasks",
+        "body": "Each task names the household, barangay, purpose and schedule. Start marks a planned visit in progress; Log visit records what happened and closes the plan once the visit exists."
+      },
+      "updates": {
+        "title": "Assignments and record changes",
+        "body": "Important updates collects new assignments, upcoming visits and changes to your households. View all opens the full notification feed for your role."
+      },
+      "map": {
+        "title": "Your households on the map",
+        "body": "Your assigned households are plotted by pin or barangay centre. A household with no pin cannot be placed here; add its location during a field visit or ask an administrator to geotag it."
+      }
+    },
+    "monitoring": { "name": "monitoring records" },
+    "technicianAssignments": { "name": "technician assignments" },
+    "beneficiaries": {
+      "name": "beneficiaries",
+      "overview": {
+        "title": "Every household in one directory",
+        "body": "This is the program's record of enrolled farmers. Add a household here, keep its details current, and use the filters to find one family or a whole barangay."
+      },
+      "add": {
+        "title": "Register a new beneficiary",
+        "body": "Start here for a new household. The form records the farmer, barangay, RSBSA number, animal type and map pin; the pin is what places the household on the dispersal map."
+      },
+      "kpis": {
+        "title": "Worklists, not just numbers",
+        "body": "Unassigned, Never visited and Overdue are both counts and filters. Press a tile to narrow the directory to the households that need an action this week."
+      },
+      "filters": {
+        "title": "Find any household",
+        "body": "Search by name, RSBSA number, ear tag or technician. These filters apply to the whole directory, not only the rows on this page, and the address bar keeps the view shareable."
+      },
+      "list": {
+        "title": "Review and act on a row",
+        "body": "Rows are grouped by barangay. Open a farmer's name for details; the Actions menu holds assignment, editing, dispersal, re-dispersal, lineage and ear-tag printing. Tick rows for bulk assignment or archive."
+      }
+    },
+    "archive": { "name": "the archive" },
+    "backups": { "name": "backup & recovery" },
+    "fieldVisits": {
+      "name": "field visits",
+      "overview": {
+        "title": "The trip log",
+        "body": "Each row is one visit: when, which household, why, and the GPS fix captured on site. Animal observations belong in Monitoring Records, not here."
+      },
+      "log": {
+        "title": "Log a visit after every trip",
+        "body": "Choose the household, date, purpose and notes, then add a photo and the on-site location. The captured fix shows whether the technician was near the registered pin."
+      },
+      "filters": {
+        "title": "Find visits and review GPS",
+        "body": "Search by farmer, RSBSA number, ear tag or technician. The Verification filter brings up off-site, low-accuracy and missing-GPS visits that need a second look."
+      },
+      "export": {
+        "title": "Take the log with you",
+        "body": "Export CSV follows the filters you have applied and includes only the visits you are allowed to see, ready for a report or an offline review."
+      },
+      "list": {
+        "title": "Read the log and follow up",
+        "body": "Each row shows the date, farmer, purpose, photo and on-site verdict. The Actions menu edits, justifies or deletes a visit; Visits due above the table names households that are overdue."
+      }
+    },
+    "users": { "name": "user management" },
+    "reports": { "name": "reports" },
+    "barangayDispersal": {
+      "name": "barangay dispersal analytics",
+      "header": {
+        "title": "Where animals were dispersed",
+        "body": "This report ranks barangays by the metric you choose, follows animals that moved on to another barangay, and shows the flows between them. The numbers are active events, not unique animals, unless a rate is shown."
+      },
+      "metric": {
+        "title": "One switch changes the whole page",
+        "body": "Choose dispersed, re-dispersed out, re-dispersed in, net flow or the re-dispersal rate. The ranking, city total, map colour and flows all follow this one choice, so you never have to compare two different measures by eye."
+      },
+      "filters": {
+        "title": "Narrow the period and the animals",
+        "body": "Use a preset or an exact From and To date, then filter by animal type, classification or event type. Per 1,000 residents divides counts by barangay population where it is recorded. Filters live in the URL, so Copy view keeps the exact report."
+      },
+      "summary": {
+        "title": "Highest, lowest and city total",
+        "body": "The server ranks the barangays, including ties, so every card agrees with the table. Highest and lowest name the barangays; the third card gives the city total or rate, and the sentence below states the result in plain language."
+      },
+      "map": {
+        "title": "The same ranking on the map",
+        "body": "Barangay colour follows the selected metric and the arrows show the largest flows. Choose how many flows to draw or include the CVO as a source. Select a barangay to open its animal mix and handovers."
+      },
+      "compare": {
+        "title": "Compare up to three barangays",
+        "body": "Pick two or three barangays to see every metric side by side in the current display unit. A rate with too few animals says so instead of showing a misleading percentage."
+      },
+      "table": {
+        "title": "Every barangay, every metric",
+        "body": "This is the keyboard-reachable twin of the map. Sort any column, search for a barangay, and read counts beside the rate denominator. Export to Excel downloads the same filtered report."
+      }
+    },
+    "settings": { "name": "system settings" },
+    "announcements": { "name": "announcements" },
+    "documents": { "name": "public documents" },
+    "roles": { "name": "roles & permissions" },
+    "audit": { "name": "the audit trail" },
+    "healthRecords": { "name": "health records" },
+    "vaccinationSchedule": { "name": "the vaccination schedule" },
+    "caseNotes": { "name": "case notes" },
+    "animalHealth": { "name": "animal health monitoring" },
+    "notifications": { "name": "notifications" },
+    "map": {
+      "name": "the dispersal map",
+      "header": {
+        "title": "The program on the map",
+        "body": "This page puts Bayawan City's barangays, the households that received animals and each day's dispersal activity on one map. Select a barangay for its records, or open a household pin to focus its animals."
+      },
+      "date": {
+        "title": "Pick a day, or a situation",
+        "body": "On this date shows what arrived or moved that day. As of this date shows where every animal stood at the end of it. Jump to latest returns to the newest records, and the arrows step through dates with activity."
+      },
+      "filters": {
+        "title": "Change pins, overlays and exports",
+        "body": "Filter by animal type, switch between household and animal pins, and turn movements or data quality on. Copy view keeps the exact map in a link; Map PNG saves the picture and Export CSV saves the rows."
+      },
+      "stats": {
+        "title": "What this view contains",
+        "body": "Animals, households and barangays count what is currently drawn. Re-dispersals count movements on the day. Missing location opens the records that still need a pin; Approximate highlights centroid pins."
+      },
+      "canvas": {
+        "title": "Read the map and open a record",
+        "body": "Colour shows how many animals are in each barangay, and badges count households where pins cluster. Drag and zoom like any map, then select a barangay or household to open its record. The same data stays available as a table for keyboard use."
+      }
+    },
+    "profile": {
+      "name": "your profile",
+      "header": {
+        "title": "Your account at a glance",
+        "body": "Your photo, name, role, account status and last sign-in. Role and permissions are read-only here; an administrator manages them."
+      },
+      "personal": {
+        "title": "Keep your contact details current",
+        "body": "Update your name, email, phone and personal address so the office can reach you. This address is your own contact detail, not a household program record."
+      },
+      "security": {
+        "title": "Password and active sessions",
+        "body": "Change your password, review the browsers and phones signed in to your account, and sign out the ones you no longer use. Recent activity shows the security history."
+      },
+      "preferences": {
+        "title": "Notifications and guided tours",
+        "body": "Choose which notification categories you receive. Restart tours clears this account's tour history so every page offers its help prompt and walkthrough again."
+      }
+    },
+    "lineage": { "name": "the re-dispersal lineage" },
+    "animalTag": { "name": "the printable ear tag" }
   }
 }

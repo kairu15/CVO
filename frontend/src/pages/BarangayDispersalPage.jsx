@@ -418,7 +418,7 @@ export default function BarangayDispersalPage({ roleKey = "admin" }) {
 
   return (
     <div className="space-y-6">
-      <section className="card p-6">
+      <section className="card p-6" data-tour="barangay-header">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <p className="eyebrow">{config?.label ?? "Administrator"}</p>
@@ -470,6 +470,7 @@ export default function BarangayDispersalPage({ roleKey = "admin" }) {
           className="mt-5 flex flex-wrap gap-2"
           role="group"
           aria-label="Metric"
+          data-tour="barangay-metric"
         >
           {METRICS.map((option) => (
             <button
@@ -510,6 +511,7 @@ export default function BarangayDispersalPage({ roleKey = "admin" }) {
         </div>
 
         {/* Filters — mirrored into the URL so a view can be shared. */}
+        <div data-tour="barangay-filters">
         <FilterToolbar className="mt-4">
           <FilterField label="From" htmlFor="bd-from">
             <input
@@ -603,6 +605,7 @@ export default function BarangayDispersalPage({ roleKey = "admin" }) {
             Per 1,000 residents
           </label>
         </FilterToolbar>
+        </div>
 
         {(from || to || animalTypeId || classificationId || eventTypesParam !== "") && (
           <p className="mt-4 inline-flex flex-wrap items-center gap-2 rounded-pill bg-brand-50 px-3.5 py-1.5 text-xs font-semibold text-brand-800">
@@ -653,7 +656,7 @@ export default function BarangayDispersalPage({ roleKey = "admin" }) {
         summaryData && (
           <>
             {/* Highest / lowest / total — the server's ranking, ties included. */}
-            <section className="grid gap-4 lg:grid-cols-3">
+            <section className="grid gap-4 lg:grid-cols-3" data-tour="barangay-summary">
               <article className="card p-5">
                 <p className="text-[11px] font-semibold tracking-wide text-slate-500 uppercase">
                   Highest · {metricConfig.label}
@@ -750,7 +753,7 @@ export default function BarangayDispersalPage({ roleKey = "admin" }) {
             )}
 
             {/* The bubble map with the flow layer. */}
-            <section className="card p-6">
+            <section className="card p-6" data-tour="barangay-map">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <h3 className="font-display text-sm font-semibold tracking-wide text-slate-700 uppercase">
@@ -804,7 +807,7 @@ export default function BarangayDispersalPage({ roleKey = "admin" }) {
             </section>
 
             {/* Compare up to three barangays side by side. */}
-            <section className="card p-6">
+            <section className="card p-6" data-tour="barangay-compare">
               <details open={compareRows.length > 0}>
                 <summary className="cursor-pointer font-display text-sm font-semibold tracking-wide text-slate-700 uppercase">
                   Compare barangays
@@ -893,7 +896,7 @@ export default function BarangayDispersalPage({ roleKey = "admin" }) {
 
             {/* The barangay table: the exact data behind the map, every
                 metric at once, sortable by any column. */}
-            <section className="card p-6">
+            <section className="card p-6" data-tour="barangay-table">
               <div className="flex flex-wrap items-end justify-between gap-3">
                 <div>
                   <h3 className="font-display text-sm font-semibold tracking-wide text-slate-700 uppercase">

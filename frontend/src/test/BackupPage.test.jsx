@@ -107,6 +107,20 @@ describe("BackupPage", () => {
     expect(screen.getByText("At least one verified backup")).toBeInTheDocument();
   });
 
+  it("shows passphrase status in settings without exposing an input", async () => {
+    const user = userEvent.setup();
+    render(<BackupPage />);
+    await screen.findByRole("heading", { name: "Backup & Recovery" });
+    await screen.findByText("Backup passphrase configured");
+
+    await user.click(screen.getByRole("button", { name: "Settings" }));
+    const dialog = await screen.findByRole("dialog", { name: "Backup settings" });
+
+    expect(within(dialog).getByText("Backup passphrase")).toBeInTheDocument();
+    expect(within(dialog).getByText("Configured")).toBeInTheDocument();
+    expect(within(dialog).queryByRole("textbox", { name: /passphrase/i })).not.toBeInTheDocument();
+  });
+
   it("queues a full backup", async () => {
     const user = userEvent.setup();
     render(<BackupPage />);

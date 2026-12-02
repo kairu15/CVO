@@ -6,7 +6,18 @@
     "signOut": "Mag-sign out",
     "passwordResetPolicy": "Ang pag-reset ng password ay ginagawa ng CVO administrator para sa seguridad. Makipag-ugnayan sa opisina sa {{email}} o {{phone}} para humiling ng bagong password.",
     "cancel": "Cancel",
-    "save": "Save"
+    "save": "Save",
+    "nav": {
+      "home": "Home",
+      "about": "Tungkol",
+      "services": "Serbisyo",
+      "contact": "Kontak",
+      "transparency": "Transparency"
+    },
+    "theme": {
+      "toDark": "Lumipat sa dark theme",
+      "toLight": "Lumipat sa light theme"
+    }
   },
   "login": {
     "heading": "Mag-sign in",
@@ -324,6 +335,226 @@
     "fullCron": "Full backup cron",
     "databaseCron": "Database backup cron",
     "disksHint": "Targets: {{disks}}. Add remote disks in the server filesystem configuration; secrets are never shown here.",
-    "passphraseEnvHint": "The passphrase is environment-only and is shown as configured/not configured. It is never stored in the database or returned by the API."
+    "passphraseLabel": "Backup passphrase",
+    "passphraseConfigured": "Configured",
+    "passphraseNotConfigured": "Not configured",
+    "passphraseEnvHint": "The passphrase is environment-only. It is never stored in the database or returned by the API."
+  },
+  "tour": {
+    "takeTour": "Mag-tour sa page na ito",
+    "promptLabel": "May guided tour",
+    "promptTitle": "Gusto mo ng mabilis na tour?",
+    "promptBody": "Gusto mo bang makita nang mabilis ang {{page}}? Puwede kang huminto anumang oras.",
+    "thisPage": "ang page na ito",
+    "start": "Simulan ang tour",
+    "notNow": "Mamaya na",
+    "dontShow": "Huwag nang ipakita",
+    "stepOf": "Hakbang {{current}} ng {{total}}",
+    "next": "Susunod",
+    "back": "Bumalik",
+    "skip": "Laktawan ang tour",
+    "done": "Tapos na",
+    "announcement": "Hakbang {{current}} ng {{total}}: {{title}}",
+    "common": {
+      "pageTitle": "Ang page na ito",
+      "pageBody": "Ito ang lugar ng trabaho para sa page na ito. Ipapakita ng mga susunod na hakbang ang mahahalagang kontrol para makapagsimula ka nang may kumpiyansa.",
+      "headerTitle": "Pamagat ng page at pangkalahatang search",
+      "headerBody": "Nakikita rito ang pangalan ng page at ang role mo. Sa malaking screen, hinahanap ng search ang mga household, visit at account na puwede mong buksan.",
+      "sidebarTitle": "Ang pangunahing navigation",
+      "sidebarBody": "Gamitin ang sidebar para lumipat ng module. Ipinapakita lang nito ang mga seksyong may pahintulot ang account mo, at mananatili itong magagamit kapag naka-collapse.",
+      "notificationsTitle": "Mga notification",
+      "notificationsBody": "Dito pumapasok ang mga assignment, vaccination na malapit nang due at pagbabago sa records para sa role mo. Buksan ito para sa mabilisang tingin o piliin ang View all para sa buong listahan.",
+      "helpTitle": "Narito ang tour",
+      "helpBody": "Pindutin ang help button na ito sa alinmang page para ulitin ang tour. Hindi nito binabago ang data mo; puwede kang lumabas anumang oras gamit ang Skip tour o Escape.",
+      "publicTitle": "Tungkol sa public site na ito",
+      "publicBody": "Ipinapaliwanag ng mga page na ito ang livestock at poultry dispersal program ng lungsod at naglalathala ng aggregate transparency figures. Hindi rito ipinapakita ang personal na records ng beneficiary.",
+      "publicHeaderTitle": "Public navigation at sign in",
+      "publicHeaderBody": "Gamitin ang menu para lumipat ng seksyon o buksan ang transparency dashboard. Dito nagsa-sign in ang staff gamit ang button sa kanan.",
+      "publicSigninTitle": "Pag-sign in ng staff",
+      "publicSigninBody": "Dito nagbubukas ng sign-in page ang staff. Hindi kailangan ng account ng publikong bisita para basahin ang impormasyon ng programa o ang transparency figures.",
+      "publicFooterTitle": "Makipag-ugnayan at mga public link",
+      "publicFooterBody": "Nasa footer ang address, telepono, email at public links ng opisina. Makikita ito sa bawat public page, kaya laging may paraan para makontak ang programa."
+    },
+    "landing": { "name": "ang landing page" },
+    "transparency": { "name": "ang transparency page" },
+        "adminOverview": {
+      "name": "ang admin overview",
+      "overview": {
+        "title": "Ang sentro ng pamamahala",
+        "body": "Dito nagtatagpo ang bilang ng bawat module: coverage, gawain sa field, monitoring at pinakabagong audit events. May link ang bawat seksyon papunta sa page na may-ari ng datos, kaya mula sa bilang ay mabubuksan mo ang record sa likod nito."
+      },
+      "kpis": {
+        "title": "Basahin ang anim na pangunahing bilang",
+        "body": "Mga benepisyaryo, aktibong technician, kamakailang pagbisita, monitoring records, dispersal at pagbisitang kailangang suriin. Binubuksan ng bawat tile ang module nito, at may review filter na ang Visits to review."
+      },
+      "map": {
+        "title": "Tingnan kung saan naroon ang programa",
+        "body": "Ipinapakita ng overview map ang coverage ng barangay at distribusyon ng dispersal. Buksan ang buong dispersal map para sa piniling petsa, animal pins at landas ng re-dispersed na hayop."
+      },
+      "audit": {
+        "title": "Alamin ang mga nabago",
+        "body": "Nakalista sa Recent system activities ang administrator o technician, ang record at ang oras. Buksan ang audit trail para sa buong, maaaring hanapin na kasaysayan ng edits, exports at sign-ins."
+      }
+    },
+        "technicianDashboard": {
+      "name": "ang technician dashboard",
+      "overview": {
+        "title": "Ang gawain mo ngayong araw",
+        "body": "Listahan ito ng gawain, hindi pader ng estadistika. Inuuna ang nakaplano o overdue, pagkatapos ang mga sambahayang naka-assign sa iyo, para hindi ka na maghahanap sa mga menu bago bumisita."
+      },
+      "kpis": {
+        "title": "Apat na bilang para planuhin ang araw",
+        "body": "Mga naka-assign na sambahayan, pending field visits, natapos na bisita at pending dispersal records. Sinasabi ng amber na hint kung ilan ang overdue nang bisita."
+      },
+      "tasks": {
+        "title": "Magsimula sa My assigned tasks",
+        "body": "Nakasaad sa bawat task ang sambahayan, barangay, layunin at schedule. Ang Start ay naglalagay ng nakaplanong bisita sa in progress; ang Log visit ay nagtatala ng nangyari at nagsasara ng plano kapag may bisita na."
+      },
+      "updates": {
+        "title": "Mga assignment at pagbabago sa record",
+        "body": "Nasa Important updates ang bagong assignment, paparating na bisita at pagbabago sa mga sambahayan mo. Binubuksan ng View all ang buong notification feed para sa role mo."
+      },
+      "map": {
+        "title": "Ang mga sambahayan mo sa mapa",
+        "body": "Naka-plot ang mga naka-assign na sambahayan sa pamamagitan ng pin o sentro ng barangay. Hindi mailalagay ang sambahayang walang pin; idagdag ang lokasyon sa isang field visit o ipa-geotag sa administrator."
+      }
+    },
+    "monitoring": { "name": "mga monitoring record" },
+    "technicianAssignments": { "name": "mga technician assignment" },
+    "beneficiaries": {
+      "name": "mga benepisyaryo",
+      "overview": {
+        "title": "Lahat ng sambahayan sa isang listahan",
+        "body": "Dito nakaayos ang mga magsasakang naitala sa programa. Magdagdag ng sambahayan dito, panatilihing tama ang detalye, at gamitin ang mga filter para hanapin ang isang pamilya o ang buong barangay."
+      },
+      "add": {
+        "title": "Magrehistro ng bagong benepisyaryo",
+        "body": "Dito magsimula para sa bagong sambahayan. Itinatala ng form ang magsasaka, barangay, RSBSA number, uri ng hayop at pin sa mapa; ang pin ang naglalagay sa sambahayan sa dispersal map."
+      },
+      "kpis": {
+        "title": "Mga listahan ng dapat asikasuhin",
+        "body": "Ang Unassigned, Never visited at Overdue ay parehong bilang at filter. Pindutin ang isang tile para makita agad ang mga sambahayang kailangan ng aksyon ngayong linggo."
+      },
+      "filters": {
+        "title": "Hanapin ang anumang sambahayan",
+        "body": "Maghanap gamit ang pangalan, RSBSA number, ear tag o technician. Sinasala ng mga ito ang buong direktoryo, hindi lang ang nakikita sa page, at nananatili ang view sa address bar para maibahagi."
+      },
+      "list": {
+        "title": "Tingnan at asikasuhin ang isang row",
+        "body": "Naka-group ang mga row ayon sa barangay. Buksan ang pangalan ng magsasaka para sa detalye; nasa Actions menu ang assign, edit, disperse, re-disperse, lineage at print ear tag. Mag-tick ng row para sa bulk assignment o archive."
+      }
+    },
+    "archive": { "name": "ang archive" },
+    "backups": { "name": "backup at recovery" },
+    "fieldVisits": {
+      "name": "mga pagbisita sa field",
+      "overview": {
+        "title": "Ang talaan ng mga pagbisita",
+        "body": "Bawat row ay isang pagbisita: kailan, kaninong sambahayan, bakit, at ang GPS na nakuha sa lugar. Nasa Monitoring Records ang obserbasyon sa hayop, hindi dito."
+      },
+      "log": {
+        "title": "Mag-log ng bisita pagkatapos ng bawat biyahe",
+        "body": "Piliin ang sambahayan, petsa, layunin at mga tala, pagkatapos magdagdag ng litrato at lokasyon sa lugar. Ipinapakita ng GPS kung malapit ang technician sa nakatalang pin."
+      },
+      "filters": {
+        "title": "Hanapin ang mga bisita at suriin ang GPS",
+        "body": "Maghanap ayon sa magsasaka, RSBSA number, ear tag o technician. Ang Verification filter ang naglalabas ng off-site, low-accuracy at walang GPS na bisitang kailangang suriin."
+      },
+      "export": {
+        "title": "Dalhin ang talaan",
+        "body": "Sumusunod ang Export CSV sa mga filter na inilagay at naglalaman lamang ng mga bisitang puwede mong makita, handa para sa ulat o offline na pagsusuri."
+      },
+      "list": {
+        "title": "Basahin ang talaan at mag-follow up",
+        "body": "Makikita sa bawat row ang petsa, magsasaka, layunin, litrato at on-site na resulta. Nasa Actions menu ang edit, justify o delete; ang Visits due sa itaas ng table ang nagsasabi kung sinong sambahayan ang overdue."
+      }
+    },
+    "users": { "name": "user management" },
+    "reports": { "name": "mga report" },
+    "barangayDispersal": {
+      "name": "barangay dispersal analytics",
+      "header": {
+        "title": "Saan naipamahagi ang mga hayop",
+        "body": "Iniraranggo ng report na ito ang mga barangay ayon sa pipiliin mong metric, sinusundan ang mga hayop na lumipat sa ibang barangay, at ipinapakita ang daloy sa pagitan nila. Bilang ng event ang mga numero, hindi natatanging hayop, maliban sa rate."
+      },
+      "metric": {
+        "title": "Isang switch, buong page ang nagbabago",
+        "body": "Pumili ng dispersed, re-dispersed out, re-dispersed in, net flow o re-dispersal rate. Sumusunod dito ang ranking, city total, kulay ng mapa at flows, kaya hindi mo kailangang ihambing ang dalawang sukat."
+      },
+      "filters": {
+        "title": "Limitahan ang panahon at mga hayop",
+        "body": "Gumamit ng preset o eksaktong From at To, pagkatapos i-filter ayon sa animal type, classification o event type. Hinahati ng Per 1,000 residents ang bilang sa populasyon ng barangay kung may record. Nasa URL ang filters, kaya eksakto pa rin ang Copy view."
+      },
+      "summary": {
+        "title": "Pinakamataas, pinakamababa at city total",
+        "body": "Server ang nagraranggo sa mga barangay, kasama ang ties, kaya tugma ang bawat card sa table. Pinangalanan ng highest at lowest ang mga barangay; ang pangatlong card ang city total o rate, at ang pangungusap sa ibaba ang simpleng resulta."
+      },
+      "map": {
+        "title": "Ang parehong ranking sa mapa",
+        "body": "Sumusunod sa napiling metric ang kulay ng barangay at ipinapakita ng arrows ang pinakamalaking flows. Pumili kung ilang flow ang iguguhit o isama ang CVO bilang source. Piliin ang barangay para sa animal mix at handovers nito."
+      },
+      "compare": {
+        "title": "Ihambing ang hanggang tatlong barangay",
+        "body": "Pumili ng dalawa o tatlong barangay para makita ang lahat ng metric nang tabi-tabi sa kasalukuyang unit. Nagsasabi ang rate kapag masyadong kaunti ang hayop sa halip na magpakita ng mapanlinlang na porsyento."
+      },
+      "table": {
+        "title": "Lahat ng barangay, lahat ng metric",
+        "body": "Ito ang table na katapat ng mapa at kayang gamitin ng keyboard. I-sort ang kahit anong column, maghanap ng barangay, at tingnan ang counts kasama ang rate denominator. Ang Export to Excel ay parehong filtered report."
+      }
+    },
+    "settings": { "name": "system settings" },
+    "announcements": { "name": "mga announcement" },
+    "documents": { "name": "mga public document" },
+    "roles": { "name": "roles at permissions" },
+    "audit": { "name": "ang audit trail" },
+    "healthRecords": { "name": "mga health record" },
+    "vaccinationSchedule": { "name": "ang vaccination schedule" },
+    "caseNotes": { "name": "mga case note" },
+    "animalHealth": { "name": "animal health monitoring" },
+    "notifications": { "name": "mga notification" },
+    "map": {
+      "name": "ang dispersal map",
+      "header": {
+        "title": "Ang programa sa mapa",
+        "body": "Pinagsasama ng page na ito ang mga barangay ng Bayawan City, ang mga sambahayang nakatanggap ng hayop at ang dispersal activity ng bawat araw sa isang mapa. Piliin ang barangay para sa records nito, o buksan ang household pin para sa mga hayop nito."
+      },
+      "date": {
+        "title": "Pumili ng araw o sitwasyon",
+        "body": "Ipinapakita ng On this date ang dumating o lumipat sa araw na iyon. Ipinapakita ng As of this date kung nasaan ang bawat hayop sa katapusan ng araw. Ibinabalik ka ng Jump to latest sa pinakabagong records, at ang arrows ay lumilipat sa mga araw na may activity."
+      },
+      "filters": {
+        "title": "Baguhin ang pins, overlays at exports",
+        "body": "I-filter ayon sa animal type, magpalit sa household o animal pins, at i-on ang movements o data quality. Kinokopya ng Copy view ang eksaktong mapa sa link; sine-save ng Map PNG ang larawan at ng Export CSV ang mga row."
+      },
+      "stats": {
+        "title": "Ano ang laman ng view na ito",
+        "body": "Binibilang ng Animals, households at barangays ang kasalukuyang nakadrawing. Binibilang ng Re-dispersals ang movements sa araw. Binubuksan ng Missing location ang records na kailangan pa ng pin; ipinapakita ng Approximate ang centroid pins."
+      },
+      "canvas": {
+        "title": "Basahin ang mapa at buksan ang record",
+        "body": "Ipinapakita ng kulay kung ilang hayop ang nasa bawat barangay, at binibilang ng badges ang households kung naka-cluster ang pins. I-drag at i-zoom gaya ng ordinaryong mapa, pagkatapos piliin ang barangay o household para buksan ang record. Nasa table pa rin ang parehong data para sa keyboard."
+      }
+    },
+        "profile": {
+      "name": "ang profile mo",
+      "header": {
+        "title": "Ang account mo sa isang tingin",
+        "body": "Ang larawan, pangalan, role, status ng account at huling sign-in mo. Read-only dito ang role at permissions; administrator ang namamahala sa mga ito."
+      },
+      "personal": {
+        "title": "Panatilihing tama ang contact details",
+        "body": "I-update ang pangalan, email, telepono at personal na address para makontak ka ng opisina. Ang address na ito ay sarili mong contact detail, hindi household record ng programa."
+      },
+      "security": {
+        "title": "Password at aktibong session",
+        "body": "Palitan ang password, tingnan ang mga browser at teleponong naka-sign in sa account mo, at i-sign out ang hindi mo na ginagamit. Nasa Recent activity ang kasaysayan ng seguridad."
+      },
+      "preferences": {
+        "title": "Mga notification at guided tour",
+        "body": "Piliin kung aling notification category ang tatanggapin mo. Binubura ng Restart tours ang tour history ng account na ito para muling ialok ang help prompt at walkthrough sa bawat page."
+      }
+    },
+    "lineage": { "name": "ang re-dispersal lineage" },
+    "animalTag": { "name": "ang printable ear tag" }
   }
 }

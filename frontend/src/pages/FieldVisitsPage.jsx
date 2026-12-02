@@ -489,7 +489,7 @@ export default function FieldVisitsPage({ roleKey = "technician" }) {
               </button>
             )}
 
-            <a href={exportHref} className="btn-secondary" download aria-label="Export the filtered field visit log as CSV">
+            <a href={exportHref} className="btn-secondary" data-tour="field-visits-export" download aria-label="Export the filtered field visit log as CSV">
               <Icon name="clipboard" className="h-4 w-4" />
               Export CSV
             </a>
@@ -499,6 +499,7 @@ export default function FieldVisitsPage({ roleKey = "technician" }) {
                 type="button"
                 onClick={() => openLogFor(null)}
                 className="btn-primary"
+                data-tour="field-visits-log"
               >
                 <Icon name="route" className="h-4 w-4" />
                 Log a Field Visit
@@ -555,7 +556,7 @@ export default function FieldVisitsPage({ roleKey = "technician" }) {
       )}
 
       {/* Filters — all applied before pagination. */}
-      <section className="card px-4 py-3">
+      <section className="card px-4 py-3" data-tour="field-visits-filters">
         <FilterToolbar
           collapsible
           search={
@@ -813,7 +814,7 @@ export default function FieldVisitsPage({ roleKey = "technician" }) {
         </section>
       )}
 
-      <section className="card overflow-hidden">
+      <section className="card overflow-hidden" data-tour="field-visits-list">
         {loading ? (
           <SkeletonList rows={4} />
         ) : visits.length === 0 ? (

@@ -11,7 +11,8 @@
     "dashboards": "node dashboards.mjs",
     "map": "node map.mjs",
     "flightpath": "node flightpath.mjs",
-    "barangay": "node barangay-dispersal.mjs"
+    "barangay": "node barangay-dispersal.mjs",
+    "tour": "node tour.mjs"
   },
   "dependencies": {
     "puppeteer-core": "^25.10.0"

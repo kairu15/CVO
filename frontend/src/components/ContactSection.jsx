@@ -258,7 +258,7 @@ export function ContactSection() {
               boundaries on the SAME shared map the dashboards wear (OSM
               tiles, proper attribution, the shared toolbar). Lazy so the
               heavy MapLibre chunk never rides the landing bundle. */}
-          <div className="public-card overflow-hidden">
+          <div className="public-card order-2 overflow-hidden lg:order-1">
             <Suspense
               fallback={
                 <div
@@ -361,7 +361,7 @@ export function ContactSection() {
           </div>
 
           {/* The form — or its confirmation. */}
-          <div className="public-card p-6 sm:p-8">
+          <div className="public-card order-1 p-6 sm:p-8 lg:order-2">
             {sent ? (
               <div className="flex h-full flex-col items-center justify-center py-8 text-center" role="status">
                 <span className="grid h-12 w-12 place-items-center rounded-full bg-cvo-teal/10 text-cvo-teal">

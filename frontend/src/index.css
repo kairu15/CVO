@@ -3004,3 +3004,540 @@
     scrollbar-color: var(--scrollbar-thumb) transparent;
   }
 }
+
+/* ============================================================================
+   Public floating bubble navigation
+   ----------------------------------------------------------------------------
+   The shape is a real SVG path: rounded rectangle + concave notch. The bubble
+   and notch x are measured from the active link, never hard-coded per item.
+   ============================================================================ */
+.public-topbar {
+  position: fixed;
+  inset-inline: 0;
+  top: 0;
+  z-index: 50;
+  pointer-events: none;
+}
+
+.public-topbar__desktop {
+  pointer-events: auto;
+  width: 100%;
+  max-width: 76rem;
+  margin-inline: auto;
+  /* The active orb rises 22px; the extra 8px keeps its top edge inside the
+     viewport instead of being clipped by the browser chrome. */
+  padding: 24px 16px 16px;
+}
+
+.public-topbar__dock {
+  pointer-events: auto;
+  position: fixed;
+  left: 50%;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  z-index: 50;
+  width: min(96vw, 430px);
+  transform: translateX(-50%);
+}
+
+.public-topbar__mobile {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: min(92vw, 420px);
+  min-height: 56px;
+  margin: calc(10px + env(safe-area-inset-top)) auto 0;
+  padding: 6px 8px 6px 11px;
+  border: 1px solid rgb(255 255 255 / 0.35);
+  border-radius: 24px;
+  background: rgb(255 255 255 / 0.94);
+  box-shadow: 0 18px 42px -24px rgb(6 20 14 / 0.6);
+  backdrop-filter: blur(16px);
+}
+
+.dark .public-topbar__mobile {
+  border-color: rgb(255 255 255 / 0.1);
+  background: rgb(13 26 20 / 0.94);
+}
+
+.public-topbar__mobile-brand {
+  max-width: 8.5rem;
+  overflow: hidden;
+  font-size: 0.65rem;
+  letter-spacing: -0.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.public-topbar__seal {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  border-radius: 12px;
+  color: var(--color-slate-800);
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.dark .public-topbar__seal {
+  color: var(--color-slate-800);
+}
+
+.public-topbar__seal img {
+  width: 34px;
+  height: 34px;
+  flex: none;
+  border-radius: 10px;
+  background: #fff;
+  object-fit: contain;
+  padding: 1px;
+}
+
+.public-topbar__mobile-actions {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.public-bubble-bar {
+  /* Opaque: a translucent bar lets white hero copy ghost through the dock. */
+  --public-bar-bg: #ffffff;
+  --public-bar-border: rgb(22 59 42 / 0.1);
+  --public-bar-ink: #1e3347;
+  --public-bar-muted: #536f8b;
+  --public-bar-active: #163b2a;
+  --public-bar-hover: rgb(232 240 235 / 0.9);
+  --public-bubble-bg: #2d6a4f;
+  --public-bubble-ink: #ffffff;
+  --public-bubble-rise: 22px;
+
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 76px;
+  padding: 0 18px 0 24px;
+  color: var(--public-bar-ink);
+}
+
+.dark .public-bubble-bar {
+  --public-bar-bg: #0d1a14;
+  --public-bar-border: rgb(255 255 255 / 0.09);
+  --public-bar-ink: #eaf3ed;
+  --public-bar-muted: #a7c0b0;
+  --public-bar-active: #d9eadd;
+  --public-bar-hover: rgb(255 255 255 / 0.07);
+  --public-bubble-bg: #2c6b4d;
+  --public-bubble-ink: #ffffff;
+}
+
+.public-bubble-bar__surface {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 20px 34px rgb(6 20 14 / 0.2));
+  transition: filter 260ms ease;
+}
+
+.public-bubble-bar.is-scrolled .public-bubble-bar__surface {
+  filter: drop-shadow(0 24px 44px rgb(6 20 14 / 0.32));
+}
+
+.public-bubble-bar__leading,
+.public-bubble-bar__nav,
+.public-bubble-bar__trailing {
+  position: relative;
+  z-index: 2;
+}
+
+.public-bubble-bar__leading {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.public-bubble-bar__brand {
+  display: block;
+  min-width: 0;
+  border-radius: 14px;
+  text-decoration: none;
+}
+
+.public-bubble-bar__brand [data-brand-copy] {
+  max-width: 16rem;
+  overflow: hidden;
+  transition:
+    max-width 260ms ease,
+    opacity 220ms ease;
+}
+
+.public-bubble-bar__nav {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  justify-content: center;
+}
+
+.public-bubble-bar__list {
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.public-bubble-bar__item-wrap {
+  display: flex;
+  animation: public-item-in 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--i, 0) * 42ms + 120ms);
+}
+
+.public-bubble-bar__item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 64px;
+  height: 64px;
+  padding: 0 8px;
+  border-radius: 18px;
+  color: var(--public-bar-muted);
+  text-decoration: none;
+  transition:
+    color 180ms ease,
+    background-color 180ms ease,
+    transform 180ms ease;
+}
+
+.public-bubble-bar__item:hover {
+  color: var(--public-bar-active);
+  background: var(--public-bar-hover);
+  transform: translateY(-1px);
+}
+
+.public-bubble-bar__item:active {
+  transform: scale(0.96);
+}
+
+.public-bubble-bar__item:focus-visible {
+  outline: 2px solid var(--public-bubble-bg);
+  outline-offset: 3px;
+}
+
+.public-bubble-bar__item.is-active {
+  color: var(--public-bar-active);
+}
+
+.public-bubble-bar__icon {
+  display: grid;
+  place-items: center;
+  height: 22px;
+  transition:
+    opacity 240ms ease,
+    transform 320ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.public-bubble-bar__item.is-active .public-bubble-bar__icon {
+  opacity: 0;
+  transform: translateY(6px) scale(0.7);
+}
+
+.public-bubble-bar__label {
+  max-width: 84px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.625rem;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: 0.01em;
+  transition:
+    color 200ms ease,
+    opacity 220ms ease,
+    transform 320ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.public-bubble-bar__item.is-active .public-bubble-bar__label {
+  font-weight: 750;
+}
+
+.public-bubble-bar__trailing {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 5px;
+}
+
+.public-nav__icon-button {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border-radius: 14px;
+  color: var(--public-bar-muted);
+  transition:
+    color 180ms ease,
+    background-color 180ms ease;
+}
+
+.public-nav__icon-button:hover {
+  color: var(--public-bar-active);
+  background: var(--public-bar-hover);
+}
+
+.public-nav__icon-button:focus-visible,
+.public-nav__signin:focus-visible,
+.public-topbar__seal:focus-visible {
+  outline: 2px solid var(--public-bubble-bg);
+  outline-offset: 3px;
+}
+
+.public-nav__signin {
+  display: inline-flex;
+  min-height: 44px;
+  white-space: nowrap;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: var(--public-bubble-bg);
+  padding: 0 18px;
+  color: var(--public-bubble-ink);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition:
+    background-color 180ms ease,
+    transform 180ms ease;
+}
+
+.public-nav__signin:hover {
+  background: var(--color-action-hover);
+  transform: translateY(-1px);
+}
+
+.public-nav__signin--mobile {
+  min-height: 40px;
+  padding: 0 12px;
+  font-size: 0.68rem;
+}
+
+.public-bubble-bar .tour-help {
+  color: var(--public-bar-muted);
+}
+
+.public-bubble-bar .tour-help:hover {
+  background: var(--public-bar-hover);
+  color: var(--public-bar-active);
+}
+
+/* The bubble itself. Its x is set by React; only transform animates, so the
+   bar never reflows while the bubble travels. */
+.public-bubble-bar__orb {
+  position: absolute;
+  top: calc(-1 * var(--public-bubble-rise));
+  left: 0;
+  z-index: 3;
+  display: grid;
+  width: 58px;
+  height: 58px;
+  place-items: center;
+  border: 3px solid var(--public-bar-bg);
+  border-radius: 999px;
+  background: var(--public-bubble-bg);
+  color: var(--public-bubble-ink);
+  transform: translate3d(calc(var(--bubble-x, 0px) - 29px), 0, 0);
+  will-change: transform;
+}
+
+.public-bubble-bar.is-positioned .public-bubble-bar__orb {
+  transition: transform 380ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.public-bubble-bar--dock {
+  min-height: 68px;
+  /* Keep a real lip outside the first/last bubble, even when Home is active,
+     while each of the five items still clears the 44px touch target. */
+  padding-inline: min(63px, calc((100% - 220px) / 2));
+  gap: 0;
+}
+
+.public-bubble-bar--dock .public-bubble-bar__nav,
+.public-bubble-bar--dock .public-bubble-bar__list {
+  width: 100%;
+}
+
+.public-bubble-bar--dock .public-bubble-bar__list {
+  justify-content: space-between;
+}
+
+.public-bubble-bar--dock .public-bubble-bar__item-wrap {
+  flex: 1 1 0;
+  min-width: 44px;
+}
+
+/* The dock item is 44px wide for touch, but the active label (Transparency)
+   is wider than its item. Let only that label spill into its spare gutter. */
+.public-bubble-bar--dock .public-bubble-bar__item.is-active .public-bubble-bar__label {
+  max-width: none;
+  overflow: visible;
+  text-overflow: clip;
+  white-space: nowrap;
+}
+
+.public-bubble-bar--dock .public-bubble-bar__item {
+  width: 100%;
+  min-width: 0;
+  height: 58px;
+  padding: 0 2px;
+}
+
+.public-bubble-bar--dock .public-bubble-bar__label {
+  max-width: 100%;
+  opacity: 0;
+  transform: translateY(4px);
+  font-size: 0.56rem;
+}
+
+.public-bubble-bar--dock .public-bubble-bar__item.is-active .public-bubble-bar__label {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.public-bubble-bar--dock .public-bubble-bar__orb {
+  top: -20px;
+  width: 54px;
+  height: 54px;
+  transform: translate3d(calc(var(--bubble-x, 0px) - 27px), 0, 0);
+}
+
+.public-bubble-bar.is-compact {
+  /* Height only. Changing horizontal padding here shifted every item and
+     left the bubble a few pixels off its target when the bar compacted. */
+  min-height: 64px;
+}
+
+@media (min-width: 768px) and (max-width: 1099px) {
+  /* At tablet width the wordmark and five labelled items cannot share the
+     floating bar; keep the wordmark and make the destinations icon-only. */
+  .public-bubble-bar__label {
+    display: none;
+  }
+
+  .public-bubble-bar__item {
+    min-width: 44px;
+    padding: 0 6px;
+  }
+
+  .public-bubble-bar__brand [data-brand-copy] {
+    max-width: 11rem;
+  }
+}
+
+@media (max-width: 767px) {
+  #home,
+  #about,
+  #services,
+  #contact {
+    scroll-margin-top: 6.5rem;
+  }
+}
+
+@media (min-width: 768px) {
+  #home,
+  #about,
+  #services,
+  #contact {
+    scroll-margin-top: 7.5rem;
+  }
+}
+
+@keyframes public-bar-in {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes public-dock-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes public-item-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.public-bubble-bar--bar {
+  animation: public-bar-in 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.public-bubble-bar--dock {
+  animation: public-dock-in 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .public-bubble-bar,
+  .public-bubble-bar__item-wrap,
+  .public-bubble-bar__orb {
+    animation: none !important;
+  }
+
+  .public-bubble-bar__orb,
+  .public-bubble-bar__item,
+  .public-bubble-bar__icon,
+  .public-bubble-bar__label,
+  .public-bubble-bar__surface {
+    transition-duration: 1ms !important;
+  }
+}
+
+/* Unlayered component CSS otherwise wins over Tailwind's responsive `hidden`
+   utility; keep the phone pill and phone dock out of the desktop tree. */
+@media (min-width: 768px) {
+  .public-topbar__mobile,
+  .public-topbar__dock {
+    display: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .public-topbar__desktop {
+    display: none;
+  }
+}
+
+/* The public dock owns the bottom of the phone viewport; keep the first-visit
+   tour offer above it instead of stacking over the navigation. */
+@media (max-width: 767px) {
+  body:has(.public-topbar) .tour-prompt {
+    bottom: calc(6.2rem + env(safe-area-inset-bottom));
+  }
+}

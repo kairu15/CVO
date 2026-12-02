@@ -6,7 +6,18 @@
     "signOut": "Sign out",
     "passwordResetPolicy": "Ang pag-reset sa password ginahimo sa CVO administrator alang sa seguridad. Kontaka ang opisina sa {{email}} o {{phone}} aron mangayo og bag-ong password.",
     "cancel": "Cancel",
-    "save": "Save"
+    "save": "Save",
+    "nav": {
+      "home": "Balay",
+      "about": "Mahitungod",
+      "services": "Serbisyo",
+      "contact": "Kontak",
+      "transparency": "Transparency"
+    },
+    "theme": {
+      "toDark": "Lumipat sa dark theme",
+      "toLight": "Lumipat sa light theme"
+    }
   },
   "login": {
     "heading": "Sign in",
@@ -324,6 +335,226 @@
     "fullCron": "Full backup cron",
     "databaseCron": "Database backup cron",
     "disksHint": "Targets: {{disks}}. Add remote disks in the server filesystem configuration; secrets are never shown here.",
-    "passphraseEnvHint": "The passphrase is environment-only and is shown as configured/not configured. It is never stored in the database or returned by the API."
+    "passphraseLabel": "Backup passphrase",
+    "passphraseConfigured": "Configured",
+    "passphraseNotConfigured": "Not configured",
+    "passphraseEnvHint": "The passphrase is environment-only. It is never stored in the database or returned by the API."
+  },
+  "tour": {
+    "takeTour": "Mag-tour niining panid",
+    "promptLabel": "Naay guided tour",
+    "promptTitle": "Gusto ka og paspas nga tour?",
+    "promptBody": "Gusto ka bang makita dayon ang {{page}}? Makabiya ka bisan kanus-a.",
+    "thisPage": "kining panid",
+    "start": "Sugdi ang tour",
+    "notNow": "Unya na",
+    "dontShow": "Ayaw na ipakita",
+    "stepOf": "Lakang {{current}} sa {{total}}",
+    "next": "Sunod",
+    "back": "Balik",
+    "skip": "Laktawi ang tour",
+    "done": "Human na",
+    "announcement": "Lakang {{current}} sa {{total}}: {{title}}",
+    "common": {
+      "pageTitle": "Kining panid",
+      "pageBody": "Kini ang trabahongan alang niining panid. Ipakita sa mosunod nga mga lakang ang importanteng kontrol aron makasugod ka nga kompiyansa.",
+      "headerTitle": "Ulohan sa panid ug kinatibuk-ang search",
+      "headerBody": "Makita dinhi ang ngalan sa panid ug ang imong role. Sa lapad nga screen, makit-an sa search ang mga household, visit ug account nga gitugotan ka nga ablihan.",
+      "sidebarTitle": "Ang imong panguna nga navigation",
+      "sidebarBody": "Gamita ang sidebar sa pagbalhin og module. Ipakita lamang niini ang mga seksyon nga gitugotan sa imong account, ug magamit gihapon bisan gi-collapse.",
+      "notificationsTitle": "Mga notification",
+      "notificationsBody": "Dinhi makita ang mga assignment, hapit na mag-due nga vaccination ug mga kausaban sa record para sa imong role. Ablihi alang sa paspas nga pagtan-aw o pilia ang View all.",
+      "helpTitle": "Nia dinhi ang tour",
+      "helpBody": "Pindota kining help button sa bisan unsang panid aron balikon ang tour. Wala kini nagausab sa imong data; makagawas ka bisan kanus-a pinaagi sa Skip tour o Escape.",
+      "publicTitle": "Mahitungod niining public site",
+      "publicBody": "Gipasabot niining mga panid ang livestock ug poultry dispersal program sa lungsod ug nagpatik sa aggregate transparency figures. Wala dinhi gipakita ang personal nga record sa beneficiary.",
+      "publicHeaderTitle": "Public navigation ug sign in",
+      "publicHeaderBody": "Gamita ang menu sa pagbalhin og seksyon o ablihi ang transparency dashboard. Mag-sign in ang staff pinaagi sa button sa tuo.",
+      "publicSigninTitle": "Pag-sign in sa staff",
+      "publicSigninBody": "Dinhi mag-abli ang staff sa sign-in page. Dili kinahanglan og account ang publikong bisita para basahon ang impormasyon sa programa o ang transparency figures.",
+      "publicFooterTitle": "Pakig-uban ug public links",
+      "publicFooterBody": "Naa sa footer ang address, telepono, email ug public links sa opisina. Makita kini sa matag public page, mao nga naa kanunay paagi sa pagkontak sa programa."
+    },
+    "landing": { "name": "ang landing page" },
+    "transparency": { "name": "ang transparency page" },
+        "adminOverview": {
+      "name": "ang admin overview",
+      "overview": {
+        "title": "Ang sentro sa pagdumala",
+        "body": "Dinhi magtapok ang ihap sa matag module: coverage, buluhaton sa field, monitoring ug pinakabag-ong audit events. Ang matag seksyon adunay link ngadto sa panid nga tag-iya sa datos, busa gikan sa ihap maablihan nimo ang record sa likod niini."
+      },
+      "kpis": {
+        "title": "Basaha ang unom ka pangunang ihap",
+        "body": "Mga benepisyaryo, aktibong technician, bag-ong pagbisita, monitoring records, dispersal ug mga bisita nga angay susihon. Ang matag tile moabli sa iyang module, ug ang Visits to review aduna nay review filter."
+      },
+      "map": {
+        "title": "Tan-awa asa nahimutang ang programa",
+        "body": "Ipakita sa overview map ang coverage sa barangay ug distribusyon sa dispersal. Ablihi ang tibuok dispersal map para sa piniling petsa, animal pins ug agianan sa re-dispersed nga hayop."
+      },
+      "audit": {
+        "title": "Hibaloi ang mga nausab",
+        "body": "Nalista sa Recent system activities ang administrator o technician, ang record ug ang oras. Ablihi ang audit trail para sa tibuok, makit-an nga kasaysayan sa edits, exports ug sign-ins."
+      }
+    },
+        "technicianDashboard": {
+      "name": "ang technician dashboard",
+      "overview": {
+        "title": "Ang buluhaton nimo karong adlawa",
+        "body": "Listahan kini sa buluhaton, dili pader sa estadistika. Unahon ang nakaplano o overdue, dayon ang mga panimalay nga naka-assign kanimo, aron dili ka na mangita sa mga menu sa dili pa mobisita."
+      },
+      "kpis": {
+        "title": "Upat ka ihap sa pagplano sa adlaw",
+        "body": "Mga naka-assign nga panimalay, pending field visits, nahuman nga bisita ug pending dispersal records. Ang amber nga hint magsulti kung pila na ang overdue nga bisita."
+      },
+      "tasks": {
+        "title": "Sugdi sa My assigned tasks",
+        "body": "Naa sa matag task ang panimalay, barangay, katuyoan ug schedule. Ang Start magbutang sa nakaplanong bisita sa in progress; ang Log visit magtala sa nahitabo ug magsira sa plano kung naa nay bisita."
+      },
+      "updates": {
+        "title": "Mga assignment ug kausaban sa record",
+        "body": "Naa sa Important updates ang bag-ong assignment, umaabot nga bisita ug kausaban sa imong mga panimalay. Ang View all moabli sa tibuok notification feed para sa imong role."
+      },
+      "map": {
+        "title": "Ang imong mga panimalay sa mapa",
+        "body": "Naka-plot ang mga naka-assign nga panimalay pinaagi sa pin o sentro sa barangay. Dili maibutang ang panimalay nga walay pin; idugang ang lokasyon sa usa ka field visit o ipa-geotag sa administrator."
+      }
+    },
+    "monitoring": { "name": "mga monitoring record" },
+    "technicianAssignments": { "name": "mga technician assignment" },
+    "beneficiaries": {
+      "name": "mga benepisyaryo",
+      "overview": {
+        "title": "Tanang panimalay sa usa ka listahan",
+        "body": "Dinhi nakaorganisar ang mga mag-uuma nga nalista sa programa. Pagdugang og panimalay dinhi, ipadayon nga husto ang detalye, ug gamita ang mga filter para pangitaon ang usa ka pamilya o ang tibuok barangay."
+      },
+      "add": {
+        "title": "Pag-rehistro og bag-ong benepisyaryo",
+        "body": "Sugdi dinhi para sa bag-ong panimalay. Ang form magtala sa mag-uuma, barangay, RSBSA number, matang sa hayop ug pin sa mapa; ang pin maoy magbutang sa panimalay sa dispersal map."
+      },
+      "kpis": {
+        "title": "Mga listahan sa angay atimanon",
+        "body": "Ang Unassigned, Never visited ug Overdue mga ihap ug filter usab. Pindota ang usa ka tile para makita dayon ang mga panimalay nga nanginahanglan og aksyon karong semanaha."
+      },
+      "filters": {
+        "title": "Pangitaa ang bisan unsang panimalay",
+        "body": "Pangita gamit ang ngalan, RSBSA number, ear tag o technician. Kini nga mga filter magsala sa tibuok direktoryo, dili lang sa makita sa page, ug magpabilin ang view sa address bar para maipahat."
+      },
+      "list": {
+        "title": "Tan-awa ug atimana ang usa ka row",
+        "body": "Ang mga row gikapundok sumala sa barangay. Ablihi ang ngalan sa mag-uuma para sa detalye; naa sa Actions menu ang assign, edit, disperse, re-disperse, lineage ug print ear tag. I-tick ang row para sa bulk assignment o archive."
+      }
+    },
+    "archive": { "name": "ang archive" },
+    "backups": { "name": "backup ug recovery" },
+    "fieldVisits": {
+      "name": "mga pagbisita sa field",
+      "overview": {
+        "title": "Ang talaan sa mga pagbisita",
+        "body": "Matag row usa ka pagbisita: kanus-a, kang kansang panimalay, ngano, ug ang GPS nga nakuha sa lugar. Naa sa Monitoring Records ang obserbasyon sa hayop, dili dinhi."
+      },
+      "log": {
+        "title": "Mag-log og bisita human sa matag biyahe",
+        "body": "Pilia ang panimalay, petsa, katuyoan ug mga nota, unya pagdugang og litrato ug lokasyon sa lugar. Ipakita sa GPS kung duol ba ang technician sa natala nga pin."
+      },
+      "filters": {
+        "title": "Pangitaa ang mga bisita ug susiha ang GPS",
+        "body": "Pangita sumala sa mag-uuma, RSBSA number, ear tag o technician. Ang Verification filter maoy magpakita sa off-site, low-accuracy ug walay GPS nga mga bisita nga angay susihon."
+      },
+      "export": {
+        "title": "Dad-a ang talaan",
+        "body": "Ang Export CSV mosunod sa mga filter nga imong gigamit ug adunay lamang mga bisita nga puwede nimong makita, andam para sa report o offline nga pagsusi."
+      },
+      "list": {
+        "title": "Basaha ang talaan ug pag-follow up",
+        "body": "Makita sa matag row ang petsa, mag-uuma, katuyoan, litrato ug on-site nga resulta. Naa sa Actions menu ang edit, justify o delete; ang Visits due sa taas sa table magsulti kung kinsang panimalay ang overdue."
+      }
+    },
+    "users": { "name": "user management" },
+    "reports": { "name": "mga report" },
+    "barangayDispersal": {
+      "name": "barangay dispersal analytics",
+      "header": {
+        "title": "Asa gipang-apod-apod ang mga hayop",
+        "body": "Kini nga report nag-ranggo sa mga barangay base sa pilion nimong metric, nagsunod sa mga hayop nga nibalhin sa laing barangay, ug nagpakita sa dagan tali nila. Ang mga numero kay event counts, dili talagsaon nga hayop, gawas sa rate."
+      },
+      "metric": {
+        "title": "Usa ka switch, tibuok page ang mausab",
+        "body": "Pilia ang dispersed, re-dispersed out, re-dispersed in, net flow o re-dispersal rate. Kini ra ang sundon sa ranking, city total, kolor sa mapa ug flows, busa dili ka kinahanglan magtandi og duha ka sukod."
+      },
+      "filters": {
+        "title": "Limitahi ang panahon ug mga hayop",
+        "body": "Gamita ang preset o eksaktong From ug To, unya i-filter base sa animal type, classification o event type. Ang Per 1,000 residents magbahin sa counts sa populasyon sa barangay kung naa kini. Naa sa URL ang filters, busa eksakto gihapon ang Copy view."
+      },
+      "summary": {
+        "title": "Pinakataas, pinakamubo ug city total",
+        "body": "Ang server maoy nag-ranggo sa mga barangay, apil ang ties, busa motugma ang matag card sa table. Ang highest ug lowest magngalan sa mga barangay; ang ikatulong card mao ang city total o rate, ug ang sentence sa ubos mao ang yanong resulta."
+      },
+      "map": {
+        "title": "Ang parehas nga ranking sa mapa",
+        "body": "Mosunod sa piniling metric ang kolor sa barangay ug ipakita sa arrows ang pinakadaghang flows. Pilia kung pila ka flow ang iguhit o iapil ang CVO isip source. Pilia ang barangay para sa animal mix ug handovers niini."
+      },
+      "compare": {
+        "title": "Itandi ang hangtod tulo ka barangay",
+        "body": "Pilia ang duha o tulo ka barangay aron makita ang tanang metric tapad sa kasamtangang unit. Moingon ang rate kung diyutay ra ang hayop imbes nga magpakita og makapahisalaag nga porsyento."
+      },
+      "table": {
+        "title": "Tanang barangay, tanang metric",
+        "body": "Kini ang table nga katugbang sa mapa ug magamit sa keyboard. I-sort ang bisan unsang column, pangitaa ang barangay, ug tan-awa ang counts tapad sa rate denominator. Ang Export to Excel parehas nga filtered report."
+      }
+    },
+    "settings": { "name": "system settings" },
+    "announcements": { "name": "mga announcement" },
+    "documents": { "name": "mga public document" },
+    "roles": { "name": "roles ug permissions" },
+    "audit": { "name": "ang audit trail" },
+    "healthRecords": { "name": "mga health record" },
+    "vaccinationSchedule": { "name": "ang vaccination schedule" },
+    "caseNotes": { "name": "mga case note" },
+    "animalHealth": { "name": "animal health monitoring" },
+    "notifications": { "name": "mga notification" },
+    "map": {
+      "name": "ang dispersal map",
+      "header": {
+        "title": "Ang programa sa mapa",
+        "body": "Gipundok niining page ang mga barangay sa Bayawan City, ang mga panimalay nga nakadawat og hayop ug ang dispersal activity sa matag adlaw sa usa ka mapa. Pilia ang barangay para sa records niini, o ablihi ang household pin para sa mga hayop niini."
+      },
+      "date": {
+        "title": "Pilia ang adlaw o kahimtang",
+        "body": "Ang On this date nagpakita sa miabot o nibalhin niadtong adlawa. Ang As of this date nagpakita kung asa ang matag hayop sa katapusan sa adlaw. Ang Jump to latest mobalik sa pinakabag-o nga records, ug ang arrows moagi sa mga adlaw nga naay activity."
+      },
+      "filters": {
+        "title": "Usba ang pins, overlays ug exports",
+        "body": "I-filter base sa animal type, magbalhin sa household o animal pins, ug i-on ang movements o data quality. Ang Copy view magkopya sa eksaktong mapa sa link; ang Map PNG mag-save sa litrato ug ang Export CSV sa mga row."
+      },
+      "stats": {
+        "title": "Unsa ang sulod niini nga view",
+        "body": "Ang Animals, households ug barangays mag-ihap sa kasamtangang nadrowing. Ang Re-dispersals mag-ihap sa movements niadtong adlawa. Ang Missing location moabli sa records nga kinahanglan pa og pin; ang Approximate magpakita sa centroid pins."
+      },
+      "canvas": {
+        "title": "Basaha ang mapa ug ablihi ang record",
+        "body": "Ang kolor nagpakita kung pila ka hayop sa matag barangay, ug ang badges mag-ihap sa households kung naka-cluster ang pins. I-drag ug i-zoom sama sa ordinaryong mapa, unya pilia ang barangay o household para ablihan ang record. Naa gihapon sa table ang parehas nga data para sa keyboard."
+      }
+    },
+        "profile": {
+      "name": "ang profile nimo",
+      "header": {
+        "title": "Ang account nimo sa usa ka pagtan-aw",
+        "body": "Ang litrato, ngalan, role, status sa account ug kataposang sign-in. Read-only dinhi ang role ug permissions; administrator ang nagdumala niini."
+      },
+      "personal": {
+        "title": "Ipabilin nga husto ang contact details",
+        "body": "I-update ang ngalan, email, telepono ug personal nga address aron makontak ka sa opisina. Kini nga address kay imong kaugalingong contact detail, dili household record sa programa."
+      },
+      "security": {
+        "title": "Password ug aktibong session",
+        "body": "Ilisi ang password, tan-awa ang mga browser ug telepono nga naka-sign in sa imong account, ug i-sign out ang wala na nimo gamita. Naa sa Recent activity ang kasaysayan sa seguridad."
+      },
+      "preferences": {
+        "title": "Mga notification ug guided tour",
+        "body": "Pilia kung unsang notification category ang imong madawat. Ang Restart tours magpapas sa tour history niining accounta aron ihalad pag-usab ang help prompt ug walkthrough sa matag panid."
+      }
+    },
+    "lineage": { "name": "ang re-dispersal lineage" },
+    "animalTag": { "name": "ang printable ear tag" }
   }
 }

@@ -3,65 +3,92 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreContactMessageRequest;
-use App\Mail\ContactMessageReceived;
 use App\Models\ContactMessage;
-use App\Services\SettingsService;
+use App\Services\EmailDeliveryService;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
  * The public contact form (`POST /public/contact`).
  *
- * Every valid submission is STORED (the record survives a mailer outage and
- * gives the office an audit copy) and then forwarded to the office email from
- * System Settings when a mailer is configured — the inbox is what the office
- * actually reads. Mail failure never fails the request: the visitor's
- * submission must not be lost because SMTP hiccupped, and the stored row is
- * the source of truth.
+ * Every valid submission is STORED before any email is attempted. The record
+ * survives a mailer outage, and the inbox is the office's source of truth.
+ * Delivery failures are logged and retryable — they never fail this request.
  *
- * Abuse is bounded by the route's throttle (5/min per IP), by validation, and
- * by the fact that this table is never exposed publicly.
+ * Duplicate protection is a browser-generated submission token plus a unique
+ * index. A retry after a lost response returns the same confirmation without
+ * creating a second inquiry, and without sending a second set of emails.
  */
 class PublicContactController extends Controller
 {
-    public function __construct(private readonly SettingsService $settings) {}
+    public function __construct(private readonly EmailDeliveryService $deliveries) {}
 
     public function store(StoreContactMessageRequest $request): JsonResponse
     {
-        $message = ContactMessage::create($request->validated());
+        $validated = $request->validated();
+        unset($validated['website']);
 
-        $this->forwardToOffice($message);
+        $token = $validated['submission_token']
+            ?? hash('sha256', implode('|', [
+                mb_strtolower($validated['email']),
+                $validated['subject'] ?? '',
+                $validated['message'],
+                (string) $request->ip(),
+                (string) floor(time() / 600),
+            ]));
 
-        return response()->json([
-            'data' => [
-                'message' => 'Thank you — your message has been received. The office will get back to you through the contact details you provided.',
-            ],
-        ], Response::HTTP_CREATED);
-    }
+        unset($validated['submission_token']);
 
-    /**
-     * Best-effort email forward to the office inbox. Logged, never thrown —
-     * see the class docblock.
-     */
-    private function forwardToOffice(ContactMessage $message): void
-    {
-        $officeEmail = trim((string) ($this->settings->officeProfile()['office_email'] ?? ''));
+        $existing = ContactMessage::query()->where('submission_token', $token)->first();
 
-        if ($officeEmail === '' || str_contains($officeEmail, 'example.gov.ph')) {
-            // No real inbox configured (shipped placeholder) — storing is the
-            // whole delivery. Avoids mailing a placeholder address.
-            return;
+        if ($existing !== null) {
+            return $this->confirmation($existing, duplicate: true);
         }
 
         try {
-            Mail::to($officeEmail)->send(new ContactMessageReceived($message));
-        } catch (\Throwable $error) {
-            Log::warning('Contact message could not be forwarded to the office inbox.', [
-                'contact_message_id' => $message->id,
-                'error' => $error->getMessage(),
-            ]);
+            $message = DB::transaction(fn (): ContactMessage => ContactMessage::create([
+                ...$validated,
+                'submission_token' => $token,
+                'ip_hash' => hash_hmac('sha256', (string) $request->ip(), (string) config('app.key')),
+                'status' => ContactMessage::STATUS_UNREAD,
+            ]));
+        } catch (QueryException $error) {
+            // Two tabs (or a retry racing the original) can pass the lookup
+            // together; the unique index decides, and the loser answers with
+            // the winner's confirmation instead of a 500.
+            $winner = ContactMessage::query()->where('submission_token', $token)->first();
+
+            if ($winner !== null) {
+                return $this->confirmation($winner, duplicate: true);
+            }
+
+            throw $error;
         }
+
+        // Deliberately outside the transaction and never wrapped in a throw:
+        // a failed SMTP attempt returns a failed log, not an exception that
+        // could roll back the saved message.
+        $this->deliveries->sendOfficeNotification($message);
+        $this->deliveries->sendAcknowledgment($message);
+
+        return $this->confirmation($message, duplicate: false);
+    }
+
+    /**
+     * The same confirmation for a new message and an idempotent retry. It says
+     * the message was received; it does not claim an email was delivered,
+     * because SMTP may have failed and the inbox still holds the message.
+     */
+    private function confirmation(ContactMessage $message, bool $duplicate): JsonResponse
+    {
+        return response()->json([
+            'data' => [
+                'message' => 'Thank you — your message has been received. The office will get back to you through the contact details you provided.',
+                'reference' => 'CVO-'.str_pad((string) $message->id, 6, '0', STR_PAD_LEFT),
+                'duplicate' => $duplicate,
+            ],
+        ], Response::HTTP_CREATED);
     }
 }

@@ -57,17 +57,17 @@ export function PublicFooter() {
   return (
     <footer
       data-tour="public-footer"
-      className="public-on-dark relative z-10 bg-cvo-navy/95 pb-24 text-white/70 md:pb-0"
+      className="public-on-dark relative z-10 bg-cvo-navy/95 pb-[calc(5.5rem+env(safe-area-inset-bottom))] text-white/70 md:pb-0"
       aria-label="Contact"
     >
-      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,0.7fr)_minmax(0,0.9fr)_minmax(0,1.1fr)]">
-        <div>
+      <div className="mx-auto grid max-w-6xl grid-cols-2 gap-x-6 gap-y-8 px-4 py-10 sm:gap-x-8 sm:px-6 sm:py-12 md:grid-cols-4 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,0.7fr)_minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-10 lg:py-14">
+        <div className="col-span-2 min-w-0 lg:col-span-1">
           <Brand subtitle={site.office} onBrand />
-          <p className="mt-4 max-w-sm text-sm leading-relaxed text-white/65">
+          <p className="mt-3 max-w-sm text-[0.8125rem] leading-5 text-white/65 sm:text-sm sm:leading-relaxed">
             {site.tagline}
           </p>
-          <p className="mt-4 max-w-sm text-sm leading-relaxed text-white/65">
-            Public figures for {site.city} are always available on the{" "}
+          <p className="mt-3 max-w-sm text-[0.8125rem] leading-5 text-white/65 sm:text-sm sm:leading-relaxed">
+            Public figures for {site.city} are on the{" "}
             <Link
               to="/transparency"
               className="font-medium text-cvo-glint underline-offset-2 hover:text-white hover:underline"
@@ -78,16 +78,16 @@ export function PublicFooter() {
           </p>
         </div>
 
-        <div>
+        <div className="min-w-0">
           <h2 className="font-display text-xs font-semibold tracking-[0.16em] text-white uppercase">
             Quick links
           </h2>
-          <ul className="mt-4 space-y-2.5 text-sm">
+          <ul className="mt-1 text-sm lg:mt-4 lg:space-y-2.5">
             {navLinks.map((link) => (
               <li key={link.href}>
                 <Link
                   to={{ pathname: "/", hash: link.href.slice(1) }}
-                  className="text-white/65 underline-offset-2 hover:text-white hover:underline"
+                  className="flex min-h-11 items-center text-white/65 underline-offset-2 hover:text-white hover:underline lg:inline lg:min-h-0"
                 >
                   {link.label}
                 </Link>
@@ -96,7 +96,7 @@ export function PublicFooter() {
             <li>
               <Link
                 to="/transparency"
-                className="text-white/65 underline-offset-2 hover:text-white hover:underline"
+                className="flex min-h-11 items-center text-white/65 underline-offset-2 hover:text-white hover:underline lg:inline lg:min-h-0"
               >
                 Transparency dashboard
               </Link>
@@ -104,7 +104,7 @@ export function PublicFooter() {
             <li>
               <Link
                 to="/login"
-                className="text-white/65 underline-offset-2 hover:text-white hover:underline"
+                className="flex min-h-11 items-center text-white/65 underline-offset-2 hover:text-white hover:underline lg:inline lg:min-h-0"
               >
                 Sign in
               </Link>
@@ -112,15 +112,15 @@ export function PublicFooter() {
           </ul>
         </div>
 
-        <div>
+        <div className="min-w-0">
           <h2 className="font-display text-xs font-semibold tracking-[0.16em] text-white uppercase">
             Program
           </h2>
-          <ul className="mt-4 space-y-2.5 text-sm">
+          <ul className="mt-1 text-sm lg:mt-4 lg:space-y-2.5">
             <li>
               <Link
                 to={{ pathname: "/", hash: "#services" }}
-                className="text-white/65 underline-offset-2 hover:text-white hover:underline"
+                className="flex min-h-11 items-center text-white/65 underline-offset-2 hover:text-white hover:underline lg:inline lg:min-h-0"
               >
                 Dispersal program
               </Link>
@@ -128,7 +128,7 @@ export function PublicFooter() {
             <li>
               <Link
                 to={{ pathname: "/", hash: "#services" }}
-                className="text-white/65 underline-offset-2 hover:text-white hover:underline"
+                className="flex min-h-11 items-center text-white/65 underline-offset-2 hover:text-white hover:underline lg:inline lg:min-h-0"
               >
                 Field monitoring
               </Link>
@@ -136,7 +136,7 @@ export function PublicFooter() {
             <li>
               <Link
                 to={{ pathname: "/", hash: "#about" }}
-                className="text-white/65 underline-offset-2 hover:text-white hover:underline"
+                className="flex min-h-11 items-center text-white/65 underline-offset-2 hover:text-white hover:underline lg:inline lg:min-h-0"
               >
                 About the office
               </Link>
@@ -145,7 +145,7 @@ export function PublicFooter() {
 
           {/* Social icons render ONLY when the link is a real destination —
               shipped placeholders (href="#") stay hidden. */}
-          <div className="mt-5 flex gap-2">
+          <div className="mt-3 flex gap-2.5 lg:mt-5 lg:gap-2">
             {site.social
               .filter((channel) => isRealLink(channel.href))
               .map((channel) => (
@@ -161,70 +161,69 @@ export function PublicFooter() {
           </div>
         </div>
 
-        <div>
+        <div className="col-span-2 min-w-0 md:col-span-4 lg:col-span-1">
           <h2 className="font-display text-xs font-semibold tracking-[0.16em] text-white uppercase">
             Contact the office
           </h2>
-          <ul className="mt-4 space-y-3 text-sm text-white/65">
-            <li className="flex gap-3">
-              <Icon name="map-pin" className="h-5 w-5 shrink-0 text-cvo-glint" />
-              <span>
-                {contact.address}
-                {contact.address && (
-                  <>
-                    {" · "}
-                    <a
-                      href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(contact.address)}`}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="text-cvo-glint underline-offset-2 hover:text-white hover:underline"
-                    >
+          <ul className="mt-1 text-sm text-white/65 md:grid md:grid-cols-3 md:gap-x-6 md:gap-y-1 lg:mt-4 lg:block lg:space-y-3">
+            {contact.address ? (
+              <li className="md:col-span-3">
+                <a
+                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(contact.address)}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="group flex min-h-11 items-start gap-3 underline-offset-2 hover:text-white lg:min-h-0"
+                >
+                  <Icon name="map-pin" className="mt-0.5 h-5 w-5 shrink-0 text-cvo-glint" />
+                  <span className="min-w-0">
+                    {contact.address}
+                    <span className="mt-0.5 block text-xs font-medium text-cvo-glint underline-offset-2 group-hover:text-white group-hover:underline lg:mt-0 lg:ml-1 lg:inline">
                       Get directions
-                    </a>
-                  </>
-                )}
-              </span>
-            </li>
-            <li className="flex gap-3">
-              <Icon name="mail" className="h-5 w-5 shrink-0 text-cvo-glint" />
+                    </span>
+                  </span>
+                </a>
+              </li>
+            ) : null}
+            <li>
               <a
                 href={`mailto:${contact.email}`}
-                className="underline-offset-2 hover:text-white hover:underline"
+                className="flex min-h-11 items-center gap-3 underline-offset-2 hover:text-white hover:underline lg:min-h-0"
               >
-                {contact.email}
+                <Icon name="mail" className="h-5 w-5 shrink-0 text-cvo-glint" />
+                <span className="min-w-0 break-words">{contact.email}</span>
               </a>
             </li>
-            <li className="flex gap-3">
-              <Icon name="phone" className="h-5 w-5 shrink-0 text-cvo-glint" />
+            <li>
               <a
                 href={`tel:${String(contact.phone).replace(/[^+\d]/g, "")}`}
-                className="underline-offset-2 hover:text-white hover:underline"
+                className="flex min-h-11 items-center gap-3 underline-offset-2 hover:text-white hover:underline lg:min-h-0"
               >
-                {contact.phone}
+                <Icon name="phone" className="h-5 w-5 shrink-0 text-cvo-glint" />
+                <span className="min-w-0">{contact.phone}</span>
               </a>
             </li>
-            <li className="flex gap-3">
+            <li className="flex min-h-11 items-center gap-3 lg:min-h-0">
               <Icon name="clock" className="h-5 w-5 shrink-0 text-cvo-glint" />
-              <span>{contact.hours}</span>
+              <span className="min-w-0">{contact.hours}</span>
             </li>
           </ul>
         </div>
       </div>
 
       <div className="border-t border-white/10">
-        <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-5 text-xs text-white/50 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        <div className="mx-auto flex max-w-6xl flex-col items-center gap-1 px-4 py-4 text-center text-xs text-white/50 sm:flex-row sm:items-center sm:justify-between sm:gap-2 sm:px-6 sm:py-5 sm:text-left">
           <p>
             © {new Date().getFullYear()} {site.office}, {site.city},{" "}
             {site.province}. All rights reserved.
           </p>
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-0 sm:justify-end sm:gap-x-3">
             <Link
               to="/privacy"
-              className="underline-offset-2 hover:text-white hover:underline"
+              className="inline-flex min-h-11 items-center underline-offset-2 hover:text-white hover:underline lg:min-h-0"
             >
               Privacy notice
             </Link>
-            <span aria-hidden="true">·</span>
+            <span aria-hidden="true" className="hidden lg:inline">·</span>
             <p>Government of the Philippines · City Government of {site.city}</p>
           </div>
         </div>

@@ -69,6 +69,12 @@ export const roles = {
         ],
       },
       {
+        group: "Communication",
+        items: [
+          { label: "Message Inbox", icon: "mail", to: "/dashboard/admin/contact-messages", permission: "manage_contact_messages", badge: "contactMessages" },
+        ],
+      },
+      {
         group: "Program",
         items: [
           { label: "Dispersal Map", icon: "map", to: "/dashboard/admin/map", permission: "view_flight_path" },
@@ -116,6 +122,12 @@ export const roles = {
           { label: "Vaccination Schedule", icon: "calendar", to: "/dashboard/technician/vaccination-schedule" },
           { label: "Case Notes", icon: "file-text", to: "/dashboard/technician/case-notes", permission: "case_notes.view" },
           { label: "Animal Health Monitoring", icon: "activity", to: "/dashboard/technician/animal-health" },
+        ],
+      },
+      {
+        group: "Communication",
+        items: [
+          { label: "Message Inbox", icon: "mail", to: "/dashboard/technician/contact-messages", permission: "manage_contact_messages", badge: "contactMessages" },
         ],
       },
       {

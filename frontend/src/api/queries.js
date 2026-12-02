@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { QueryClient, useQuery, useQueryClient } from "@tanstack/react-query";
 import { notificationsApi } from "./notificationsApi";
+import { contactInboxApi } from "./contactInboxApi";
 import { monitoringApi } from "./monitoringApi";
 import { beneficiariesApi } from "./beneficiariesApi";
 import { symptomRulesApi } from "./symptomRulesApi";
@@ -50,6 +51,17 @@ export function useUnreadNotificationsCount(enabled = true) {
       const response = await notificationsApi.unreadCount();
       return response.data?.unread ?? 0;
     },
+    refetchInterval: POLL_INTERVALS.notifications,
+    enabled,
+  });
+}
+
+/** The contact-inbox unread badge, shared with the sidebar. */
+export function useUnreadContactMessagesCount(enabled = true) {
+  return useQuery({
+    queryKey: ["contact-messages", "counts"],
+    queryFn: () => contactInboxApi.counts(),
+    select: (counts) => counts?.unread ?? 0,
     refetchInterval: POLL_INTERVALS.notifications,
     enabled,
   });

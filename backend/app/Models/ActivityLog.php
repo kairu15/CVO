@@ -77,6 +77,15 @@ class ActivityLog extends Model
         'settings_updated',
         'reference_data_updated',
         'permissions_updated',
+        'email_settings_updated',
+        'email_settings_tested',
+
+        // Public contact inbox
+        'contact_message_read',
+        'contact_message_unread',
+        'contact_message_archived',
+        'contact_message_replied',
+        'contact_message_delivery_retried',
 
         // Animal master list (Animal Type → Classification)
         'animal_type_created',

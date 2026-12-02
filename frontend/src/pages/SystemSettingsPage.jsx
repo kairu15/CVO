@@ -9,6 +9,7 @@ import { SearchField } from "../components/SearchField";
 import { SymptomRulesEditor } from "../components/SymptomRulesEditor";
 import { AnimalTypeManager } from "../components/AnimalTypeManager";
 import { VocabularyEditor } from "../components/VocabularyEditor";
+import { EmailConfigurationSection } from "../components/EmailConfigurationSection";
 import { useToast } from "../context/ToastContext";
 import { getRole } from "../config/roles";
 
@@ -449,6 +450,7 @@ export default function SystemSettingsPage({ roleKey = "admin" }) {
         <nav aria-label="Settings sections" className="mt-4 flex flex-wrap gap-1.5">
           {[
             { id: "settings-contact", label: "Contact" },
+            { id: "settings-email", label: "Email" },
             { id: "settings-thresholds", label: "Thresholds" },
             { id: "settings-ownership", label: "Ownership" },
             { id: "settings-route", label: "Route start" },
@@ -536,6 +538,9 @@ export default function SystemSettingsPage({ roleKey = "admin" }) {
               </div>
             </form>
           </section>
+
+          {/* Writable: the office mailbox and SMTP credentials */}
+          <EmailConfigurationSection onSaved={refetchQuietly} />
 
           {/* Writable: the vaccination cycle */}
           <section id="settings-thresholds" className="card scroll-mt-24 p-6">

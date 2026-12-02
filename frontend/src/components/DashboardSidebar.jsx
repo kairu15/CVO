@@ -2,7 +2,10 @@ import { useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { NavLink } from "react-router-dom";
 import { dashboardsFor, getRole, roleLabel, visibleNav } from "../config/roles";
-import { useUnreadNotificationsCount } from "../api/queries";
+import {
+  useUnreadContactMessagesCount,
+  useUnreadNotificationsCount,
+} from "../api/queries";
 import { Brand } from "./Brand";
 import { Icon } from "./Icons";
 import { LogoutConfirmDialog } from "./LogoutConfirmDialog";
@@ -63,7 +66,15 @@ export function DashboardSidebar({
   // Shared with the header bell via the same query key, so the sidebar adds no
   // extra polling — it just mirrors the count as a badge.
   const { data: unreadNotifications = 0 } = useUnreadNotificationsCount();
-  const badgeCounts = { notifications: unreadNotifications };
+  // Only poll the contact inbox when this account can actually open it;
+  // otherwise the request would 403 for ordinary staff.
+  const canReadMessages =
+    !Array.isArray(permissions) || permissions.includes("manage_contact_messages");
+  const { data: unreadContactMessages = 0 } = useUnreadContactMessagesCount(canReadMessages);
+  const badgeCounts = {
+    notifications: unreadNotifications,
+    contactMessages: unreadContactMessages,
+  };
 
   /**
    * Tooltip props for the icon-only state. In expanded mode this is empty, so

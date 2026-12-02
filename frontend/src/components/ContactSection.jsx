@@ -40,6 +40,19 @@ const OfficeMap = lazy(() =>
 
 const EMPTY_FORM = { name: "", email: "", phone: "", subject: "", message: "" };
 
+/**
+ * One idempotency key per form session. A retry after a lost response reuses
+ * it, so the API returns the original confirmation instead of saving a second
+ * inquiry. `randomUUID` is absent on some older browsers, hence the fallback.
+ */
+function newSubmissionToken() {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return crypto.randomUUID();
+  }
+
+  return `contact-${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
+}
+
 /** The office pin as an outbound Google Maps directions query (fallback). */
 function directionsUrl(query) {
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
@@ -130,6 +143,8 @@ export function ContactSection() {
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
   const [topError, setTopError] = useState(null);
+  const [honeypot, setHoneypot] = useState("");
+  const submissionTokenRef = useRef(newSubmissionToken());
 
   // The in-system directions: idle → locating → routing → ready | error.
   const [directions, setDirections] = useState({ status: "idle" });
@@ -220,6 +235,8 @@ export function ContactSection() {
         phone: form.phone.trim() || null,
         subject: form.subject.trim() || null,
         message: form.message.trim(),
+        submission_token: submissionTokenRef.current,
+        website: honeypot,
       });
       setSent(true);
     } catch (error) {
@@ -379,6 +396,8 @@ export function ContactSection() {
                   onClick={() => {
                     setForm(EMPTY_FORM);
                     setSent(false);
+                    setHoneypot("");
+                    submissionTokenRef.current = newSubmissionToken();
                   }}
                   className="public-btn-secondary mt-6 text-xs"
                 >
@@ -390,6 +409,21 @@ export function ContactSection() {
                 <h3 className="font-display text-lg font-semibold text-slate-900">
                   Send the office a message
                 </h3>
+
+                {/* Honeypot: hidden from sighted and assistive users, never
+                    focusable. A bot that fills it is rejected server-side. */}
+                <div className="absolute -left-[9999px] h-0 w-0 overflow-hidden" aria-hidden="true">
+                  <label htmlFor="contact-website">Website</label>
+                  <input
+                    id="contact-website"
+                    name="website"
+                    type="text"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    value={honeypot}
+                    onChange={(event) => setHoneypot(event.target.value)}
+                  />
+                </div>
 
                 {topError && (
                   <div className="mt-4">

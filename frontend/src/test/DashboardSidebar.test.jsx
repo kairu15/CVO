@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { DashboardSidebar } from "../components/DashboardSidebar";
 import { notificationsApi } from "../api/notificationsApi";
+import { contactInboxApi } from "../api/contactInboxApi";
 import { flatNav, ROLE_KEYS } from "../config/roles";
 
 const ADMIN_PERMISSIONS = [
@@ -21,6 +22,10 @@ const ADMIN_PERMISSIONS = [
 
 vi.mock("../api/notificationsApi", () => ({
   notificationsApi: { unreadCount: vi.fn() },
+}));
+
+vi.mock("../api/contactInboxApi", () => ({
+  contactInboxApi: { counts: vi.fn() },
 }));
 
 vi.mock("../context/AuthContext", () => ({
@@ -51,6 +56,28 @@ function renderSidebar({ path = "/dashboard/admin", permissions = ADMIN_PERMISSI
 describe("DashboardSidebar", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    contactInboxApi.counts.mockResolvedValue({ unread: 0 });
+  });
+
+  it("badges the Message Inbox with its own unread count", async () => {
+    notificationsApi.unreadCount.mockResolvedValue({ data: { unread: 0 } });
+    contactInboxApi.counts.mockResolvedValue({ unread: 4 });
+
+    renderSidebar({
+      permissions: [...ADMIN_PERMISSIONS, "manage_contact_messages"],
+    });
+
+    const badge = await screen.findByText("4");
+    expect(screen.getByRole("link", { name: /Message Inbox/ })).toContainElement(badge);
+    expect(contactInboxApi.counts).toHaveBeenCalled();
+  });
+
+  it("hides the Message Inbox when the account lacks its capability", async () => {
+    renderSidebar({ permissions: ["monitoring.view"] });
+
+    await screen.findByRole("link", { name: /Monitoring Records/ });
+    expect(screen.queryByRole("link", { name: /Message Inbox/ })).not.toBeInTheDocument();
+    expect(contactInboxApi.counts).not.toHaveBeenCalled();
   });
 
   it("badges the Notifications item with the live unread count", async () => {

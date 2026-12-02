@@ -82,7 +82,14 @@ describe("PublicLayout (shared header + footer)", () => {
 
     // The footer is present with contact details.
     expect(screen.getByRole("contentinfo")).toBeInTheDocument();
-    expect(screen.getByText("cvo@example.gov.ph")).toHaveAttribute("href", "mailto:cvo@example.gov.ph");
+    expect(screen.getByRole("link", { name: "cvo@example.gov.ph" })).toHaveAttribute(
+      "href",
+      "mailto:cvo@example.gov.ph",
+    );
+    expect(screen.getByRole("link", { name: "(035) 000-0000" })).toHaveAttribute(
+      "href",
+      "tel:0350000000",
+    );
 
     // The privacy notice is linked from the footer's bottom bar.
     expect(screen.getByRole("link", { name: "Privacy notice" })).toHaveAttribute("href", "/privacy");

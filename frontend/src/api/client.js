@@ -188,6 +188,9 @@ unwrap.page = (response) => {
   };
 };
 
+/** Alias used by newer callers; same `{ data, meta }` contract. */
+export const unwrapPage = unwrap.page;
+
 /**
  * Extract Laravel validation errors keyed by field name, so forms can show
  * messages against the offending input. Returns null when the failure was not

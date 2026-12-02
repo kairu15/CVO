@@ -13,8 +13,10 @@ use App\Http\Controllers\BackupController;
 use App\Http\Controllers\BarangayController;
 use App\Http\Controllers\BeneficiaryController;
 use App\Http\Controllers\CaseNoteController;
+use App\Http\Controllers\ContactInboxController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DispersalEventController;
+use App\Http\Controllers\EmailSettingsController;
 use App\Http\Controllers\EmailVerificationController;
 use App\Http\Controllers\DispersalMapController;
 use App\Http\Controllers\FieldVisitController;
@@ -694,6 +696,40 @@ Route::prefix('v1')->middleware(['auth:sanctum', TrackUserActivity::class])->gro
             ->middleware('permission:manage_settings')->name('api.admin.settings');
         Route::patch('/settings', [SettingsController::class, 'update'])
             ->middleware('permission:manage_settings')->name('api.admin.settings.update');
+
+        // Email Configuration — SMTP credentials and real test sends. The
+        // password is accepted but never returned. Kept under manage_settings
+        // because this lives inside System Settings and is administrator-only
+        // by policy; inbox staff do not need the SMTP credential.
+        Route::get('/email-settings', [EmailSettingsController::class, 'index'])
+            ->middleware('permission:manage_settings')->name('api.admin.email-settings');
+        Route::patch('/email-settings', [EmailSettingsController::class, 'update'])
+            ->middleware(['permission:manage_settings', 'throttle:10,1,email-settings'])
+            ->name('api.admin.email-settings.update');
+        Route::post('/email-settings/test', [EmailSettingsController::class, 'test'])
+            ->middleware(['permission:manage_settings', 'throttle:5,1,email-test'])
+            ->name('api.admin.email-settings.test');
+
+        // Public contact inbox. Read/reply/archive only — there is no DELETE
+        // route, so an inquiry cannot be destroyed through the API.
+        Route::get('/contact-messages', [ContactInboxController::class, 'index'])
+            ->middleware('permission:manage_contact_messages')->name('api.admin.contact-messages');
+        Route::get('/contact-messages/counts', [ContactInboxController::class, 'counts'])
+            ->middleware('permission:manage_contact_messages')->name('api.admin.contact-messages.counts');
+        Route::get('/contact-messages/{contactMessage}', [ContactInboxController::class, 'show'])
+            ->whereNumber('contactMessage')
+            ->middleware('permission:manage_contact_messages')->name('api.admin.contact-messages.show');
+        Route::patch('/contact-messages/{contactMessage}/status', [ContactInboxController::class, 'status'])
+            ->whereNumber('contactMessage')
+            ->middleware('permission:manage_contact_messages')->name('api.admin.contact-messages.status');
+        Route::post('/contact-messages/{contactMessage}/reply', [ContactInboxController::class, 'reply'])
+            ->whereNumber('contactMessage')
+            ->middleware(['permission:manage_contact_messages', 'throttle:10,1,contact-reply'])
+            ->name('api.admin.contact-messages.reply');
+        Route::post('/email-delivery-logs/{emailDeliveryLog}/retry', [ContactInboxController::class, 'retry'])
+            ->whereNumber('emailDeliveryLog')
+            ->middleware(['permission:manage_contact_messages', 'throttle:10,1,contact-retry'])
+            ->name('api.admin.email-delivery-logs.retry');
 
         // Reference data management — puroks/sitios (add / rename / delete
         // when unused) and barangays (add / re-center; rename is deliberately

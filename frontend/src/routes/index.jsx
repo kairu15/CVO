@@ -43,6 +43,7 @@ const CaseNotesPage = lazy(() => import("../pages/CaseNotesPage"));
 const AnimalHealthPage = lazy(() => import("../pages/AnimalHealthPage"));
 const FieldVisitsPage = lazy(() => import("../pages/FieldVisitsPage"));
 const NotificationsPage = lazy(() => import("../pages/NotificationsPage"));
+const ContactInboxPage = lazy(() => import("../pages/ContactInboxPage"));
 const ProfilePage = lazy(() =>
   import("../pages/ProfilePage").then((m) => ({ default: m.ProfilePage })),
 );
@@ -350,6 +351,27 @@ export default function AppRoutes() {
               element={
                 <RoleRoute dashboard="technician" permission="field_visits.view">
                   <FieldVisitsPage roleKey="technician" />
+                </RoleRoute>
+              }
+            />
+
+            {/* Contact Message Inbox — one shared page, gated by the
+                manage_contact_messages capability on both the route and the
+                server. Admins hold it by default; they can grant it to a
+                designated technician from Roles & Permissions. */}
+            <Route
+              path="/dashboard/admin/contact-messages"
+              element={
+                <RoleRoute dashboard="admin" permission="manage_contact_messages">
+                  <ContactInboxPage />
+                </RoleRoute>
+              }
+            />
+            <Route
+              path="/dashboard/technician/contact-messages"
+              element={
+                <RoleRoute dashboard="technician" permission="manage_contact_messages">
+                  <ContactInboxPage />
                 </RoleRoute>
               }
             />

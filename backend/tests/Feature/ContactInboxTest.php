@@ -334,6 +334,20 @@ class ContactInboxTest extends TestCase
         $this->assertDatabaseMissing('settings', ['key' => 'smtp_host', 'value' => '127.0.0.1']);
     }
 
+    public function test_saved_office_configuration_is_shared_with_the_default_mailer(): void
+    {
+        Mail::fake();
+        $this->configureEmail('smtp.shared-mail.test', 587);
+
+        app(EmailConfigurationService::class)->applySavedConfiguration();
+
+        $this->assertSame(EmailConfigurationService::MAILER, config('mail.default'));
+        $this->assertSame('smtp', config('mail.default'));
+        $this->assertSame('smtp.shared-mail.test', config('mail.mailers.smtp.host'));
+        $this->assertSame(587, config('mail.mailers.smtp.port'));
+        $this->assertSame('office@cityvets.org', config('mail.from.address'));
+    }
+
     public function test_example_and_sample_accounts_are_identified_as_not_real(): void
     {
         Setting::updateOrCreate(['key' => 'smtp_host'], ['value' => 'smtp.gmail.com']);

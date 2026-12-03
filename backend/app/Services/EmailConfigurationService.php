@@ -5,15 +5,20 @@ namespace App\Services;
 use App\Models\Setting;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\Log;
 use Symfony\Component\Mailer\Transport\Smtp\EsmtpTransport;
 
 /**
  * The office SMTP connection, stored in the existing settings store.
  *
  * The password is encrypted with the application key at rest and is NEVER
- * part of a normal read payload — the API reports `has_password` instead. The
- * service builds a dedicated `office_smtp` mailer at runtime, so the office
- * can switch from Gmail to another provider without a deploy or an .env edit.
+ * part of a normal read payload — the API reports `has_password` instead.
+ *
+ * This is the SAME mailer the Forgot Password and staff-verification flows
+ * already use. When an enabled office configuration is saved it is applied to
+ * Laravel's default `smtp` mailer for every subsequent request, so password
+ * resets, verification links, contact notifications, acknowledgments, and staff
+ * replies all share one SMTP connection and one set of credentials.
  *
  * The office address itself stays in SettingsService (`office_email`): it is
  * the public contact address and the From/Reply-To for every office mail, so
@@ -21,7 +26,7 @@ use Symfony\Component\Mailer\Transport\Smtp\EsmtpTransport;
  */
 class EmailConfigurationService
 {
-    public const MAILER = 'office_smtp';
+    public const MAILER = 'smtp';
 
     public const ENCRYPTION_TLS = 'tls';
 
@@ -61,7 +66,7 @@ class EmailConfigurationService
         $values = $this->values();
         $officeEmail = trim((string) ($this->settings->officeProfile()['office_email'] ?? ''));
         $officePlaceholder = self::isPlaceholderEmail($officeEmail);
-        $usernamePlaceholder = trim($values['smtp_username']) !== ''
+        $usernamePlaceholder = trim((string) ($values['smtp_username'] ?? '')) !== ''
             && self::isPlaceholderEmail($values['smtp_username']);
 
         return [
@@ -97,7 +102,7 @@ class EmailConfigurationService
         $values = $this->values();
 
         return $values['smtp_enabled'] === '1'
-            && trim($values['smtp_host']) !== ''
+            && trim((string) ($values['smtp_host'] ?? '')) !== ''
             && (int) $values['smtp_port'] > 0
             && $this->officeEmail() !== null;
     }
@@ -193,19 +198,24 @@ class EmailConfigurationService
     }
 
     /**
-     * Test a host/port/credentials combination WITHOUT saving it. Returns a
-     * short sanitized error for the caller. This is a genuine SMTP handshake,
-     * not a pretend success.
+     * Test a host/port/credentials combination WITHOUT saving it. This is a
+     * genuine SMTP handshake (connect, STARTTLS, authenticate), not a pretend
+     * success. A failure returns a short, actionable message and the form
+     * field it belongs to, so the UI can point at the right input.
      *
      * @param  array<string, mixed>  $override
-     * @return array{ok: bool, message: string}
+     * @return array{ok: bool, message: string, field: string}
      */
     public function verify(array $override = []): array
     {
         [$host, $port, $encryption, $username, $password] = $this->connection($override);
 
         if ($host === '' || $port < 1) {
-            return ['ok' => false, 'message' => 'Enter the SMTP host and port first.'];
+            return [
+                'ok' => false,
+                'message' => 'Enter the SMTP host and port first.',
+                'field' => 'smtp_host',
+            ];
         }
 
         try {
@@ -213,17 +223,60 @@ class EmailConfigurationService
             $transport->start();
             $transport->stop();
 
-            return ['ok' => true, 'message' => 'SMTP connection verified.'];
-        } catch (\Throwable $error) {
             return [
-                'ok' => false,
-                'message' => $this->safeError($error),
+                'ok' => true,
+                'message' => 'SMTP connection verified.',
+                'field' => 'smtp_host',
             ];
+        } catch (\Throwable $error) {
+            // The administrator gets a short, actionable reason; the full
+            // transport message stays in the server log without credentials.
+            Log::warning('SMTP verification failed.', [
+                'host' => $host,
+                'port' => $port,
+                'encryption' => $encryption,
+                'username' => $username,
+                'exception' => $error::class,
+                'error' => self::redact($error->getMessage()),
+            ]);
+
+            [$message, $field] = self::describeError($error->getMessage());
+
+            return ['ok' => false, 'message' => $message, 'field' => $field];
         }
     }
 
     /**
-     * Install the saved configuration as the dedicated mailer and reset the
+     * Apply a SAVED, enabled office configuration to the shared default
+     * mailer. Call this at application boot so Forgot Password, email
+     * verification, and the contact inbox all use one configuration.
+     */
+    public function applySavedConfiguration(): void
+    {
+        $saved = Setting::query()
+            ->whereIn('key', self::KEYS)
+            ->pluck('value', 'key')
+            ->all();
+
+        if (($saved['smtp_enabled'] ?? '') !== '1') {
+            return;
+        }
+
+        if (trim((string) ($saved['smtp_host'] ?? '')) === '') {
+            return;
+        }
+
+        // A placeholder office address can never be a valid From/Reply-To.
+        // Leave the existing env-backed mailer alone in that case.
+        if ($this->officeEmail() === null) {
+            return;
+        }
+
+        $this->applyRuntimeConfig();
+    }
+
+    /**
+     * Install the configuration as Laravel's default mailer and reset the
      * MailManager so a changed password/host takes effect immediately.
      *
      * @param  array<string, mixed>  $override
@@ -234,6 +287,9 @@ class EmailConfigurationService
         $officeEmail = trim((string) ($override['office_email'] ?? $this->officeEmail() ?? ''));
 
         config([
+            // Reuse the exact default mailer name used by Password Reset and
+            // email verification. Do not introduce a second SMTP alias.
+            'mail.default' => self::MAILER,
             'mail.mailers.'.self::MAILER => [
                 'transport' => 'smtp',
                 'scheme' => $encryption === self::ENCRYPTION_SSL ? 'smtps' : 'smtp',
@@ -369,13 +425,88 @@ class EmailConfigurationService
     }
 
     /**
-     * Never leak a credential-bearing exception back to the UI. Host/port and
-     * authentication failures are kept descriptive enough to fix.
+     * Turn a raw transport message into a short reason an administrator can
+     * act on, and the settings field that most likely needs fixing.
+     *
+     * Gmail's 535 response is several lines long and buries the cause; the
+     * UI shows one sentence, and the full text is kept in the server log.
+     *
+     * @return array{0: string, 1: string}
      */
-    private function safeError(\Throwable $error): string
+    public static function describeError(string $raw): array
     {
-        $message = preg_replace('/\b(password|pass|credential)\b[^,;]*/i', '$1 [hidden]', $error->getMessage());
+        $text = mb_strtolower($raw);
 
-        return mb_substr(trim((string) $message) ?: 'Could not connect to the SMTP server.', 0, 300);
+        if (str_contains($text, 'authenticat')
+            || str_contains($text, 'badcredentials')
+            || str_contains($text, 'password not accepted')
+            || str_contains($text, ' 535')
+            || str_contains($text, 'code "535"')) {
+            return [
+                'SMTP authentication failed. Check the SMTP username and app password.',
+                'smtp_password',
+            ];
+        }
+
+        if (str_contains($text, 'certificate')
+            || str_contains($text, 'starttls')
+            || str_contains($text, 'ssl')
+            || str_contains($text, ' tls')) {
+            return [
+                'The SMTP TLS handshake failed. Use port 587 with STARTTLS, or port 465 with SSL.',
+                'smtp_encryption',
+            ];
+        }
+
+        if (str_contains($text, 'connection refused')
+            || str_contains($text, 'timed out')
+            || str_contains($text, 'timeout')
+            || str_contains($text, 'getaddrinfo')
+            || str_contains($text, 'getaddresses')
+            || str_contains($text, 'no such host')
+            || str_contains($text, 'name or service not known')
+            || str_contains($text, 'network is unreachable')) {
+            return [
+                'Could not connect to the SMTP server. Check the host, port and network access.',
+                'smtp_host',
+            ];
+        }
+
+        if (str_contains($text, 'sender') || str_contains($text, 'from address')) {
+            return [
+                'The SMTP server rejected the From address. Use the office mailbox as the sender.',
+                'office_email',
+            ];
+        }
+
+        return [
+            'The SMTP server rejected the request. Check the SMTP settings and try again.',
+            'smtp_host',
+        ];
+    }
+
+    /**
+     * The form field a failure belongs to. Accepts either a raw transport
+     * message or one of the friendly sentences above.
+     */
+    public static function fieldFor(string $message): string
+    {
+        return self::describeError($message)[1];
+    }
+
+    /** Just the message half of describeError(). */
+    public static function friendlyError(string $raw): string
+    {
+        return self::describeError($raw)[0];
+    }
+
+    /**
+     * Strip anything credential-shaped before it reaches a log line.
+     */
+    public static function redact(string $message): string
+    {
+        $redacted = preg_replace('/\b(password|passwd|pass|credential|authorization)\b[^,;\r\n]*/i', '$1 [hidden]', $message);
+
+        return mb_substr(trim((string) $redacted) ?: 'Unknown SMTP error.', 0, 500);
     }
 }

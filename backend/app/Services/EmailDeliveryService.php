@@ -186,13 +186,21 @@ class EmailDeliveryService
 
         try {
             $this->configuration->applyRuntimeConfig($override);
-            Mail::mailer(EmailConfigurationService::MAILER)
-                ->to($recipient)
+            // Same sending path as Forgot Password: the default mailer, with
+            // the shared SMTP configuration applied above.
+            Mail::to($recipient)
                 ->send(new EmailConfigurationTest($this->configuration->fromName()));
 
             return $this->markSent($log);
         } catch (\Throwable $error) {
-            return $this->fail($log, $error);
+            // The administrator sees one actionable sentence; the full
+            // transport message is redacted and logged here instead.
+            Log::warning('Test email delivery failed.', [
+                'delivery_log_id' => $log->id,
+                'error' => EmailConfigurationService::redact($error->getMessage()),
+            ]);
+
+            return $this->fail($log, EmailConfigurationService::friendlyError($error->getMessage()));
         }
     }
 
@@ -231,9 +239,9 @@ class EmailDeliveryService
             // corrected the password in another tab since the last failure.
             $this->configuration->applyRuntimeConfig();
 
-            Mail::mailer(EmailConfigurationService::MAILER)
-                ->to($recipient)
-                ->send($mailable);
+            // Same sending path as Forgot Password: the default mailer, with
+            // the shared SMTP configuration applied above.
+            Mail::to($recipient)->send($mailable);
 
             return $this->markSent($log);
         } catch (\Throwable $error) {
@@ -241,10 +249,12 @@ class EmailDeliveryService
                 'delivery_log_id' => $log->id,
                 'contact_message_id' => $log->contact_message_id,
                 'type' => $log->type,
-                'error' => $error->getMessage(),
+                'error' => EmailConfigurationService::redact($error->getMessage()),
             ]);
 
-            return $this->fail($log, $error);
+            // The inbox shows a short reason with the retry button; the full
+            // transport text stays in the log above, never with credentials.
+            return $this->fail($log, EmailConfigurationService::friendlyError($error->getMessage()));
         }
     }
 

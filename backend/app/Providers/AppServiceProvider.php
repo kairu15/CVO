@@ -2,8 +2,10 @@
 
 namespace App\Providers;
 
+use App\Services\EmailConfigurationService;
 use Illuminate\Auth\Middleware\Authenticate;
 use Illuminate\Auth\Notifications\ResetPassword;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -30,5 +32,19 @@ class AppServiceProvider extends ServiceProvider
 
             return $frontend.'/reset-password?token='.$token.'&email='.urlencode($notifiable->email);
         });
+
+        // One SMTP connection for the whole application. If the administrator
+        // has saved an enabled office mailbox, apply it to the SAME default
+        // mailer used by Forgot Password and staff email verification. With no
+        // saved configuration the existing MAIL_* environment values remain
+        // untouched. Migrations/tests can boot before `settings` exists, so a
+        // failed lookup must never break application boot.
+        try {
+            if (Schema::hasTable('settings')) {
+                app(EmailConfigurationService::class)->applySavedConfiguration();
+            }
+        } catch (\Throwable) {
+            // Use the environment-backed mail configuration.
+        }
     }
 }

@@ -56,8 +56,11 @@ class EmailSettingsController extends Controller
             $check = $this->configuration->verify($validated);
 
             if (! $check['ok']) {
+                // Point at the field that needs the fix — an authentication
+                // failure belongs under the password, a TLS failure under the
+                // encryption choice — instead of always blaming the host.
                 throw ValidationException::withMessages([
-                    'smtp_host' => 'SMTP verification failed: '.$check['message'],
+                    $check['field'] => $check['message'],
                 ]);
             }
         }
@@ -93,8 +96,10 @@ class EmailSettingsController extends Controller
         ]);
 
         if ($log->status !== EmailDeliveryLog::STATUS_SENT) {
+            $error = $log->error ?: 'The test email could not be sent.';
+
             throw ValidationException::withMessages([
-                'smtp_host' => 'Test email failed: '.($log->error ?: 'unknown delivery error'),
+                EmailConfigurationService::fieldFor($error) => $error,
             ]);
         }
 

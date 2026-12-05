@@ -9,6 +9,7 @@ import { Icon } from "../components/Icons";
 import { FilterField, FilterToolbar } from "../components/FilterToolbar";
 import { InlineAlert } from "../components/InlineAlert";
 import { SkeletonList } from "../components/Skeleton";
+import { SearchField } from "../components/SearchField";
 import { FlowMatrix } from "../components/FlowMatrix";
 import { getRole } from "../config/roles";
 import { useOnlineStatus } from "../hooks/useOnlineStatus";
@@ -907,23 +908,16 @@ export default function BarangayDispersalPage({ roleKey = "admin" }) {
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <label htmlFor="bd-search" className="sr-only">
-                    Search barangays
-                  </label>
-                  <div className="relative">
-                    <Icon
-                      name="search"
-                      className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400"
-                    />
-                    <input
-                      id="bd-search"
-                      type="search"
-                      value={search}
-                      onChange={(event) => setSearch(event.target.value)}
-                      placeholder="Search barangays"
-                      className="field !w-52 !py-1.5 !pl-8 text-xs"
-                    />
-                  </div>
+                  <SearchField
+                    id="bd-search"
+                    value={search}
+                    onChange={setSearch}
+                    label={null}
+                    ariaLabel="Search barangays"
+                    placeholder="Search barangays"
+                    context="barangay-table"
+                    inputClassName="!w-52 !py-1.5 text-xs"
+                  />
                   <p className="text-xs text-slate-500" aria-live="polite">
                     {filteredRows.length} of {barangays.length}
                   </p>

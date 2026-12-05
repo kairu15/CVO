@@ -148,7 +148,11 @@ api.interceptors.response.use(
 
 /**
  * Fetch the CSRF cookie required before any state-changing SPA request.
+ *
  * Shared by every API module so the handshake lives in exactly one place.
+ * It inherits the client's timeout: the dev API serves one request at a
+ * time, so a cold handshake can take seconds, and a shorter deadline here
+ * would fail the write that is waiting on it.
  */
 export const ensureCsrfCookie = () => api.get("/sanctum/csrf-cookie");
 

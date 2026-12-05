@@ -27,6 +27,7 @@ import {
 import { InlineAlert } from "../components/InlineAlert";
 import { Modal } from "../components/Modal";
 import { SkeletonList } from "../components/Skeleton";
+import { StatCard } from "../components/StatCard";
 import { useAuth } from "../context/AuthContext";
 import { useOnlineStatus } from "../hooks/useOnlineStatus";
 
@@ -146,31 +147,6 @@ function aggregateHouseholds(pins) {
     animal_types: [...row.animal_types],
     animal_type: "Household",
   }));
-}
-
-function Metric({ label, value, hint, onClick, active = false }) {
-  const content = (
-    <>
-      <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">{label}</p>
-      <p className="mt-0.5 text-lg font-bold tabular-nums text-slate-900">{value}</p>
-      {hint && <p className="mt-0.5 text-[10px] leading-tight text-slate-500">{hint}</p>}
-    </>
-  );
-
-  if (onClick) {
-    return (
-      <button
-        type="button"
-        onClick={onClick}
-        aria-pressed={active}
-        className={`min-h-[72px] p-3 text-left transition hover:bg-brand-50/70 ${active ? "bg-brand-50" : "bg-white"}`}
-      >
-        {content}
-      </button>
-    );
-  }
-
-  return <div className="min-h-[72px] bg-white p-3">{content}</div>;
 }
 
 export default function DispersalMapPage({ roleKey }) {
@@ -584,19 +560,36 @@ export default function DispersalMapPage({ roleKey }) {
   return (
     <div className="space-y-6">
       <section className="card p-6" data-tour="map-header">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
             <p className="eyebrow">Geo-Tagged Records</p>
             <h2 className="mt-2 font-display text-xl font-bold text-slate-900 sm:text-2xl">
               Dispersal Map
             </h2>
-            <p className="mt-2 max-w-2xl text-sm text-slate-600">
-              Bayawan City's barangays, the households that received animals, and
-              each day's dispersal activity. Select a barangay for its records;
-              open a household pin to focus its animals.
-            </p>
           </div>
+
+          {/* The page re-polls its date list every minute, so the badge is
+              literally live. It stays in the corner at every width. */}
+          <span
+            className="inline-flex shrink-0 items-center gap-2 rounded-pill bg-brand-100 px-2.5 py-1 text-[10px] font-semibold tracking-wide text-brand-800 uppercase"
+            title="Refreshes automatically every minute"
+          >
+            <span className="relative flex h-2 w-2" aria-hidden="true">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-70 motion-reduce:animate-none" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-600" />
+            </span>
+            Live
+          </span>
         </div>
+
+        <p className="mt-2 max-w-2xl text-sm text-slate-600">
+          Bayawan City's barangays, the households that received animals, and
+          each day's dispersal activity. Select a barangay for its records; open
+          a household pin to focus its animals.
+        </p>
+        {freshness && (
+          <p className="mt-1 text-xs text-slate-500">Updated {freshness}</p>
+        )}
 
         <div className="mt-5" data-tour="map-date">
           <Suspense fallback={<div className="h-10 rounded-pill bg-slate-100" />}>
@@ -664,8 +657,14 @@ export default function DispersalMapPage({ roleKey }) {
             </div>
           </FilterField>
 
-          <FilterField label="Overlays">
+          {/* The overlay switches sit in the panel's action row: they are as
+              tall as a field, and as a field they would stretch the filter row
+              and push every other control out of line. */}
+          <FilterFooter>
             <div className="flex flex-wrap items-center gap-2">
+              <span className="text-[11px] font-semibold tracking-wide text-slate-500 uppercase">
+                Overlays
+              </span>
               <button
                 type="button"
                 onClick={() => updateParams({ movements: movementsOn ? "" : "1" })}
@@ -694,9 +693,7 @@ export default function DispersalMapPage({ roleKey }) {
                 Data quality
               </button>
             </div>
-          </FilterField>
 
-          <FilterFooter>
             <div className="flex flex-wrap items-center gap-2 sm:ml-auto">
             <button
               type="button"
@@ -727,32 +724,8 @@ export default function DispersalMapPage({ roleKey }) {
         </FilterToolbar>
         </div>
 
-        <div className="mt-5 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-slate-200 bg-slate-200 sm:grid-cols-3 lg:grid-cols-6" data-tour="map-stats">
-          <Metric label="Animals" value={stats.animals} hint="in this view" />
-          <Metric label="Households" value={stats.households} hint="represented" />
-          <Metric label="Barangays" value={stats.reached} hint="with animals" />
-          <Metric label="Re-dispersals" value={stats.redispersals} hint="on this date" />
-          <Metric
-            label="Missing location"
-            value={stats.missing}
-            hint="needs a pin"
-            onClick={stats.missing > 0 ? () => setShowMissing(true) : undefined}
-          />
-          <Metric
-            label="Approximate"
-            value={stats.approximate}
-            hint="centroid pins"
-            onClick={() => updateParams({ quality: qualityOn ? "" : "1" })}
-            active={qualityOn}
-          />
-        </div>
-
-        <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
-          <span>
-            {freshness ? `Data updated ${freshness}` : "Waiting for map data…"}
-            {householdView ? " · household pins are clustered; badges count animals" : " · animal-level pins"}
-          </span>
-          {(barangayFilter || animalType) && (
+        {(barangayFilter || animalType) && (
+          <div className="mt-4 flex flex-wrap items-center gap-2 text-[11px] text-slate-500">
             <span className="inline-flex flex-wrap items-center gap-2 rounded-pill bg-brand-50 px-3 py-1 font-semibold text-brand-800">
               <Icon name="map-pin" className="h-3.5 w-3.5" />
               {[
@@ -766,8 +739,8 @@ export default function DispersalMapPage({ roleKey }) {
                 clear
               </button>
             </span>
-          )}
-        </div>
+          </div>
+        )}
       </section>
 
       {newerDate && (
@@ -862,7 +835,7 @@ export default function DispersalMapPage({ roleKey }) {
           />
         </section>
       ) : (
-        <section className="space-y-3">
+        <section className="grid min-w-0 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_19rem]">
           <div
             className={`grid min-w-0 gap-4 ${
               barangayFilter ? "lg:grid-cols-[minmax(0,1fr)_380px]" : ""
@@ -925,9 +898,12 @@ export default function DispersalMapPage({ roleKey }) {
                       legend={qualityOn ? QUALITY_LEGEND : MAP_LEGEND}
                       legendNotes={
                         <>
+                          <span className="text-slate-500">
+                            Fill = animals dispersed per barangay
+                          </span>
                           {qualityOn && (
                             <span className="text-amber-800">
-                              Amber = approximate (barangay-centre) household pins
+                              Amber = approximate household pins
                             </span>
                           )}
                           {movementsOn && (
@@ -937,7 +913,7 @@ export default function DispersalMapPage({ roleKey }) {
                           )}
                           {skippedNoLocation > 0 && (
                             <span className="text-slate-500">
-                              {skippedNoLocation} animal{skippedNoLocation === 1 ? "" : "s"} with no location recorded
+                              {skippedNoLocation} without a recorded location
                             </span>
                           )}
                         </>
@@ -976,6 +952,80 @@ export default function DispersalMapPage({ roleKey }) {
               />
             )}
           </div>
+
+          {/* The three live figures, then the rest of the view's inventory.
+              Every number comes from the same snapshot the fills and pins are
+              painted from — nothing here is a placeholder. */}
+          <aside
+            className="flex min-w-0 flex-col gap-3"
+            aria-label="Dispersal statistics"
+            data-tour="map-stats"
+          >
+            <div className="grid gap-3 sm:grid-cols-3 xl:grid-cols-1">
+              <StatCard
+                icon="livestock"
+                label="Animals dispersed"
+                value={stats.animals}
+                hint="Total animals successfully dispersed."
+              />
+              <StatCard
+                icon="map-pin"
+                label="Barangays covered"
+                value={stats.reached}
+                hint="Total barangays reached."
+              />
+              <StatCard
+                icon="refresh"
+                label="Re-dispersals"
+                value={stats.redispersals}
+                hint="Recorded repeat dispersal activities."
+              />
+            </div>
+
+            <div className="card p-4">
+              <p className="text-[10px] font-semibold tracking-wide text-slate-400 uppercase">
+                Also in this view
+              </p>
+              <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-3">
+                <div>
+                  <dt className="text-[11px] font-semibold text-slate-500">Households</dt>
+                  <dd className="mt-0.5 font-display text-base font-bold tabular-nums text-slate-900">
+                    {stats.households}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-[11px] font-semibold text-slate-500">Missing location</dt>
+                  <dd className="mt-0.5 font-display text-base font-bold tabular-nums text-slate-900">
+                    {stats.missing}
+                  </dd>
+                </div>
+              </dl>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowMissing(true)}
+                  disabled={stats.missing === 0}
+                  className="inline-flex items-center gap-1.5 rounded-pill border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  <Icon name="map-pin" className="h-3.5 w-3.5" />
+                  Review missing
+                </button>
+                <button
+                  type="button"
+                  onClick={() => updateParams({ quality: qualityOn ? "" : "1" })}
+                  aria-pressed={qualityOn}
+                  className={`inline-flex items-center gap-1.5 rounded-pill border px-2.5 py-1 text-[11px] font-semibold transition ${
+                    qualityOn
+                      ? "border-amber-500 bg-amber-50 text-amber-900"
+                      : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                  }`}
+                >
+                  <Icon name="sliders" className="h-3.5 w-3.5" />
+                  Approximate · {stats.approximate}
+                </button>
+              </div>
+            </div>
+          </aside>
         </section>
       )}
 

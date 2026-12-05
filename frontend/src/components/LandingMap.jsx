@@ -221,6 +221,7 @@ export function LandingMap({
           open={Boolean(selectedRow)}
           onClose={clearSelection}
           label="Public barangay summary"
+          compact
           badge={
             <span className="mb-1.5 inline-flex items-center gap-1 rounded-pill bg-brand-500/10 px-2 py-0.5 text-[10px] font-bold tracking-wide text-brand-500 uppercase">
               Public aggregate

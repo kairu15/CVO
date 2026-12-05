@@ -2207,6 +2207,16 @@
   }
 }
 
+/* Content-sized panel (public snapshot): a short aggregate summary should not
+   stretch into a mostly-empty card down the map's full height. Desktop only —
+   on phones the panel is still a bottom sheet. */
+@media (min-width: 640px) {
+  .map-panel--compact {
+    bottom: auto;
+    max-height: calc(100% - 1.5rem);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .map-panel,
   .map-panel--closing {

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "./Icons";
+import { SearchField } from "./SearchField";
 
 /**
  * The barangay inspector: a DOCKED side panel on the Admin Map, not a window
@@ -162,16 +163,16 @@ export function BarangayRecordsPanel({
 
       {/* -------------------------------------------------------- Search */}
       <div className="border-b border-slate-100 px-4 py-2.5 dark:border-slate-200">
-        <label className="block">
-          <span className="sr-only">Find animals by ear tag, type or record name</span>
-          <input
-            type="search"
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            placeholder="Find by ear tag, animal type, record name…"
-            className="field !py-2 text-xs"
-          />
-        </label>
+        <SearchField
+          id="barangay-records-search"
+          value={search}
+          onChange={setSearch}
+          label={null}
+          ariaLabel="Find animals by ear tag, type or record name"
+          placeholder="Find by ear tag, animal type, record name…"
+          context="barangay-records"
+          inputClassName="!py-2 text-xs"
+        />
       </div>
 
       {/* ---------------------------------------------------------- Cards */}

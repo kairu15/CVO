@@ -11,6 +11,7 @@ import { authApi } from "../api/authApi";
 import { setForbiddenHandler, setUnauthorizedHandler } from "../api/client";
 import { queryClient } from "../api/queries";
 import { NOTICE_SESSION_EXPIRED, setSessionNotice } from "../lib/sessionNotice";
+import { resetSearchHistory, setSearchHistoryUser } from "../lib/searchHistoryStore";
 
 const AuthContext = createContext(null);
 
@@ -63,6 +64,9 @@ function clearSession(setUser) {
   setUser(null);
   persistUser(null);
   queryClient.clear();
+  // The search history belongs to the account that just left: drop the local
+  // copy so the next person on this machine never sees their recent terms.
+  resetSearchHistory();
 }
 
 export function AuthProvider({ children }) {
@@ -78,6 +82,9 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     userRef.current = user;
+    // The search-history store follows the session: signing in loads this
+    // account's own terms, and signing out forgets them.
+    setSearchHistoryUser(user?.id ?? null);
   }, [user]);
 
   // Any 401 anywhere in the app clears the auth state. If the app believed it
@@ -137,6 +144,10 @@ export function AuthProvider({ children }) {
 
   const login = useCallback(async (identifier, password, remember = false) => {
     const fresh = await authApi.login({ identifier, password, remember });
+    // A different account may have used this browser before this sign-in; the
+    // previous person's history is already gone (clearSession), but reset here
+    // too so a replaced session can never inherit it.
+    resetSearchHistory();
     persistUser(fresh);
     setUser(fresh);
   }, []);
@@ -256,3 +267,4 @@ export function useAuth() {
   if (!ctx) throw new Error("useAuth must be used within an AuthProvider");
   return ctx;
 }
+

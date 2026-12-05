@@ -995,6 +995,7 @@ export default function CaseNotesPage({ roleKey = "technician" }) {
                 onChange={setSearchInput}
                 placeholder="Search reference, farmer, animal, observation…"
                 ariaLabel="Search cases"
+                context="case-notes"
               />
             }
             actions={

@@ -718,6 +718,7 @@ export default function UserManagementPage() {
           <div className="flex w-full flex-wrap items-center gap-2 lg:w-auto lg:justify-end">
             <SearchField
               id="account-search"
+              context="users"
               value={search}
               onChange={(value) => {
                 setSearch(value);

@@ -440,6 +440,7 @@ export default function ReportsPage({ roleKey = "admin" }) {
                 onChange={setBeneficiary}
                 label="Beneficiary"
                 placeholder="Name or RSBSA #"
+                context="reports-beneficiary"
               />
             }
             onReset={() => {

@@ -339,6 +339,7 @@ export default function ContactInboxPage() {
             placeholder="Name, email, subject or message…"
             value={search}
             onChange={setSearch}
+            context="contact-inbox"
             className="min-w-0 flex-1"
           />
           <div className="filter-field">

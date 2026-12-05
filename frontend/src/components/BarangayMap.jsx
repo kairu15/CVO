@@ -131,6 +131,7 @@ function cameraBounds(bounds, container, margin = 1.08) {
  */
 
 const BOUNDARY_SOURCE = "cvo-barangay-boundaries";
+const CITY_HALO_LAYER = "bayawan-city-halo";
 const FILL_LAYER = "barangay-boundaries-fill";
 const OUTLINE_CASING_LAYER = "barangay-boundaries-casing";
 const OUTLINE_LAYER = "barangay-boundaries-outline";
@@ -328,9 +329,11 @@ function BarangayMapImpl({
 
   const barangayNames = useMemo(() => {
     const features = boundaries?.collection?.features ?? [];
-    return [...new Set(features.map((feature) => feature.properties?.name).filter(Boolean))].sort(
-      (a, b) => a.localeCompare(b),
-    );
+    return [
+      ...new Set(
+        features.map((feature) => feature.properties?.name).filter(Boolean),
+      ),
+    ].sort((a, b) => a.localeCompare(b));
   }, [boundaries]);
 
   const clearInternalSelection = useCallback(() => {
@@ -356,7 +359,11 @@ function BarangayMapImpl({
     if (!withBoundaries) return;
     const bounds = boundaryBounds(boundaries.collection);
     if (bounds) {
-      mapRef.current?.fitBounds(bounds, { padding: 24, maxZoom: 13, duration: 300 });
+      mapRef.current?.fitBounds(bounds, {
+        padding: 64,
+        maxZoom: 13,
+        duration: 300,
+      });
     }
   }, [withBoundaries, boundaries, clearInternalSelection]);
 
@@ -367,7 +374,8 @@ function BarangayMapImpl({
       const map = mapRef.current;
       const feature = choropleth?.collection?.features?.find(
         (candidate) =>
-          normalizeBarangayName(candidate.properties?.name) === normalizeBarangayName(name),
+          normalizeBarangayName(candidate.properties?.name) ===
+          normalizeBarangayName(name),
       );
       if (!map || !feature) return;
 
@@ -525,7 +533,8 @@ function BarangayMapImpl({
         : [];
       if (
         circleLayers.length > 0 &&
-        map.queryRenderedFeatures(event.point, { layers: circleLayers }).length > 0
+        map.queryRenderedFeatures(event.point, { layers: circleLayers })
+          .length > 0
       ) {
         return "circle";
       }
@@ -535,7 +544,8 @@ function BarangayMapImpl({
         : [];
       if (
         parentLayers.length > 0 &&
-        map.queryRenderedFeatures(event.point, { layers: parentLayers }).length > 0
+        map.queryRenderedFeatures(event.point, { layers: parentLayers })
+          .length > 0
       ) {
         return "parent";
       }
@@ -583,7 +593,10 @@ function BarangayMapImpl({
       }
       hoveredRef.current = feature.id ?? null;
       if (feature.id !== undefined && feature.id !== null) {
-        map.setFeatureState({ source: BOUNDARY_SOURCE, id: feature.id }, { hover: true });
+        map.setFeatureState(
+          { source: BOUNDARY_SOURCE, id: feature.id },
+          { hover: true },
+        );
       }
 
       // The dark cursor-side label only exists where a page passes its own
@@ -687,6 +700,26 @@ function BarangayMapImpl({
       const basemapIndex = layers.findIndex((layer) => layer.id === "osm");
       const insertBefore =
         basemapIndex >= 0 ? layers[basemapIndex + 1]?.id : layers[0]?.id;
+      // The city's own silhouette, drawn UNDER the polygons: a wide, blurred
+      // dark-green stroke straddles every edge, but the opaque barangay fills
+      // cover its inner half, so only the outside of the city's outline shows.
+      // That gives the whole municipality a darker perimeter than the light
+      // green lines between its barangays, without a second boundary asset.
+      map.addLayer(
+        {
+          id: CITY_HALO_LAYER,
+          type: "line",
+          source: BOUNDARY_SOURCE,
+          layout: { "line-join": "round", "line-cap": "round" },
+          paint: {
+            "line-color": "#163b2a",
+            "line-width": ["interpolate", ["linear"], ["zoom"], 9, 10, 13, 20],
+            "line-blur": ["interpolate", ["linear"], ["zoom"], 9, 5, 13, 9],
+            "line-opacity": 0.45,
+          },
+        },
+        insertBefore,
+      );
       map.addLayer(
         {
           id: FILL_LAYER,
@@ -745,9 +778,19 @@ function BarangayMapImpl({
               ["linear"],
               ["zoom"],
               9,
-              ["case", ["boolean", ["feature-state", "selected"], false], 3, 1.4],
+              [
+                "case",
+                ["boolean", ["feature-state", "selected"], false],
+                3,
+                1.4,
+              ],
               13,
-              ["case", ["boolean", ["feature-state", "selected"], false], 5, 2.4],
+              [
+                "case",
+                ["boolean", ["feature-state", "selected"], false],
+                5,
+                2.4,
+              ],
             ],
             "line-opacity": 0.92,
           },
@@ -767,9 +810,16 @@ function BarangayMapImpl({
     const map = mapRef.current;
     if (!map) return;
 
-    const lineData = { type: "FeatureCollection", features: buildFlowFeatures(flows) };
-    const labelData = { type: "FeatureCollection", features: buildFlowLabelFeatures(flows) };
-    const insertBefore = beforeLayerId && map.getLayer(beforeLayerId) ? beforeLayerId : undefined;
+    const lineData = {
+      type: "FeatureCollection",
+      features: buildFlowFeatures(flows),
+    };
+    const labelData = {
+      type: "FeatureCollection",
+      features: buildFlowLabelFeatures(flows),
+    };
+    const insertBefore =
+      beforeLayerId && map.getLayer(beforeLayerId) ? beforeLayerId : undefined;
 
     if (!map.getSource(FLOW_SOURCE)) {
       map.addSource(FLOW_SOURCE, { type: "geojson", data: lineData });
@@ -782,7 +832,15 @@ function BarangayMapImpl({
           layout: { "line-join": "round", "line-cap": "round" },
           paint: {
             "line-color": "#af851c",
-            "line-width": ["interpolate", ["linear"], ["get", "total"], 1, 1.4, 10, 5],
+            "line-width": [
+              "interpolate",
+              ["linear"],
+              ["get", "total"],
+              1,
+              1.4,
+              10,
+              5,
+            ],
             "line-opacity": 0.82,
             "line-dasharray": [2, 1.2],
           },
@@ -825,7 +883,8 @@ function BarangayMapImpl({
     if (!map) return;
 
     const data = circles ?? { type: "FeatureCollection", features: [] };
-    const insertBefore = beforeLayerId && map.getLayer(beforeLayerId) ? beforeLayerId : undefined;
+    const insertBefore =
+      beforeLayerId && map.getLayer(beforeLayerId) ? beforeLayerId : undefined;
 
     if (!map.getSource(CIRCLE_SOURCE)) {
       map.addSource(CIRCLE_SOURCE, {
@@ -835,9 +894,11 @@ function BarangayMapImpl({
       });
       // Cluster bubbles first so the individual markers paint above them.
       if (clusterCircles) {
-        for (const layer of circleClusterLayerSpecs()) map.addLayer({ ...layer }, insertBefore);
+        for (const layer of circleClusterLayerSpecs())
+          map.addLayer({ ...layer }, insertBefore);
       }
-      for (const layer of circleLayerSpecs(circleMode)) map.addLayer({ ...layer }, insertBefore);
+      for (const layer of circleLayerSpecs(circleMode))
+        map.addLayer({ ...layer }, insertBefore);
     } else {
       map.getSource(CIRCLE_SOURCE).setData(data);
     }
@@ -903,7 +964,10 @@ function BarangayMapImpl({
           circleMode === "glow" ? 0.2 : circleMode === "circles" ? 0.42 : 0.92,
         );
         if (reduced) {
-          map.setPaintProperty(FILL_LAYER, "fill-opacity-transition", { duration: 0, delay: 0 });
+          map.setPaintProperty(FILL_LAYER, "fill-opacity-transition", {
+            duration: 0,
+            delay: 0,
+          });
         }
       }
     } catch {
@@ -923,7 +987,10 @@ function BarangayMapImpl({
     const clearHover = () => {
       if (hovered !== null) {
         try {
-          map.setFeatureState({ source: CIRCLE_SOURCE, id: hovered }, { hover: false });
+          map.setFeatureState(
+            { source: CIRCLE_SOURCE, id: hovered },
+            { hover: false },
+          );
         } catch {
           // Source already torn down with the map.
         }
@@ -937,7 +1004,10 @@ function BarangayMapImpl({
       if (!feature) return;
       if (hovered !== null && hovered !== feature.id) {
         try {
-          map.setFeatureState({ source: CIRCLE_SOURCE, id: hovered }, { hover: false });
+          map.setFeatureState(
+            { source: CIRCLE_SOURCE, id: hovered },
+            { hover: false },
+          );
         } catch {
           // Source already torn down with the map.
         }
@@ -945,7 +1015,10 @@ function BarangayMapImpl({
       hovered = feature.id ?? null;
       if (feature.id !== undefined && feature.id !== null) {
         try {
-          map.setFeatureState({ source: CIRCLE_SOURCE, id: feature.id }, { hover: true });
+          map.setFeatureState(
+            { source: CIRCLE_SOURCE, id: feature.id },
+            { hover: true },
+          );
         } catch {
           // Source already torn down with the map.
         }
@@ -989,7 +1062,9 @@ function BarangayMapImpl({
       if (bound || !map.getLayer(CIRCLE_CORE_LAYER)) return;
       // The marker layer is the hit target: the glow and halo are larger
       // than the value-scaled circle and would swallow neighbouring clicks.
-      const hitLayer = map.getLayer(CIRCLE_MAIN_LAYER) ? CIRCLE_MAIN_LAYER : CIRCLE_CORE_LAYER;
+      const hitLayer = map.getLayer(CIRCLE_MAIN_LAYER)
+        ? CIRCLE_MAIN_LAYER
+        : CIRCLE_CORE_LAYER;
       map.on("mousemove", hitLayer, onMove);
       map.on("mouseleave", hitLayer, leave);
       map.on("click", hitLayer, onClick);
@@ -1107,14 +1182,20 @@ function BarangayMapImpl({
     const nextId = target?.id ?? null;
 
     try {
-      if (selectedCircleIdRef.current !== null && selectedCircleIdRef.current !== nextId) {
+      if (
+        selectedCircleIdRef.current !== null &&
+        selectedCircleIdRef.current !== nextId
+      ) {
         map.setFeatureState(
           { source: CIRCLE_SOURCE, id: selectedCircleIdRef.current },
           { selected: false, pulse: 0 },
         );
       }
       if (nextId !== null) {
-        map.setFeatureState({ source: CIRCLE_SOURCE, id: nextId }, { selected: true });
+        map.setFeatureState(
+          { source: CIRCLE_SOURCE, id: nextId },
+          { selected: true },
+        );
       }
     } catch {
       // Source already torn down with the map.
@@ -1136,19 +1217,28 @@ function BarangayMapImpl({
       (feature) => feature.id !== undefined && feature.id !== null,
     );
     if (features.length === 0) return undefined;
-    if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+    if (
+      typeof window === "undefined" ||
+      typeof window.matchMedia !== "function"
+    ) {
       return undefined;
     }
 
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduced = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
     const selectedId = selectedCircleIdRef.current;
-    const pulseAll = Boolean(pulseCircles) && circleMode !== "circles" && !reduced;
+    const pulseAll =
+      Boolean(pulseCircles) && circleMode !== "circles" && !reduced;
     const pulseSelected = selectedId !== null && !reduced;
 
     const reset = () => {
       for (const feature of features) {
         try {
-          map.setFeatureState({ source: CIRCLE_SOURCE, id: feature.id }, { pulse: 0 });
+          map.setFeatureState(
+            { source: CIRCLE_SOURCE, id: feature.id },
+            { pulse: 0 },
+          );
         } catch {
           return;
         }
@@ -1191,7 +1281,8 @@ function BarangayMapImpl({
             // random values that would jump on every refetch.
             const delay = ((index * 0.37) % 1) * period;
             const wave =
-              0.5 + 0.5 * Math.sin((((now - start) + delay) / period) * Math.PI * 2);
+              0.5 +
+              0.5 * Math.sin(((now - start + delay) / period) * Math.PI * 2);
             try {
               map.setFeatureState(
                 { source: CIRCLE_SOURCE, id: feature.id },
@@ -1221,7 +1312,8 @@ function BarangayMapImpl({
     if (!map || !ready || markerLayerIds.length === 0) return;
     const visibility = markersOn ? "visible" : "none";
     for (const id of markerLayerIds) {
-      if (map.getLayer?.(id)) map.setLayoutProperty?.(id, "visibility", visibility);
+      if (map.getLayer?.(id))
+        map.setLayoutProperty?.(id, "visibility", visibility);
     }
   }, [ready, markersOn, markerLayerIds, choropleth]);
 
@@ -1276,7 +1368,9 @@ function BarangayMapImpl({
     if (!map || !ready || !withBoundaries || !showLabels || !choropleth) return;
 
     const collection = choropleth.collection;
-    const features = Array.isArray(collection?.features) ? collection.features : [];
+    const features = Array.isArray(collection?.features)
+      ? collection.features
+      : [];
 
     if (labelMarkersRef.current.length === 0) {
       const created = [];
@@ -1298,7 +1392,11 @@ function BarangayMapImpl({
         // shift is small enough to read as a caption on maps without circles.
         const offsetY = LABEL_OFFSET_WITH_MARKERS;
         try {
-          const marker = new Marker({ element, anchor: "center", offset: [0, offsetY] })
+          const marker = new Marker({
+            element,
+            anchor: "center",
+            offset: [0, offsetY],
+          })
             .setLngLat(point)
             .addTo(map);
           created.push({
@@ -1357,10 +1455,18 @@ function BarangayMapImpl({
         for (const candidate of candidates) {
           const box = candidate.point
             ? {
-                left: candidate.point.x - candidate.width / 2 - LABEL_COLLISION_GAP,
-                right: candidate.point.x + candidate.width / 2 + LABEL_COLLISION_GAP,
-                top: candidate.point.y - candidate.height / 2 - LABEL_COLLISION_GAP,
-                bottom: candidate.point.y + candidate.height / 2 + LABEL_COLLISION_GAP,
+                left:
+                  candidate.point.x - candidate.width / 2 - LABEL_COLLISION_GAP,
+                right:
+                  candidate.point.x + candidate.width / 2 + LABEL_COLLISION_GAP,
+                top:
+                  candidate.point.y -
+                  candidate.height / 2 -
+                  LABEL_COLLISION_GAP,
+                bottom:
+                  candidate.point.y +
+                  candidate.height / 2 +
+                  LABEL_COLLISION_GAP,
               }
             : null;
           const collides =
@@ -1372,7 +1478,9 @@ function BarangayMapImpl({
                 box.top < other.bottom &&
                 box.bottom > other.top,
             );
-          candidate.entry.element.style.visibility = collides ? "hidden" : "visible";
+          candidate.entry.element.style.visibility = collides
+            ? "hidden"
+            : "visible";
           if (!collides && box) shown.push(box);
         }
       };
@@ -1401,14 +1509,23 @@ function BarangayMapImpl({
         }
       }
     }
-  }, [ready, withBoundaries, showLabels, labelShowCounts, labelCountLabel, choropleth, circles]);
+  }, [
+    ready,
+    withBoundaries,
+    showLabels,
+    labelShowCounts,
+    labelCountLabel,
+    choropleth,
+    circles,
+  ]);
 
   // A page that asked for no labels: take the markers down and unbind their
   // visibility handler.
   useEffect(() => {
     if (showLabels) return;
     const map = mapRef.current;
-    if (map && labelVisibilityRef.current) map.off("move", labelVisibilityRef.current);
+    if (map && labelVisibilityRef.current)
+      map.off("move", labelVisibilityRef.current);
     labelVisibilityRef.current = null;
     for (const entry of labelMarkersRef.current) entry.marker.remove();
     labelMarkersRef.current = [];
@@ -1431,7 +1548,8 @@ function BarangayMapImpl({
   useEffect(
     () => () => {
       const map = mapRef.current;
-      if (map && labelVisibilityRef.current) map.off("move", labelVisibilityRef.current);
+      if (map && labelVisibilityRef.current)
+        map.off("move", labelVisibilityRef.current);
       labelVisibilityRef.current = null;
       for (const entry of labelMarkersRef.current) entry.marker.remove();
       labelMarkersRef.current = [];
@@ -1446,7 +1564,9 @@ function BarangayMapImpl({
 
     if (selectedName) {
       const feature = choropleth?.collection?.features?.find(
-        (candidate) => normalizeBarangayName(candidate.properties?.name) === normalizeBarangayName(selectedName),
+        (candidate) =>
+          normalizeBarangayName(candidate.properties?.name) ===
+          normalizeBarangayName(selectedName),
       );
       if (feature) {
         mapRef.current?.fitBounds(boundaryBounds({ features: [feature] }), {
@@ -1461,7 +1581,11 @@ function BarangayMapImpl({
     if (!selectedName && withBoundaries) {
       const bounds = boundaryBounds(boundaries.collection);
       if (bounds) {
-        mapRef.current?.fitBounds(bounds, { padding: 24, maxZoom: 13, duration: 0 });
+        mapRef.current?.fitBounds(bounds, {
+          padding: 64,
+          maxZoom: 13,
+          duration: 0,
+        });
       }
     }
     // boundaryBounds depends only on the static asset, not the metric.
@@ -1493,7 +1617,7 @@ function BarangayMapImpl({
           const box = cameraBounds(bounds, container);
           if (box) mapRef.current?.setMaxBounds?.(box);
           mapRef.current?.fitBounds(bounds, {
-            padding: 24,
+            padding: 64,
             maxZoom: 13,
             duration: 0,
           });
@@ -1510,8 +1634,7 @@ function BarangayMapImpl({
 
   const controlClass =
     "inline-flex h-11 items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 hover:text-brand-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700";
-  const pressedClass =
-    "border-brand-600 bg-brand-50 text-brand-800";
+  const pressedClass = "border-brand-600 bg-brand-50 text-brand-800";
   const mapBoxClass =
     `cvo-map-shell ${height} ${shellClassName} rounded-xl border border-slate-200 dark:border-slate-200`.trim();
 
@@ -1563,7 +1686,10 @@ function BarangayMapImpl({
               role="status"
               className="inline-flex items-center gap-2 rounded-pill bg-white px-4 py-2 text-xs font-semibold text-slate-600 shadow-sm ring-1 ring-slate-200"
             >
-              <span className="h-2 w-2 animate-pulse rounded-full bg-brand-600" aria-hidden="true" />
+              <span
+                className="h-2 w-2 animate-pulse rounded-full bg-brand-600"
+                aria-hidden="true"
+              />
               Loading barangay boundaries…
             </span>
           </div>
@@ -1579,7 +1705,8 @@ function BarangayMapImpl({
                 Barangay boundaries unavailable
               </p>
               <p className="mt-1 text-xs text-slate-600">
-                The basemap is still usable, but the barangay names and fills could not be loaded.
+                The basemap is still usable, but the barangay names and fills
+                could not be loaded.
               </p>
               {boundaries.reload && (
                 <button

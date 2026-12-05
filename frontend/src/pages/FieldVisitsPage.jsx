@@ -566,6 +566,7 @@ export default function FieldVisitsPage({ roleKey = "technician" }) {
               onChange={setSearchInput}
               placeholder="Farmer, RSBSA #, ear tag, technician…"
               ariaLabel="Search field visits"
+              context="field-visits"
             />
           }
           actions={

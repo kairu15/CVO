@@ -15,7 +15,9 @@ import { ConnectivityStatus } from "./ConnectivityStatus";
 import { SyncStatusBadge } from "./SyncStatusBadge";
 import { SkeletonList } from "./Skeleton";
 import { AccountMenu } from "./AccountMenu";
+import { SearchHistoryDropdown } from "./SearchHistoryDropdown";
 import { TourButton } from "../tour/TourButton";
+import { useSearchHistory } from "../hooks/useSearchHistory";
 
 const SEARCH_GROUP_ICONS = {
   beneficiary: "map-pin",
@@ -64,6 +66,10 @@ export function DashboardHeader({ title, subtitle, onOpenSidebar }) {
   const { user } = useAuth();
   const [panel, setPanel] = useState(null); // "search" | "notifications" | null
   const [query, setQuery] = useState("");
+
+  // The header search uses the same per-account history as every page search
+  // bar, under its own `global` context.
+  const history = useSearchHistory("global");
 
   const close = () => setPanel(null);
 
@@ -128,10 +134,12 @@ export function DashboardHeader({ title, subtitle, onOpenSidebar }) {
         {/* Search — queries the same role-scoped records the list pages show.
             Nothing outside the user's own scope can come back, because the
             scoping happens server-side, not here. */}
-        <div className="relative hidden xl:block">
+        <div data-search-box className="relative hidden xl:block">
           <form
             onSubmit={(event) => {
               event.preventDefault();
+              const cleaned = query.trim();
+              if (cleaned.length >= 2) history.remember(cleaned);
               setPanel("search");
             }}
           >
@@ -146,8 +154,30 @@ export function DashboardHeader({ title, subtitle, onOpenSidebar }) {
                 setQuery(event.target.value);
                 setPanel("search");
               }}
+              onFocus={() => {
+                // An empty field opens the recent searches, a filled one the
+                // live results — the same rule as every page search bar.
+                if (query.trim() === "" && history.terms.length > 0) setPanel("search");
+              }}
+              onKeyDown={(event) => {
+                if (event.key === "Escape" && panel === "search") {
+                  event.preventDefault();
+                  setPanel(null);
+                }
+              }}
+              onBlur={(event) => {
+                // Leaving the search box completes a search; moving into the
+                // panel (its controls cancel mousedown) does not.
+                if (event.currentTarget.closest("[data-search-box]")?.contains(event.relatedTarget)) {
+                  return;
+                }
+                const cleaned = query.trim();
+                if (cleaned.length >= 2) history.remember(cleaned);
+              }}
               aria-label="Search records"
+              aria-expanded={panel === "search"}
               placeholder="Search records"
+              autoComplete="off"
               className="field w-60 pl-9 text-xs"
             />
           </form>
@@ -160,7 +190,22 @@ export function DashboardHeader({ title, subtitle, onOpenSidebar }) {
                 onClick={close}
                 className="fixed inset-0 z-10 cursor-default"
               />
-              <SearchPanel query={query} onNavigate={close} />
+              {history.enabled && query.trim() === "" ? (
+                <div className="absolute top-full right-0 z-20 mt-2 w-80">
+                  <SearchHistoryDropdown
+                    terms={history.terms}
+                    onPick={(term) => {
+                      setQuery(term);
+                      history.remember(term);
+                      setPanel("search");
+                    }}
+                    onRemove={(term) => history.forget(term)}
+                    onClear={() => history.clear()}
+                  />
+                </div>
+              ) : (
+                <SearchPanel query={query} onNavigate={close} />
+              )}
             </>
           )}
         </div>

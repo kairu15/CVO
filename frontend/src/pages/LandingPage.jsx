@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { AnnouncementsSection } from "../components/AnnouncementsSection";
 import { ContactSection } from "../components/ContactSection";
@@ -22,23 +22,16 @@ const LandingMap = lazy(() =>
   import("../components/LandingMap").then((m) => ({ default: m.LandingMap })),
 );
 
-/** Decorative stat labels while the real summary has not loaded (or failed). */
-const ILLUSTRATIVE_STATS = [
-  { icon: "map-pin", label: "Animals dispersed" },
-  { icon: "map", label: "Barangays covered" },
-  { icon: "refresh", label: "Re-dispersals" },
-];
-
 /** The landing sections the nav highlights while scrolling. */
 const OBSERVED_SECTIONS = ["home", "about", "services", "contact"];
 
 /**
- * The snapshot map's height: compact and responsive, so the card reads as a
- * summary band and the whole city fits without pushing the totals below the
- * fold. Shared by the live map, its loading placeholder and the illustrative
- * fallback so the card never jumps between states.
+ * The snapshot map's height: the map IS the card, so it takes the whole width
+ * in a landscape band. Shared by the live map, its loading placeholder and the
+ * illustrative fallback so the card never jumps between states.
  */
-const SNAPSHOT_MAP_HEIGHT = "h-[300px] sm:h-[320px] lg:h-[380px]";
+const SNAPSHOT_MAP_HEIGHT =
+  "h-[58vh] min-h-[340px] max-h-[520px] w-full sm:h-[440px] sm:max-h-none lg:h-[520px]";
 
 export default function LandingPage() {
   const { data, error } = usePublicMapSummary();
@@ -49,9 +42,9 @@ export default function LandingPage() {
   // The nav highlights the section in view while scrolling the landing page.
   const [activeSection, setActiveSection] = useState(null);
   useEffect(() => {
-    const sections = OBSERVED_SECTIONS.map((id) => document.getElementById(id)).filter(
-      (element) => element !== null,
-    );
+    const sections = OBSERVED_SECTIONS.map((id) =>
+      document.getElementById(id),
+    ).filter((element) => element !== null);
     // jsdom (and very old browsers) have no IntersectionObserver — the nav
     // simply loses its scroll highlight rather than breaking the page.
     if (sections.length === 0 || typeof IntersectionObserver === "undefined") {
@@ -87,21 +80,6 @@ export default function LandingPage() {
       if (timer) window.clearTimeout(timer);
     };
   }, []);
-
-  // The same stat vocabulary and numbers as the transparency page. The
-  // summary endpoint always ships `totals`, but a degraded or proxied answer
-  // must degrade to the illustrative figures — never white-screen the page.
-  const stats = useMemo(
-    () =>
-      data?.totals
-        ? [
-            { icon: "map-pin", label: "Animals dispersed", value: data.totals.animals_dispersed },
-            { icon: "map", label: "Barangays covered", value: data.totals.barangays_covered },
-            { icon: "refresh", label: "Re-dispersals", value: data.totals.re_dispersals },
-          ]
-        : ILLUSTRATIVE_STATS,
-    [data],
-  );
 
   return (
     <PublicLayout activeSection={activeSection}>
@@ -226,39 +204,28 @@ export default function LandingPage() {
                 </span>
               </div>
 
-              {error ? (
-                <IllustrativeMapSvg />
-              ) : (
-                <Suspense
-                  fallback={
-                    <div className={`${SNAPSHOT_MAP_HEIGHT} w-full`} aria-hidden="true" />
-                  }
-                >
-                  <LandingMap
-                    barangays={data?.barangays ?? []}
-                    totals={data?.totals ?? null}
-                    height={SNAPSHOT_MAP_HEIGHT}
-                  />
-                </Suspense>
-              )}
-
-              <div className="grid grid-cols-3 divide-x divide-slate-100 border-t border-slate-100 dark:divide-slate-200 dark:border-slate-200">
-                {stats.map((item) => (
-                  <div
-                    key={item.label}
-                    className="flex flex-col items-center gap-1.5 px-3 py-4 text-center"
+              {/* The map is the snapshot: one full-width band, no totals
+                  rail competing with it for width. Program totals belong to
+                  the transparency dashboard, which the header links to. */}
+              <div className="px-3 py-3 sm:px-4 sm:py-4">
+                {error ? (
+                  <IllustrativeMapSvg />
+                ) : (
+                  <Suspense
+                    fallback={
+                      <div
+                        className={`${SNAPSHOT_MAP_HEIGHT}`}
+                        aria-hidden="true"
+                      />
+                    }
                   >
-                    <Icon name={item.icon} className="h-5 w-5 text-cvo-teal" />
-                    {item.value !== undefined && (
-                      <span className="font-display text-lg leading-none font-bold text-slate-900">
-                        {item.value.toLocaleString()}
-                      </span>
-                    )}
-                    <span className="text-center text-[11px] font-medium text-slate-500">
-                      {item.label}
-                    </span>
-                  </div>
-                ))}
+                    <LandingMap
+                      barangays={data?.barangays ?? []}
+                      totals={data?.totals ?? null}
+                      height={SNAPSHOT_MAP_HEIGHT}
+                    />
+                  </Suspense>
+                )}
               </div>
             </div>
           </PublicReveal>
@@ -295,7 +262,10 @@ export default function LandingPage() {
                     key={goal}
                     className="flex items-start gap-2.5 text-sm leading-relaxed text-slate-600"
                   >
-                    <Icon name="check" className="mt-0.5 h-4 w-4 shrink-0 text-cvo-teal" />
+                    <Icon
+                      name="check"
+                      className="mt-0.5 h-4 w-4 shrink-0 text-cvo-teal"
+                    />
                     {goal}
                   </li>
                 ))}
@@ -317,8 +287,8 @@ export default function LandingPage() {
                 {officeAbout.mission}
               </p>
               <p className="mt-7 border-t border-white/12 pt-5 text-xs leading-relaxed text-white/60">
-                Visiting the office? The address, directions and operating
-                hours are in the{" "}
+                Visiting the office? The address, directions and operating hours
+                are in the{" "}
                 <Link
                   to={{ pathname: "/", hash: "#contact" }}
                   className="font-semibold text-cvo-glint underline-offset-4 hover:text-white hover:underline"
@@ -375,7 +345,10 @@ export default function LandingPage() {
                     key={goal}
                     className="flex items-start gap-2.5 text-sm leading-relaxed text-slate-600"
                   >
-                    <Icon name="check" className="mt-0.5 h-4 w-4 shrink-0 text-cvo-teal" />
+                    <Icon
+                      name="check"
+                      className="mt-0.5 h-4 w-4 shrink-0 text-cvo-teal"
+                    />
                     {goal}
                   </li>
                 ))}
@@ -392,7 +365,10 @@ export default function LandingPage() {
                     key={responsibility}
                     className="flex items-start gap-2.5 text-sm leading-relaxed text-slate-600"
                   >
-                    <Icon name="check" className="mt-0.5 h-4 w-4 shrink-0 text-cvo-teal" />
+                    <Icon
+                      name="check"
+                      className="mt-0.5 h-4 w-4 shrink-0 text-cvo-teal"
+                    />
                     {responsibility}
                   </li>
                 ))}
@@ -436,9 +412,9 @@ export default function LandingPage() {
               What the office offers the public
             </h2>
             <p className="mt-4 text-base leading-relaxed text-slate-600">
-              Walk-in and outreach veterinary services for {site.city} residents.
-              Schedules and fees can change — confirm with the office before
-              coming in.
+              Walk-in and outreach veterinary services for {site.city}{" "}
+              residents. Schedules and fees can change — confirm with the office
+              before coming in.
             </p>
           </PublicReveal>
 
@@ -471,8 +447,15 @@ export default function LandingPage() {
                     />
                   </summary>
                   <div className="mt-3 space-y-3 text-xs leading-relaxed text-slate-600">
-                    <ServiceList label="What you need" items={service.requirements} />
-                    <ServiceList label="How it works" items={service.steps} ordered />
+                    <ServiceList
+                      label="What you need"
+                      items={service.requirements}
+                    />
+                    <ServiceList
+                      label="How it works"
+                      items={service.steps}
+                      ordered
+                    />
                     <p className="text-slate-700 dark:text-slate-600">
                       <span className="font-semibold">Processing time: </span>
                       {service.processing}
@@ -719,7 +702,13 @@ function IllustrativeMapSvg() {
       />
 
       <g>
-        <circle cx="96" cy="152" r="17" fill="var(--color-cvo-teal-accent)" opacity="0.25" />
+        <circle
+          cx="96"
+          cy="152"
+          r="17"
+          fill="var(--color-cvo-teal-accent)"
+          opacity="0.25"
+        />
         <path
           d="M96 132c-8 0-14.5 6.5-14.5 14.5 0 11 14.5 23 14.5 23s14.5-12 14.5-23c0-8-6.5-14.5-14.5-14.5Z"
           fill="var(--color-cvo-teal)"
@@ -728,7 +717,13 @@ function IllustrativeMapSvg() {
       </g>
 
       <g>
-        <circle cx="252" cy="106" r="17" fill="var(--color-cvo-teal-accent)" opacity="0.25" />
+        <circle
+          cx="252"
+          cy="106"
+          r="17"
+          fill="var(--color-cvo-teal-accent)"
+          opacity="0.25"
+        />
         <path
           d="M252 86c-8 0-14.5 6.5-14.5 14.5 0 11 14.5 23 14.5 23s14.5-12 14.5-23c0-8-6.5-14.5-14.5-14.5Z"
           fill="var(--color-cvo-teal)"
@@ -737,7 +732,13 @@ function IllustrativeMapSvg() {
       </g>
 
       <g>
-        <circle cx="330" cy="176" r="15" fill="var(--color-cvo-teal-accent)" opacity="0.22" />
+        <circle
+          cx="330"
+          cy="176"
+          r="15"
+          fill="var(--color-cvo-teal-accent)"
+          opacity="0.22"
+        />
         <path
           d="M330 158c-7 0-12.8 5.8-12.8 12.8 0 9.7 12.8 20.2 12.8 20.2s12.8-10.5 12.8-20.2c0-7-5.8-12.8-12.8-12.8Z"
           fill="var(--color-cvo-teal)"

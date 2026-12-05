@@ -348,6 +348,7 @@ export default function TechnicianAssignmentsPage() {
           search={
             <SearchField
               id="technician-search"
+              context="technician-assignments"
               value={search}
               onChange={(value) => {
                 setSearch(value);

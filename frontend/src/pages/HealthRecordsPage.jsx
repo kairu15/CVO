@@ -800,6 +800,7 @@ export default function HealthRecordsPage({ roleKey = "technician" }) {
               onChange={setSearchInput}
               placeholder="Farmer, RSBSA #, ear tag, diagnosis…"
               ariaLabel="Search health records"
+              context="health-records"
             />
           }
           actions={

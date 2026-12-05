@@ -1671,10 +1671,12 @@ export function DispersalMap({
       ? ["case", ["==", ["get", "barangay"], ["literal", selectedBarangay]], 2, 0.4]
       : 2;
     map.setPaintProperty(PIN_LAYERS.points, "circle-opacity", opacity);
-    map.setPaintProperty(PIN_LAYERS.points, "circle-stroke-opacity", stroke);
+    // The ring is a WIDTH, not an opacity: 2 is a valid stroke width and an
+    // invalid opacity, and MapLibre rejects the whole paint call for it.
+    map.setPaintProperty(PIN_LAYERS.points, "circle-stroke-width", stroke);
     if (map.getLayer(PIN_LAYERS.spider)) {
       map.setPaintProperty(PIN_LAYERS.spider, "circle-opacity", opacity);
-      map.setPaintProperty(PIN_LAYERS.spider, "circle-stroke-opacity", stroke);
+      map.setPaintProperty(PIN_LAYERS.spider, "circle-stroke-width", stroke);
     }
   }, [mapReady, onPick, hasPins, flightPathsOnly, selectedBarangay, showPins]);
 

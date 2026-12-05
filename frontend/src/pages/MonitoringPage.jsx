@@ -564,6 +564,7 @@ export default function MonitoringPage({ roleKey }) {
                 onChange={setSearch}
                 placeholder="Name, RSBSA #, ear tag, technician…"
                 ariaLabel="Search monitoring records by farmer name, RSBSA number, ear tag or technician"
+                context="monitoring"
               />
             }
             activeFilters={activeFilterChips}

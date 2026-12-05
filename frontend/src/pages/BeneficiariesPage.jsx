@@ -642,6 +642,7 @@ export default function BeneficiariesPage() {
               onChange={setSearchInput}
               placeholder="Name, RSBSA #, ear tag, technician…"
               ariaLabel="Search beneficiaries"
+              context="beneficiaries"
             />
           }
           actions={

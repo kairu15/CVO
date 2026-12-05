@@ -1230,6 +1230,7 @@ export default function AnimalHealthPage({ roleKey = "technician" }) {
                 onChange={setSearchInput}
                 placeholder="Search farmer, RSBSA, ear tag, barangay, diagnosis…"
                 ariaLabel="Search animal health"
+                context="animal-health"
               />
             }
             actions={

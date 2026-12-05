@@ -408,6 +408,7 @@ export default function AuditLogPage() {
             }}
             label={null}
             ariaLabel="Search audit trail"
+            context="audit-log"
             placeholder="Search user, action, entity or IP…"
             className="min-w-0 flex-1 sm:max-w-sm"
           />

@@ -35,6 +35,7 @@ use App\Http\Controllers\PublicTransparencyController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\RolePermissionController;
 use App\Http\Controllers\SearchController;
+use App\Http\Controllers\SearchHistoryController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\SiteController;
 use App\Http\Controllers\SymptomRuleController;
@@ -471,6 +472,19 @@ Route::prefix('v1')->middleware(['auth:sanctum', TrackUserActivity::class])->gro
     Route::get('search', [SearchController::class, 'index'])
         ->middleware('throttle:60,1,search')
         ->name('api.search');
+
+    // Per-account search history — one list per search bar (context), always
+    // the caller's own. No {id} in any path, so one account cannot read,
+    // edit or clear another's history, and nothing here is public.
+    Route::get('search-history', [SearchHistoryController::class, 'index'])
+        ->middleware('throttle:120,1,search-history')
+        ->name('api.search-history');
+    Route::post('search-history', [SearchHistoryController::class, 'store'])
+        ->middleware('throttle:120,1,search-history')
+        ->name('api.search-history.store');
+    Route::delete('search-history', [SearchHistoryController::class, 'destroy'])
+        ->middleware('throttle:60,1,search-history')
+        ->name('api.search-history.destroy');
 
     // Offline sync conflicts — the client reports the technician's decision
     // (last-write-wins overwrite, or kept the newer server version) so a

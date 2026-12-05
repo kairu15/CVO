@@ -378,6 +378,7 @@ function PublicDocuments() {
         <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
           <SearchField
             id="public-document-search"
+            context="transparency-documents"
             value={search}
             onChange={setSearch}
             label={null}
@@ -511,6 +512,7 @@ function PerBarangay({ rows, loading }) {
         </div>
         <SearchField
           id="public-barangay-search"
+          context="transparency-barangays"
           value={search}
           onChange={setSearch}
           label={null}

@@ -109,6 +109,9 @@ class User extends Authenticatable
             'last_seen_at' => 'datetime',
             'last_logout_at' => 'datetime',
             'notification_preferences' => 'array',
+            // Per-account recent search terms, one list per search bar.
+            // See App\Services\SearchHistoryService.
+            'search_history' => 'array',
             'password' => 'hashed',
         ];
     }

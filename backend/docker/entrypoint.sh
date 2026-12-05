@@ -44,14 +44,23 @@ fi
 # production refuses to boot with an empty key (set it from your secret store).
 # -----------------------------------------------------------------------------
 if [ -z "${APP_KEY:-}" ]; then
-    if [ "${APP_ENV:-production}" = "production" ]; then
+    # In development the key lives in .env, not in the process environment —
+    # Laravel loads it at boot. Looking only at the shell variable made every
+    # restart generate a NEW key, which silently made every value encrypted
+    # with the old one (the saved SMTP password) undecryptable. Check the
+    # file before generating, or a restart would keep destroying data.
+    if [ "${APP_ENV:-production}" != "production" ] && [ -f .env ] \
+        && grep -qE '^APP_KEY=.+' .env; then
+        log "APP_KEY found in .env"
+    elif [ "${APP_ENV:-production}" = "production" ]; then
         log "ERROR: APP_KEY is empty in production."
         log "Generate one with:  php artisan key:generate --show"
         log "then set APP_KEY in your production environment and restart."
         exit 1
+    else
+        log "APP_KEY empty — generating one into .env (development only)"
+        run_as_app php artisan key:generate --force >/dev/null 2>&1 || true
     fi
-    log "APP_KEY empty — generating one into .env (development only)"
-    run_as_app php artisan key:generate --force >/dev/null 2>&1 || true
 fi
 
 # -----------------------------------------------------------------------------

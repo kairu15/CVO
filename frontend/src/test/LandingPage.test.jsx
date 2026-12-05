@@ -80,7 +80,7 @@ beforeEach(() => {
 });
 
 describe("LandingPage dispersal map", () => {
-  it("shows the live badge, the barangay map and the unified totals when the summary loads", async () => {
+  it("shows the live badge and the barangay map when the summary loads", async () => {
     summaryMock.mockResolvedValue(SUMMARY);
     // Awaited: renderPage imports the page asynchronously. Without the await
     // the render can land after this test ends (and into the next one).
@@ -92,13 +92,11 @@ describe("LandingPage dispersal map", () => {
     const map = screen.getByTestId("landing-map");
     expect(map).toHaveAttribute("data-barangays", "2");
 
-    // The hero stats use the SAME vocabulary as the transparency page.
-    expect(screen.getByText("Animals dispersed")).toBeInTheDocument();
-    expect(screen.getByText("12")).toBeInTheDocument();
-    expect(screen.getByText("Barangays covered")).toBeInTheDocument();
-    expect(screen.getByText("2")).toBeInTheDocument();
-    expect(screen.getByText("Re-dispersals")).toBeInTheDocument();
-    expect(screen.getByText("3")).toBeInTheDocument();
+    // The snapshot is the map alone: the program totals live on the
+    // transparency dashboard, not in a rail beside the map.
+    expect(screen.queryByText("Animals dispersed")).not.toBeInTheDocument();
+    expect(screen.queryByText("Barangays covered")).not.toBeInTheDocument();
+    expect(screen.queryByText("Re-dispersals")).not.toBeInTheDocument();
 
     // The illustrative SVG placeholder is gone once the real map renders.
     expect(screen.queryByTestId("illustrative-map")).not.toBeInTheDocument();
@@ -117,9 +115,7 @@ describe("LandingPage dispersal map", () => {
     expect(screen.queryByText("Live")).not.toBeInTheDocument();
     expect(screen.queryByTestId("landing-map")).not.toBeInTheDocument();
 
-    // Decorative labels stay; no fabricated numbers.
-    expect(screen.getByText("Animals dispersed")).toBeInTheDocument();
-    expect(screen.getByText("Barangays covered")).toBeInTheDocument();
+    // A downgraded map does not invent numbers to fill a totals rail.
     expect(screen.queryByText("17")).not.toBeInTheDocument();
   });
 

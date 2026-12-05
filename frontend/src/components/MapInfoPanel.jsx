@@ -29,6 +29,9 @@ import { Icon } from "./Icons";
  * @param {import("react").ReactNode} [props.children]
  * @param {import("react").ReactNode} [props.footer]
  * @param {string} [props.label] accessible name for the dialog
+ * @param {boolean} [props.compact] size the desktop panel to its content
+ *   instead of the map's full height — for short, aggregate-only summaries
+ *   (the public snapshot), where a full-height card would be mostly empty
  */
 export function MapInfoPanel({
   open,
@@ -39,6 +42,7 @@ export function MapInfoPanel({
   children = null,
   footer = null,
   label = "Selected location details",
+  compact = false,
 }) {
   const [present, setPresent] = useState(Boolean(open));
   const closeRef = useRef(null);
@@ -83,7 +87,9 @@ export function MapInfoPanel({
 
   return (
     <aside
-      className={`map-panel ${open ? "map-panel--open" : "map-panel--closing"}`}
+      className={`map-panel${compact ? " map-panel--compact" : ""} ${
+        open ? "map-panel--open" : "map-panel--closing"
+      }`}
       role="dialog"
       aria-label={label}
       data-testid="map-info-panel"

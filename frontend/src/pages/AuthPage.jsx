@@ -2,8 +2,9 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { Brand } from "../components/Brand";
 import { Icon } from "../components/Icons";
-import { LoginForm } from "../components/LoginForm";
 import { HeroBackdrop } from "../components/effects/HeroBackdrop";
+import { LoginForm } from "../components/LoginForm";
+
 import { site } from "../config/site";
 
 /** The three capabilities the visual panel highlights. */

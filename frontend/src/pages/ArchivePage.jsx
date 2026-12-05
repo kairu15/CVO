@@ -488,6 +488,7 @@ export default function ArchivePage() {
                 onChange={setSearchInput}
                 label={t("archive.searchLabel")}
                 placeholder={t("archive.searchPlaceholder")}
+                context="archive"
               />
             }
             activeFilters={activeFilters}

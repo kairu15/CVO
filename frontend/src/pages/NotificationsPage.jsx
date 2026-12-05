@@ -421,6 +421,7 @@ export default function NotificationsPage({ roleKey = "admin" }) {
               onChange={setSearch}
               placeholder="Search title, message, farmer, RSBSA or ear tag"
               ariaLabel="Search notifications"
+              context="notifications"
             />
           }
           activeFilters={[

@@ -1002,6 +1002,7 @@ export default function SystemSettingsPage({ roleKey = "admin" }) {
             <div className="mt-4 flex flex-wrap items-center gap-3">
               <SearchField
                 id="reference-search"
+                context="settings-reference"
                 value={referenceSearch}
                 onChange={setReferenceSearch}
                 label={null}

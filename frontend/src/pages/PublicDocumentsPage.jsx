@@ -260,6 +260,7 @@ export default function PublicDocumentsPage() {
         <div className="mt-5 flex flex-wrap items-center gap-2">
           <SearchField
             id="document-search"
+            context="public-documents"
             value={search}
             onChange={setSearch}
             label={null}

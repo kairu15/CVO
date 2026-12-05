@@ -741,6 +741,7 @@ export default function VaccinationSchedulePage({ roleKey = "technician" }) {
               onChange={setSearchInput}
               placeholder="Farmer, RSBSA #, vaccine, batch…"
               ariaLabel="Search vaccination schedules"
+              context="vaccination-schedule"
             />
           }
           actions={

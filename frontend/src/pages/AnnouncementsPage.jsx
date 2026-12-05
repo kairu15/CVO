@@ -212,6 +212,7 @@ export default function AnnouncementsPage() {
             label={null}
             placeholder="Search title or text…"
             ariaLabel="Search announcements"
+            context="announcements"
             className="w-full sm:w-72"
           />
 

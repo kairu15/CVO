@@ -25,6 +25,14 @@ export const authApi = {
   fetchUser: async () => unwrap(await api.get("/api/v1/user")),
 
   /**
+   * Guest-safe session probe for first paint. Unlike fetchUser, an anonymous
+   * caller gets `null` with HTTP 200 instead of a 401, so the public site does
+   * not log a failed request on every visit.
+   */
+  fetchSession: async () => unwrap(await api.get("/api/v1/session")),
+
+
+  /**
    * Request a 6-digit password-reset code. The response is intentionally
    * uniform (always success) so the caller can never learn whether an address
    * exists; the reset email carries the code, which the reset page submits as

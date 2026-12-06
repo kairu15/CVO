@@ -8,12 +8,12 @@ import {
 import {
   buildCircleFeatures,
   circleSizeSamples,
-  CIRCLE_PALETTE,
   INTENSITY_STOPS,
 } from "../lib/mapCircles";
 import { escapeHtml, parseFeatureRow } from "../lib/mapText";
 import { useBarangayBoundaries } from "../hooks/useBarangayBoundaries";
 import { BarangayMap } from "./BarangayMap";
+import { CircleSizeLegend } from "./CircleSizeLegend";
 import { Icon } from "./Icons";
 import { MapInfoPanel } from "./MapInfoPanel";
 import { MapModeSwitch } from "./MapModeSwitch";
@@ -161,26 +161,8 @@ export function LandingMap({
     </div>
   );
 
-  const sizeLegend = samples.length > 0 && (
-    <div className="flex items-center gap-2">
-      <span className="font-semibold">Circle size</span>
-      <span>recorded beneficiaries</span>
-      <span className="flex items-end gap-1" aria-hidden="true">
-        {samples.map((sample) => (
-          <span
-            key={sample.value}
-            className="inline-block rounded-full"
-            style={{
-              width: sample.size,
-              height: sample.size,
-              background: CIRCLE_PALETTE.fill,
-              boxShadow: `0 0 0 2px #fff, 0 0 8px ${CIRCLE_PALETTE.glow}66`,
-            }}
-            title={`${sample.value}`}
-          />
-        ))}
-      </span>
-    </div>
+  const sizeLegend = (
+    <CircleSizeLegend samples={samples} metric="recorded beneficiaries" />
   );
 
   return (

@@ -1,0 +1,14 @@
+# Public crawling rules for the CVO website.
+#
+# Only the public pages should be indexed. Sign-in, password recovery and every
+# /dashboard screen are staff-only and are excluded here; the app also marks
+# them noindex individually (PageMeta) because robots.txt is advisory and does
+# not prevent a URL discovered elsewhere from being indexed.
+User-agent: *
+Allow: /
+Disallow: /login
+Disallow: /forgot-password
+Disallow: /reset-password
+Disallow: /verify-email
+Disallow: /dashboard
+Disallow: /404

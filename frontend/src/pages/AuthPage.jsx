@@ -4,6 +4,7 @@ import { Brand } from "../components/Brand";
 import { Icon } from "../components/Icons";
 import { HeroBackdrop } from "../components/effects/HeroBackdrop";
 import { LoginForm } from "../components/LoginForm";
+import { PageMeta } from "../components/PageMeta";
 
 import { site } from "../config/site";
 
@@ -116,6 +117,12 @@ export default function AuthPage() {
 
   return (
     <div className="relative isolate min-h-screen overflow-hidden bg-cvo-navy">
+      <PageMeta
+        title={`Staff sign in | ${site.office} ${site.city}`}
+        description={`Sign in to the ${site.office} livestock and poultry dispersal tracking system.`}
+        path="/login"
+        noindex
+      />
       <HeroBackdrop fixed />
 
       <div className="relative z-10 mx-auto flex min-h-screen w-full max-w-[1180px] flex-col justify-center px-4 py-6 sm:px-6 lg:px-8 lg:py-10">

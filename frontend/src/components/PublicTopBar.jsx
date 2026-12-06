@@ -468,7 +468,14 @@ export function PublicTopBar({ activeSection = null }) {
     >
       <div className="public-topbar__mobile md:hidden">
         <Link to="/" className="public-topbar__seal" aria-label={site.shortName}>
-          <img src="/logo.png" alt="" width={34} height={34} />
+          <picture>
+            <source
+              type="image/webp"
+              srcSet="/logo-80.webp 80w, /logo-160.webp 160w"
+              sizes="34px"
+            />
+            <img src="/logo.png" alt="" width={34} height={34} decoding="async" />
+          </picture>
           <span className="public-topbar__mobile-brand">CVO Geo-Tagging</span>
         </Link>
         <div className="public-topbar__mobile-actions">

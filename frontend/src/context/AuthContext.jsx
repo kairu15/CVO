@@ -10,6 +10,7 @@ import {
 import { authApi } from "../api/authApi";
 import { setForbiddenHandler, setUnauthorizedHandler } from "../api/client";
 import { queryClient } from "../api/queries";
+import { markDashboardEntrance } from "../lib/dashboardEntrance";
 import { NOTICE_SESSION_EXPIRED, setSessionNotice } from "../lib/sessionNotice";
 import { resetSearchHistory, setSearchHistoryUser } from "../lib/searchHistoryStore";
 
@@ -52,6 +53,19 @@ function persistUser(user) {
  */
 function isOfflineError(error) {
   return !error?.response;
+}
+
+/**
+ * Ask the API who the caller is, without a 401 for a guest.
+ *
+ * `/session` always answers 200 (user or null). Older test doubles and any
+ * older API build that lacks it fall back to `/user`, preserving the exact
+ * previous behaviour there.
+ */
+function probeSession() {
+  return typeof authApi.fetchSession === "function"
+    ? authApi.fetchSession()
+    : authApi.fetchUser();
 }
 
 /**
@@ -101,15 +115,21 @@ export function AuthProvider({ children }) {
     });
   }, []);
 
-  // Restore the session from the Sanctum cookie on first load. A failed call
-  // only signs the user out when the SERVER rejected it (e.g. 401); a
-  // transport failure keeps the cached identity for offline work.
+  // Restore the session from the Sanctum cookie on first load. Uses the
+  // guest-safe /session probe (200 + null) instead of /user so an anonymous
+  // visit does not log a 401. A failed call only signs the user out when the
+  // SERVER rejected it; a transport failure keeps the cached identity for
+  // offline work.
   useEffect(() => {
-    authApi
-      .fetchUser()
+    probeSession()
       .then((fresh) => {
-        persistUser(fresh);
-        setUser(fresh);
+        if (fresh) {
+          persistUser(fresh);
+          setUser(fresh);
+        } else {
+          // The server says there is no session: drop a stale snapshot.
+          clearSession(setUser);
+        }
       })
       .catch((error) => {
         if (isOfflineError(error)) return;
@@ -125,9 +145,12 @@ export function AuthProvider({ children }) {
     function onPageShow(event) {
       if (!event.persisted) return;
 
-      authApi
-        .fetchUser()
+      probeSession()
         .then((fresh) => {
+          if (!fresh) {
+            clearSession(setUser);
+            return;
+          }
           persistUser(fresh);
           setUser(fresh);
         })
@@ -150,6 +173,9 @@ export function AuthProvider({ children }) {
     resetSearchHistory();
     persistUser(fresh);
     setUser(fresh);
+    // Arm the one-time dashboard entrance. Only a successful sign-in sets it,
+    // so a page refresh or a direct dashboard URL never replays the animation.
+    markDashboardEntrance();
   }, []);
 
   /**

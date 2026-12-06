@@ -113,6 +113,15 @@ Route::prefix('v1')->middleware('throttle:10,1,email-verify')->group(function ()
 |
 */
 Route::prefix('v1')->group(function (): void {
+    // Session probe for the SPA. Returns the signed-in user, or `data: null`
+    // for a guest — deliberately 200 rather than the 401 that /user gives an
+    // anonymous caller. The app calls this on first paint, so a guest visit
+    // must not fill the browser console with a failed request. Does not create
+    // a session or reveal anything: it only echoes the caller's own session.
+    Route::get('/session', [AuthController::class, 'session'])
+        ->middleware('throttle:60,1,session')
+        ->name('api.session');
+
     // Location reference data for the public forms — the barangay → purok
     // cascade the Beneficiaries screen (and any pre-login form) uses.
     // Read-only and session-free: these are reference tables, not user

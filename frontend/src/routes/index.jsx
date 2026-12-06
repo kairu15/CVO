@@ -11,7 +11,9 @@ import { TourProvider } from "../tour/TourProvider";
 import AuthPage from "../pages/AuthPage";
 import LandingPage from "../pages/LandingPage";
 import PrivacyPage from "../pages/PrivacyPage";
+import TermsPage from "../pages/TermsPage";
 import TransparencyPage from "../pages/TransparencyPage";
+import NotFoundPage from "../pages/NotFoundPage";
 import ForgotPasswordPage from "../pages/ForgotPasswordPage";
 import ResetPasswordPage from "../pages/ResetPasswordPage";
 import VerifyEmailPage from "../pages/VerifyEmailPage";
@@ -84,6 +86,7 @@ export default function AppRoutes() {
           <Route path="/" element={<LandingPage />} />
           <Route path="/transparency" element={<TransparencyPage />} />
           <Route path="/privacy" element={<PrivacyPage />} />
+          <Route path="/terms" element={<TermsPage />} />
 
           {/* Sign in. Accounts are issued by the CVO administrator — there is
               no public registration route (beneficiaries are records, not
@@ -430,7 +433,8 @@ export default function AppRoutes() {
             />
           </Route>
 
-          <Route path="*" element={<Navigate to="/" replace />} />
+          {/* Unknown paths get a real 404, not a silent redirect home. */}
+          <Route path="*" element={<NotFoundPage />} />
         </Routes>
         </TourProvider>
       </BrowserRouter>

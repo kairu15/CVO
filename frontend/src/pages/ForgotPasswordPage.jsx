@@ -5,6 +5,7 @@ import { Brand } from "../components/Brand";
 import { Icon } from "../components/Icons";
 import { InlineAlert } from "../components/InlineAlert";
 import { ButtonSpinner } from "../components/LoadingSpinner";
+import { PageMeta } from "../components/PageMeta";
 import { TextField } from "../components/TextField";
 import { authApi } from "../api/authApi";
 import { getErrorMessage, getFieldErrors } from "../api/client";
@@ -62,6 +63,12 @@ export default function ForgotPasswordPage() {
 
   return (
     <div className="relative min-h-screen">
+      <PageMeta
+        title={`Password recovery | ${site.office}`}
+        description="Request a password reset for your CVO staff account."
+        path="/forgot-password"
+        noindex
+      />
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 overflow-hidden"

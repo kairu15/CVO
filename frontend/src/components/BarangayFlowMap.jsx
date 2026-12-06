@@ -17,7 +17,8 @@ import {
   metricValue,
   normalizeBarangayName,
 } from "../lib/barangayBoundaries";
-import { buildCircleFeatures, circleSizeSamples, CIRCLE_PALETTE } from "../lib/mapCircles";
+import { buildCircleFeatures, circleSizeSamples } from "../lib/mapCircles";
+import { CircleSizeLegend } from "./CircleSizeLegend";
 import { useBarangayBoundaries } from "../hooks/useBarangayBoundaries";
 import { BARANGAY_FILL_LAYER, BarangayMap } from "./BarangayMap";
 import { BarangayDetailPopup } from "./BarangayDetailPopup";
@@ -649,26 +650,8 @@ export function BarangayFlowMap({
     [metric, per1000, metricLabel, minRateAnimals],
   );
 
-  const sizeLegend = circleSamples.length > 0 && (
-    <div className="flex items-center gap-2">
-      <span className="font-semibold">Circle size</span>
-      <span>{metricLabel.toLowerCase()}</span>
-      <span className="flex items-end gap-1" aria-hidden="true">
-        {circleSamples.map((sample) => (
-          <span
-            key={sample.value}
-            className="inline-block rounded-full"
-            style={{
-              width: sample.size,
-              height: sample.size,
-              background: CIRCLE_PALETTE.fill,
-              boxShadow: `0 0 0 2px #fff, 0 0 8px ${CIRCLE_PALETTE.glow}66`,
-            }}
-            title={`${sample.value}`}
-          />
-        ))}
-      </span>
-    </div>
+  const sizeLegend = (
+    <CircleSizeLegend samples={circleSamples} metric={metricLabel.toLowerCase()} />
   );
 
   const legendNotesNode = useMemo(

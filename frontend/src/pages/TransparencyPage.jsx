@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Icon } from "../components/Icons";
+import { PageMeta } from "../components/PageMeta";
 import { SearchField } from "../components/SearchField";
 import { PublicLayout } from "../components/PublicLayout";
 import { Skeleton } from "../components/Skeleton";
@@ -49,6 +50,12 @@ export default function TransparencyPage() {
 
   return (
     <PublicLayout>
+      <PageMeta
+        title={`Transparency dashboard | ${site.office} ${site.city}`}
+        description={`Aggregate livestock and poultry dispersal figures for ${site.city} — animals dispersed, barangays covered and re-dispersals. No personal records are published.`}
+        path="/transparency"
+      />
+
       {/* Institutional page header: breadcrumb, purpose and the promise that
           sits behind every number below. */}
       <div className="public-on-dark border-b border-white/10 bg-cvo-navy/85 text-white">
@@ -195,7 +202,7 @@ function ReachChart({ series, loading }) {
             type="button"
             onClick={() => setShowTable((prev) => !prev)}
             aria-pressed={showTable}
-            className="inline-flex items-center gap-1.5 rounded-pill px-3 py-1.5 text-xs font-medium text-slate-600 ring-1 ring-slate-300 transition hover:bg-cvo-mist hover:text-cvo-navy"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-pill px-3 py-1.5 text-xs font-medium text-slate-600 ring-1 ring-slate-300 transition hover:bg-cvo-mist hover:text-cvo-navy"
           >
             <Icon name={showTable ? "chart" : "file-text"} className="h-3.5 w-3.5" />
             {showTable ? "Show chart" : "Show as table"}

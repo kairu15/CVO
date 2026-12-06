@@ -157,4 +157,23 @@ class AuthController extends Controller
     {
         return new UserResource($request->user());
     }
+
+    /**
+     * Guest-safe session probe used by the SPA on first paint.
+     *
+     * /user requires auth:sanctum and answers a guest with 401; that is correct
+     * for authenticated endpoints but makes every public page load log a
+     * failed request. This route instead always answers 200 with the caller's
+     * own user, or null when there is no session. It trusts only the session
+     * Sanctum already resolved for this request — no token lookup, no user
+     * enumeration.
+     */
+    public function session(Request $request): JsonResponse
+    {
+        $user = $request->user();
+
+        return response()->json([
+            'data' => $user ? new UserResource($user) : null,
+        ]);
+    }
 }

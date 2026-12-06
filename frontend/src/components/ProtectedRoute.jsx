@@ -27,11 +27,33 @@ export function ProtectedRoute({ children }) {
 export function GuestRoute({ children }) {
   const { user, isAuthenticated, loading } = useAuth();
 
-  if (loading) return <LoadingSpinner />;
+  // The guest-only screens (sign-in, password recovery) carry their own dark
+  // backdrop; a bare white spinner on first load looked like a blank page for
+  // the second or so the session probe takes. Say what is happening instead.
+  if (loading) return <SessionLoading />;
 
   if (isAuthenticated) {
     return <Navigate to={dashboardPathFor(user?.role) ?? "/dashboard"} replace />;
   }
 
   return children;
+}
+
+/** Full-screen session check for the guest-only screens. */
+function SessionLoading() {
+  return (
+    <div
+      className="grid min-h-screen place-items-center bg-cvo-navy px-6 text-white"
+      role="status"
+      aria-live="polite"
+    >
+      <p className="flex items-center gap-3 text-sm font-medium">
+        <span
+          aria-hidden="true"
+          className="h-5 w-5 animate-spin rounded-full border-2 border-white/30 border-t-white"
+        />
+        Checking your session…
+      </p>
+    </div>
+  );
 }

@@ -6,7 +6,8 @@ import { getErrorMessage } from "../api/client";
 import { Icon } from "./Icons";
 import { useBarangayBoundaries } from "../hooks/useBarangayBoundaries";
 import { buildChoropleth, SEQUENTIAL_STOPS } from "../lib/barangayBoundaries";
-import { buildCircleFeatures, circleSizeSamples, CIRCLE_PALETTE } from "../lib/mapCircles";
+import { buildCircleFeatures, circleSizeSamples } from "../lib/mapCircles";
+import { CircleSizeLegend } from "./CircleSizeLegend";
 import { fetchAnimalTrail } from "../lib/ownershipPath";
 import { MapInfoPanel } from "./MapInfoPanel";
 import { FLIGHT_TRAIL_LAYER_IDS } from "./DispersalMap";
@@ -156,26 +157,8 @@ export function DashboardOverviewMap({ roleKey }) {
     };
   }, [snapshot, focusedBarangay]);
 
-  const sizeLegend = sizeSamples.length > 0 && (
-    <div className="flex items-center gap-2">
-      <span className="font-semibold">Circle size</span>
-      <span>geo-tagged animals</span>
-      <span className="flex items-end gap-1" aria-hidden="true">
-        {sizeSamples.map((sample) => (
-          <span
-            key={sample.value}
-            className="inline-block rounded-full"
-            style={{
-              width: sample.size,
-              height: sample.size,
-              background: CIRCLE_PALETTE.fill,
-              boxShadow: `0 0 0 2px #fff, 0 0 8px ${CIRCLE_PALETTE.glow}66`,
-            }}
-            title={`${sample.value}`}
-          />
-        ))}
-      </span>
-    </div>
+  const sizeLegend = (
+    <CircleSizeLegend samples={sizeSamples} metric="geo-tagged animals" />
   );
 
   return (

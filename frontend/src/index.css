@@ -2286,12 +2286,28 @@
   }
 }
 
+/* Phones: the three map modes are primary controls on a touch screen, so give
+   each at least a 44px target. The switch itself receives matching padding and
+   the credit pill is lifted further in the rule below to make room. */
+@media (max-width: 639px) {
+  .cvo-mode-switch {
+    padding: 4px;
+  }
+
+  .cvo-mode-switch__button {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 12px;
+    font-size: 12px;
+  }
+}
+
 /* On narrow maps the attribution pill and the mode switch share the bottom
    edge. Lift the credit only where the switch is present, and only on phones,
    so the two never sit on top of each other. */
 @media (max-width: 639px) {
   .cvo-map--modes .maplibregl-ctrl-bottom-right {
-    transform: translateY(-2.5rem);
+    transform: translateY(-4rem);
   }
 }
 
@@ -3549,5 +3565,239 @@
 @media (max-width: 767px) {
   body:has(.public-topbar) .tour-prompt {
     bottom: calc(6.2rem + env(safe-area-inset-bottom));
+  }
+}
+
+/* ============================================================================
+   Dashboard motion
+   ----------------------------------------------------------------------------
+   One entrance, one page transition and one skeleton shimmer, all built from
+   opacity/transform/clip-path so they stay on the compositor. Every animation
+   is disabled under prefers-reduced-motion, and the entrance state itself is
+   skipped in DashboardLayout when the user asks for reduced motion.
+   ========================================================================== */
+
+/* The post-sign-in cover. Sits above the header (z-30) and the drawer (z-50);
+   starts fading at ~450ms, once the circular reveal has begun. */
+.cvo-dash-cover {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  gap: 0.75rem;
+  background:
+    radial-gradient(120% 110% at 30% 10%, #1d4a36 0%, #122f24 45%, #081a12 100%);
+  animation: cvo-cover-out 700ms ease 450ms both;
+}
+
+.cvo-dash-cover__glow {
+  position: absolute;
+  width: 34rem;
+  height: 34rem;
+  max-width: 90vw;
+  max-height: 90vw;
+  border-radius: 999px;
+  background: radial-gradient(circle, rgb(118 168 141 / 0.32) 0%, transparent 68%);
+  animation: cvo-cover-glow 1400ms ease-out both;
+}
+
+.cvo-dash-cover__mark {
+  position: relative;
+  width: 76px;
+  height: 76px;
+  border-radius: 999px;
+  background: #fff;
+  padding: 5px;
+  object-fit: contain;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.18), 0 18px 50px rgb(0 0 0 / 0.45);
+  animation: cvo-cover-mark 700ms var(--ease-panel) both;
+}
+
+.cvo-dash-cover__label {
+  position: relative;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 0.72);
+}
+
+/* The dashboard reveals through an expanding circle. `both` keeps the final
+   circle until DashboardLayout removes the class (~1.9s), then clip-path is
+   gone and nothing clips ordinary fixed UI. */
+.cvo-dash-entering {
+  animation: cvo-dash-reveal 950ms cubic-bezier(0.22, 0.8, 0.28, 1) 250ms both;
+}
+
+@keyframes cvo-dash-reveal {
+  from {
+    clip-path: circle(0% at 50% 42%);
+  }
+  to {
+    clip-path: circle(150% at 50% 42%);
+  }
+}
+
+@keyframes cvo-cover-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@keyframes cvo-cover-glow {
+  from {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes cvo-cover-mark {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes cvo-page-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.cvo-page-enter {
+  animation: cvo-page-in 240ms var(--ease-panel) both;
+}
+
+/* Staggered card entrance after the reveal. nth-child is enough here: cards
+   that share a grid get successive delays, cards in separate blocks still get
+   a small spread rather than all moving at once. */
+@keyframes cvo-card-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.cvo-dash-entering .cvo-dash-content .card {
+  animation: cvo-card-rise 480ms var(--ease-panel) 680ms both;
+}
+
+.cvo-dash-entering .cvo-dash-content .card:nth-child(2) { animation-delay: 735ms; }
+.cvo-dash-entering .cvo-dash-content .card:nth-child(3) { animation-delay: 790ms; }
+.cvo-dash-entering .cvo-dash-content .card:nth-child(4) { animation-delay: 845ms; }
+.cvo-dash-entering .cvo-dash-content .card:nth-child(5) { animation-delay: 900ms; }
+.cvo-dash-entering .cvo-dash-content .card:nth-child(6) { animation-delay: 955ms; }
+.cvo-dash-entering .cvo-dash-content .card:nth-child(7) { animation-delay: 1010ms; }
+.cvo-dash-entering .cvo-dash-content .card:nth-child(n + 8) { animation-delay: 1060ms; }
+
+/* Header and rail ease in just behind the reveal. */
+.cvo-dash-entering header.sticky {
+  animation: cvo-card-rise 460ms var(--ease-panel) 620ms both;
+}
+
+.cvo-dash-entering aside#app-sidebar {
+  animation: cvo-page-in 520ms var(--ease-panel) 560ms both;
+}
+
+/* Header dropdowns (search, notifications) reuse the existing panel design
+   and gain a short anchored entrance. The account menu already has its own. */
+.cvo-shell header .card.absolute {
+  transform-origin: top right;
+  animation: cvo-dropdown-in 160ms var(--ease-panel) both;
+}
+
+@keyframes cvo-dropdown-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -4px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Skeleton shimmer — replaces the flat pulse with a slow sheen. The block's
+   background stays a neutral placeholder in both palettes. */
+.cvo-skeleton {
+  position: relative;
+  overflow: hidden;
+  background: var(--color-slate-100);
+}
+
+.dark .cvo-skeleton {
+  background: rgb(226 232 240 / 0.7);
+}
+
+.cvo-skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgb(255 255 255 / 0.62) 50%,
+    transparent 100%
+  );
+  animation: cvo-shimmer 1500ms ease-in-out infinite;
+}
+
+.dark .cvo-skeleton::after {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgb(255 255 255 / 0.09) 50%,
+    transparent 100%
+  );
+}
+
+@keyframes cvo-shimmer {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cvo-dash-cover,
+  .cvo-dash-cover__glow,
+  .cvo-dash-cover__mark,
+  .cvo-dash-entering,
+  .cvo-dash-entering .cvo-dash-content .card,
+  .cvo-dash-entering header.sticky,
+  .cvo-dash-entering aside#app-sidebar,
+  .cvo-page-enter,
+  .cvo-shell header .card.absolute {
+    animation: none !important;
+  }
+
+  .cvo-dash-cover {
+    display: none;
+  }
+
+  .cvo-skeleton::after {
+    animation: none;
   }
 }

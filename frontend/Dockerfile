@@ -82,6 +82,10 @@ FROM nginx:1.27-alpine AS production
 #     [emerg] host not found in upstream "backend"
 COPY frontend/docker/nginx.conf.template /etc/nginx/templates/default.conf.template
 
+# Shared security headers, included by the template's server and by every
+# location that declares its own add_header (see the snippet's header comment).
+COPY frontend/docker/security-headers.conf /etc/nginx/snippets/security-headers.conf
+
 # Upstream for the /api, /sanctum, /storage and /up proxies. The default
 # resolves everywhere (no DNS lookup needed — /etc/hosts), so the container
 # boots on Render with no dashboard config. docker-compose.prod.yml overrides

@@ -1,4 +1,5 @@
 import { lazy, Suspense, useRef, useState } from "react";
+import { DeferUntilVisible } from "./DeferUntilVisible";
 import { getErrorMessage, getFieldErrors } from "../api/client";
 import { publicContactApi } from "../api/publicContactApi";
 import { officeMap } from "../config/site";
@@ -276,7 +277,9 @@ export function ContactSection() {
               tiles, proper attribution, the shared toolbar). Lazy so the
               heavy MapLibre chunk never rides the landing bundle. */}
           <div className="public-card order-2 overflow-hidden lg:order-1">
-            <Suspense
+            {/* Viewport-gated: MapLibre is shared with the snapshot map, so
+                importing this on first paint defeated that map's deferral. */}
+            <DeferUntilVisible
               fallback={
                 <div
                   className="h-[60vh] min-h-[420px] w-full animate-pulse rounded-none bg-slate-100"
@@ -284,8 +287,17 @@ export function ContactSection() {
                 />
               }
             >
-              <OfficeMap coords={officeMap.coords} label="City Veterinary Office" />
-            </Suspense>
+              <Suspense
+                fallback={
+                  <div
+                    className="h-[60vh] min-h-[420px] w-full animate-pulse rounded-none bg-slate-100"
+                    aria-hidden="true"
+                  />
+                }
+              >
+                <OfficeMap coords={officeMap.coords} label="City Veterinary Office" />
+              </Suspense>
+            </DeferUntilVisible>
             <div className="flex items-center justify-between gap-3 border-t border-slate-100 px-5 py-3.5 dark:border-slate-200/70">
               <span className="flex min-w-0 items-center gap-2 text-sm text-slate-600 dark:text-slate-600">
                 <Icon name="map-pin" className="h-4 w-4 shrink-0 text-cvo-teal" />

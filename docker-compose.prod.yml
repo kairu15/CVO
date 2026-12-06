@@ -89,9 +89,9 @@ services:
       MAIL_SCHEME: ${MAIL_SCHEME:-null}
       MAIL_HOST: ${MAIL_HOST:-smtp.gmail.com}
       MAIL_PORT: ${MAIL_PORT:-587}
-      MAIL_USERNAME: ${MAIL_USERNAME:-samplekylleuser@gmail.com}
+      MAIL_USERNAME: ${MAIL_USERNAME:-cvo@example.gov.ph}
       MAIL_PASSWORD: ${MAIL_PASSWORD:-}
-      MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-samplekylleuser@gmail.com}
+      MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-cvo@example.gov.ph}
       MAIL_FROM_NAME: ${MAIL_FROM_NAME:-CVO}
       # Optional seed-account password. Empty lets the seeder generate one in
       # production and print it once.
@@ -163,7 +163,10 @@ services:
         condition: service_started
     ports:
       # The single public entry point. Put TLS in front of this (Caddy, an
-      # upstream LB, or an nginx TLS proxy) in a real deployment.
+      # upstream LB, or an nginx TLS proxy) in a real deployment, redirect
+      # HTTP to HTTPS there, and forward X-Forwarded-Proto. The SPA's nginx
+      # sends HSTS only when that header says https, so plain-HTTP local use
+      # keeps working. See READMEProduction.md “Putting TLS in front”.
       - "${WEB_PORT:-8080}:80"
     healthcheck:
       test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1/ || exit 1"]

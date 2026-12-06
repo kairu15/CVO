@@ -43,7 +43,7 @@ class SecurityHeaders
             $response->headers->set('Pragma', 'no-cache');
         }
 
-        if ($this->shouldSendHsts()) {
+        if ($this->shouldSendHsts($request)) {
             $response->headers->set(
                 'Strict-Transport-Security',
                 'max-age='.(int) config('security.headers.hsts_max_age', 31536000).'; includeSubDomains',
@@ -58,17 +58,28 @@ class SecurityHeaders
     }
 
     /**
-     * HSTS only when the app is production AND the request is https-capable
-     * (APP_URL https). Never sent on localhost/HTTP — it would make the
-     * browser refuse the app.
+     * HSTS only in production (or when explicitly forced) AND only over
+     * HTTPS. Never sent on plain HTTP — including localhost development —
+     * where the browser would otherwise refuse to load the app.
+     *
+     * Behind a TLS-terminating proxy Laravel may see HTTP unless the proxy is
+     * trusted, so the forwarded scheme is accepted too.
      */
-    private function shouldSendHsts(): bool
+    private function shouldSendHsts(Request $request): bool
     {
         if (config('security.headers.hsts_enabled') === false) {
             return false;
         }
 
-        return app()->environment('production') || config('security.headers.hsts_enabled') === true;
+        $enabled = app()->environment('production')
+            || config('security.headers.hsts_enabled') === true;
+
+        if (! $enabled) {
+            return false;
+        }
+
+        return $request->isSecure()
+            || strtolower((string) $request->header('X-Forwarded-Proto')) === 'https';
     }
 
     /**

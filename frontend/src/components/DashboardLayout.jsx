@@ -7,15 +7,23 @@ import { DashboardSidebar } from "./DashboardSidebar";
 import { IdleSessionGuard } from "./IdleSessionGuard";
 import { OfflineBanner } from "./OfflineBanner";
 import { Icon } from "./Icons";
+import { PageMeta } from "./PageMeta";
 import { SkeletonList } from "./Skeleton";
 import { useSiteConfig } from "../hooks/useSiteConfig";
 import { usePresenceHeartbeat } from "../hooks/usePresenceHeartbeat";
+import { consumeDashboardEntrance } from "../lib/dashboardEntrance";
 
 /** Desktop rail width preference. Absent means expanded. */
 const COLLAPSED_KEY = "cvo.sidebarCollapsed";
 
 /** Matches the drawer's exit animation in index.css. */
 const DRAWER_EXIT_MS = 180;
+
+/** How long the post-sign-in cover/reveal runs (matches index.css). */
+const DASHBOARD_ENTRANCE_MS = 1900;
+
+/** Timestamp of the last consumed entrance, for StrictMode's double mount. */
+let entranceConsumedAt = 0;
 
 function readCollapsed() {
   try {
@@ -51,6 +59,7 @@ export function DashboardLayout() {
   const [collapsed, setCollapsed] = useState(readCollapsed);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [drawerClosing, setDrawerClosing] = useState(false);
+  const [entering, setEntering] = useState(false);
   const closingRef = useRef(false);
   const closeTimer = useRef(null);
   const openedPath = useRef(null);
@@ -60,6 +69,35 @@ export function DashboardLayout() {
   // shipped default — passing undefined, not null, is what selects that
   // default.
   const { idleMinutes } = useSiteConfig();
+
+  // Post-sign-in cover + circular reveal. AuthContext arms the one-shot flag
+  // only after a successful sign-in; consuming it here means a refresh, a
+  // direct dashboard URL or a later navigation never replays the animation.
+  // The `entranceConsumedAt` window lets React StrictMode's intentional
+  // remount re-arm the timer without ever replaying on a real remount.
+  useEffect(() => {
+    const fresh = consumeDashboardEntrance();
+    const strictModeReplay =
+      !fresh && Date.now() - entranceConsumedAt < 1_000;
+
+    if (!fresh && !strictModeReplay) return undefined;
+    if (fresh) entranceConsumedAt = Date.now();
+
+    // Respect the OS setting: no cover, no reveal, no stagger.
+    if (
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return undefined;
+    }
+
+    setEntering(true);
+    const timer = window.setTimeout(
+      () => setEntering(false),
+      DASHBOARD_ENTRANCE_MS,
+    );
+    return () => window.clearTimeout(timer);
+  }, []);
 
   // "Still here" heartbeat for the admin's Online badge. Mounted in the
   // authenticated shell, so it starts after sign-in and stops on sign-out
@@ -165,8 +203,35 @@ export function DashboardLayout() {
 
   return (
     <div
-      className={`cvo-shell min-h-screen ${collapsed ? "lg:pl-20" : "lg:pl-72"}`}
+      className={`cvo-shell min-h-screen ${collapsed ? "lg:pl-20" : "lg:pl-72"} ${
+        entering ? "cvo-dash-entering" : ""
+      }`}
     >
+      {/* Full-screen cover during the reveal: a dark surface, one soft glow
+          and the seal. It fades as the shell's circular clip expands. */}
+      {entering && (
+        <div className="cvo-dash-cover" aria-hidden="true">
+          <span className="cvo-dash-cover__glow" />
+          <img
+            src="/logo-160.webp"
+            alt=""
+            width={76}
+            height={76}
+            className="cvo-dash-cover__mark"
+            decoding="async"
+          />
+          <span className="cvo-dash-cover__label">Preparing your dashboard</span>
+        </div>
+      )}
+
+      {/* Every authenticated screen is private: keep it out of search indexes
+          and give the tab a title that names the workspace. */}
+      <PageMeta
+        title={`${title} | CVO Staff`}
+        description={`${title} — City Veterinary Office staff workspace. Authorized personnel only.`}
+        path={location.pathname}
+        noindex
+      />
       {/* Desktop rail — expanded (icons + labels) or collapsed (icons only). */}
       <aside
         id="app-sidebar"
@@ -240,7 +305,16 @@ export function DashboardLayout() {
               navigation needs arrives after the route changes. The fallback
               keeps the sidebar and header in place while it loads. */}
           <Suspense fallback={<SkeletonList rows={4} />}>
-            <Outlet />
+            {/* Keyed by pathname: a dashboard navigation fades/slides the new
+                page in, and the key guarantees the animation restarts. During
+                the post-login reveal the same animation runs behind the cover,
+                so it never looks like a second transition. */}
+            <div
+              key={location.pathname}
+              className="cvo-dash-content cvo-page-enter"
+            >
+              <Outlet />
+            </div>
           </Suspense>
         </main>
       </div>

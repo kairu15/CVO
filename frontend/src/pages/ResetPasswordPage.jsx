@@ -6,6 +6,7 @@ import { Icon } from "../components/Icons";
 import { InlineAlert } from "../components/InlineAlert";
 import { ButtonSpinner } from "../components/LoadingSpinner";
 import { OtpInput } from "../components/OtpInput";
+import { PageMeta } from "../components/PageMeta";
 import { PasswordStrength } from "../components/PasswordStrength";
 import { PasswordToggle, TextField } from "../components/TextField";
 import { authApi } from "../api/authApi";
@@ -243,6 +244,12 @@ export default function ResetPasswordPage() {
 
   return (
     <div className="relative min-h-screen">
+      <PageMeta
+        title={`Reset password | ${site.office}`}
+        description="Set a new password for your CVO staff account."
+        path="/reset-password"
+        noindex
+      />
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 overflow-hidden"

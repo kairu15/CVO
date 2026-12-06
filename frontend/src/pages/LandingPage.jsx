@@ -1,8 +1,9 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { AnnouncementsSection } from "../components/AnnouncementsSection";
 import { ContactSection } from "../components/ContactSection";
 import { Icon } from "../components/Icons";
+import { PageMeta } from "../components/PageMeta";
 import { PublicLayout, useScrollToHash } from "../components/PublicLayout";
 import { PublicReveal } from "../components/PublicReveal";
 import {
@@ -83,6 +84,12 @@ export default function LandingPage() {
 
   return (
     <PublicLayout activeSection={activeSection}>
+      <PageMeta
+        title={`CVO — Livestock and Poultry Dispersal Tracking System | ${site.city}`}
+        description={`${site.office}, ${site.city} — livestock and poultry dispersal, geo-tagging, field monitoring and public transparency for ${site.province}.`}
+        path="/"
+      />
+
       {/* -------------------------------------------------------------- Hero */}
       <section
         id="home"
@@ -124,11 +131,14 @@ export default function LandingPage() {
                 Explore Our Services
                 <Icon name="arrow-right" className="h-4 w-4" />
               </Link>
+              {/* One primary action per hero. The secondary path stays as a
+                  text link so the two do not compete for the same click. */}
               <Link
                 to={{ pathname: "/", hash: "#about" }}
-                className="public-btn-light"
+                className="inline-flex min-h-11 items-center justify-center gap-2 px-2 text-sm font-semibold text-white underline-offset-4 hover:text-cvo-glint hover:underline"
               >
                 Learn About CVO
+                <Icon name="arrow-right" className="h-4 w-4" />
               </Link>
             </div>
 
@@ -211,20 +221,10 @@ export default function LandingPage() {
                 {error ? (
                   <IllustrativeMapSvg />
                 ) : (
-                  <Suspense
-                    fallback={
-                      <div
-                        className={`${SNAPSHOT_MAP_HEIGHT}`}
-                        aria-hidden="true"
-                      />
-                    }
-                  >
-                    <LandingMap
-                      barangays={data?.barangays ?? []}
-                      totals={data?.totals ?? null}
-                      height={SNAPSHOT_MAP_HEIGHT}
-                    />
-                  </Suspense>
+                  <DeferredLandingMap
+                    barangays={data?.barangays ?? []}
+                    totals={data?.totals ?? null}
+                  />
                 )}
               </div>
             </div>
@@ -439,7 +439,7 @@ export default function LandingPage() {
                 {/* Native <details>: requirements and procedure expand without a
                     line of JS, keyboard and screen-reader accessible by default. */}
                 <details className="group mt-4 border-t border-slate-100 pt-3 dark:border-slate-200">
-                  <summary className="flex min-h-9 w-full cursor-pointer list-none items-center justify-between gap-2 text-xs font-semibold text-cvo-teal hover:text-cvo-navy [&::-webkit-details-marker]:hidden">
+                  <summary className="flex min-h-11 w-full cursor-pointer list-none items-center justify-between gap-2 text-xs font-semibold text-cvo-teal hover:text-cvo-navy [&::-webkit-details-marker]:hidden">
                     Requirements &amp; procedure
                     <Icon
                       name="chevron-down"
@@ -528,7 +528,7 @@ export default function LandingPage() {
                   key={faq.question}
                   className="public-card group px-5 py-4 [&_summary::-webkit-details-marker]:hidden"
                 >
-                  <summary className="flex min-h-9 cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold text-slate-800 dark:text-slate-200">
+                  <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold text-slate-800 dark:text-slate-200">
                     {faq.question}
                     <Icon
                       name="chevron-down"
@@ -640,6 +640,84 @@ export default function LandingPage() {
         </div>
       </section>
     </PublicLayout>
+  );
+}
+
+/**
+ * The live map mounts only once the card is close to the viewport. The map
+ * chunk carries MapLibre (about 1 MB raw / 270 KB gzipped), so importing it on
+ * first paint would put it on the landing page's critical path for a section
+ * that starts below the fold. Until then the card shows a content-sized
+ * skeleton, so nothing jumps when the map replaces it.
+ */
+function DeferredLandingMap({ barangays, totals }) {
+  const frameRef = useRef(null);
+  // No IntersectionObserver (old browsers, jsdom): start loaded.
+  const [ready, setReady] = useState(
+    () => typeof IntersectionObserver === "undefined",
+  );
+
+  useEffect(() => {
+    if (ready) return undefined;
+
+    const node = frameRef.current;
+    if (!node) return undefined;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setReady(true);
+          observer.disconnect();
+        }
+      },
+      // Load exactly when the card enters the viewport. A positive margin
+      // re-introduced MapLibre on the first paint of ordinary laptops, where
+      // the card sits just below the fold.
+      { rootMargin: "0px" },
+    );
+
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [ready]);
+
+  return (
+    <div ref={frameRef}>
+      {ready ? (
+        <Suspense fallback={<MapSkeleton />}>
+          <LandingMap
+            barangays={barangays}
+            totals={totals}
+            height={SNAPSHOT_MAP_HEIGHT}
+          />
+        </Suspense>
+      ) : (
+        <MapSkeleton />
+      )}
+    </div>
+  );
+}
+
+/** Content-sized placeholder shown while the map chunk downloads. */
+function MapSkeleton() {
+  return (
+    <div
+      className={`${SNAPSHOT_MAP_HEIGHT} relative overflow-hidden rounded-xl bg-cvo-cloud`}
+      role="status"
+      aria-live="polite"
+      data-testid="map-skeleton"
+    >
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 animate-pulse bg-[radial-gradient(circle_at_30%_35%,var(--color-cvo-teal-accent)_0%,transparent_28%),radial-gradient(circle_at_68%_60%,var(--color-cvo-teal-accent)_0%,transparent_22%)] opacity-25"
+      />
+      <div className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-2 p-4 text-xs font-medium text-cvo-muted">
+        <span
+          aria-hidden="true"
+          className="h-3 w-3 animate-spin rounded-full border-2 border-cvo-muted/40 border-t-cvo-muted"
+        />
+        Loading map…
+      </div>
+    </div>
   );
 }
 

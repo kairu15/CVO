@@ -57,6 +57,25 @@ class SecurityHeadersTest extends TestCase
             ->assertHeaderMissing('Pragma');
     }
 
+    public function test_session_probe_is_guest_safe(): void
+    {
+        // The SPA probes this on first paint; a guest must get 200 + null, not
+        // the 401 /user returns, so public pages log no failed request.
+        $this->getJson('/api/v1/session')
+            ->assertOk()
+            ->assertJsonPath('data', null);
+    }
+
+    public function test_session_probe_returns_the_signed_in_user(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->getJson('/api/v1/session')
+            ->assertOk()
+            ->assertJsonPath('data.id', $user->id);
+    }
+
     public function test_hsts_is_absent_outside_production(): void
     {
         // The test env is not production: HSTS must NOT be sent (it would
@@ -65,18 +84,29 @@ class SecurityHeadersTest extends TestCase
             ->assertHeaderMissing('Strict-Transport-Security');
     }
 
-    public function test_hsts_is_sent_when_forced_on(): void
+    public function test_hsts_is_sent_when_forced_on_over_https(): void
     {
         // e.g. a staging host behind real TLS: SECURITY_HSTS=true forces the
-        // header outside production.
+        // header outside production. HSTS is only meaningful over HTTPS, so
+        // the request must present the forwarded scheme.
         config(['security.headers.hsts_enabled' => true]);
 
-        $response = $this->getJson('/api/v1/user');
+        $response = $this->withHeader('X-Forwarded-Proto', 'https')
+            ->getJson('/api/v1/user');
 
         $hsts = $response->headers->get('Strict-Transport-Security');
         $this->assertNotNull($hsts);
         $this->assertStringContainsString('max-age=', $hsts);
         $this->assertStringContainsString('includeSubDomains', $hsts);
+    }
+
+    public function test_hsts_is_not_sent_on_plain_http_even_when_forced_on(): void
+    {
+        // Sending HSTS over HTTP would poison a localhost/HTTP deployment.
+        config(['security.headers.hsts_enabled' => true]);
+
+        $this->getJson('/api/v1/user')
+            ->assertHeaderMissing('Strict-Transport-Security');
     }
 }
 

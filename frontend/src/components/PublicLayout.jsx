@@ -211,7 +211,7 @@ export function PublicFooter() {
       </div>
 
       <div className="border-t border-white/10">
-        <div className="mx-auto flex max-w-6xl flex-col items-center gap-1 px-4 py-4 text-center text-xs text-white/50 sm:flex-row sm:items-center sm:justify-between sm:gap-2 sm:px-6 sm:py-5 sm:text-left">
+        <div className="mx-auto flex max-w-6xl flex-col items-center gap-1 px-4 py-4 text-center text-xs text-white/70 sm:flex-row sm:items-center sm:justify-between sm:gap-2 sm:px-6 sm:py-5 sm:text-left">
           <p>
             © {new Date().getFullYear()} {site.office}, {site.city},{" "}
             {site.province}. All rights reserved.
@@ -222,6 +222,13 @@ export function PublicFooter() {
               className="inline-flex min-h-11 items-center underline-offset-2 hover:text-white hover:underline lg:min-h-0"
             >
               Privacy notice
+            </Link>
+            <span aria-hidden="true" className="hidden lg:inline">·</span>
+            <Link
+              to="/terms"
+              className="inline-flex min-h-11 items-center underline-offset-2 hover:text-white hover:underline lg:min-h-0"
+            >
+              Terms of use
             </Link>
             <span aria-hidden="true" className="hidden lg:inline">·</span>
             <p>Government of the Philippines · City Government of {site.city}</p>

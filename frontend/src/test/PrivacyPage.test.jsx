@@ -39,14 +39,22 @@ describe("PrivacyPage", () => {
       screen.getByRole("heading", { name: "How this website handles information" }),
     ).toBeInTheDocument();
 
-    // The Data Privacy Act basis and the nothing-collected statement.
+    // The Data Privacy Act basis and the accurate collection statement: the
+    // contact form DOES ask for personal details, and says what happens to them.
     expect(screen.getByText(/Republic Act No\. 10173/)).toBeInTheDocument();
-    expect(screen.getByText(/Nothing\. These pages set no advertising/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/These pages set no advertising or analytics tracking cookies/),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/The form asks for your name, email address and message/),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/optionally a phone number and subject line/)).toBeInTheDocument();
 
     // The records the office holds are stated as staff-only.
-    expect(
-      screen.getByText(/visible only to authorized/),
-    ).toBeInTheDocument();
+    const records = screen.getByRole("region", {
+      name: "What the office's records hold",
+    });
+    expect(within(records).getByText(/visible only to authorized/)).toBeInTheDocument();
   });
 
   it("quotes the office contact from the site config and links the transparency dashboard", () => {

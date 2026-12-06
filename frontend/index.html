@@ -29,9 +29,15 @@
       content="A centralized, geo-tagged record of livestock and poultry dispersal for the City Veterinary Office of Bayawan City, Negros Oriental."
     />
     <meta property="og:type" content="website" />
-    <meta property="og:image" content="/logo.png" />
+    <!-- Absolute at runtime: PageMeta rewrites this (and og:url) against the
+         deployment origin, or VITE_SITE_URL when set. The static value keeps
+         non-JavaScript social scrapers working. -->
+    <meta property="og:image" content="/og-image-1200x630.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="City Veterinary Office — Bayawan City seal" />
-    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

@@ -315,6 +315,13 @@ docker compose --env-file .env.production -f docker-compose.prod.yml \
 Terminate TLS at the edge (Caddy, nginx, a cloud LB) and proxy to `WEB_PORT`:
 
 ```nginx
+# Plain HTTP is redirected, never served.
+server {
+    listen 80;
+    server_name cvo.example.gov.ph;
+    return 301 https://$host$request_uri;
+}
+
 server {
     listen 443 ssl http2;
     server_name cvo.example.gov.ph;
@@ -327,10 +334,19 @@ server {
         proxy_set_header Host              $host;
         proxy_set_header X-Real-IP         $remote_addr;
         proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+        # REQUIRED: the SPA's nginx emits HSTS only when this says https.
         proxy_set_header X-Forwarded-Proto $scheme;
     }
 }
 ```
+
+**HSTS and redirect responsibility.** TLS is terminated at this edge (or by
+Render's edge), not inside the application containers. The frontend nginx in
+this repo adds `Strict-Transport-Security` only when the request's
+`X-Forwarded-Proto` is `https`; the Laravel API applies the same rule. Keep the
+redirect above (or the platform's equivalent) so a visitor who types `http://`
+never reaches the app over plain HTTP. Render terminates TLS automatically and
+forwards the original scheme, so no extra HSTS configuration is needed there.
 
 With HTTPS live, set in `.env.production` and restart:
 
@@ -368,7 +384,7 @@ Set these in the Render dashboard — the blueprint deliberately leaves every ho
 | `cvo-backend` | `APP_URL` | the **frontend** origin, e.g. `https://cvo-frontend.onrender.com` |
 | `cvo-backend` | `SANCTUM_STATEFUL_DOMAINS` | the frontend **host**, no scheme: `cvo-frontend.onrender.com` |
 | `cvo-backend` | `FRONTEND_URL` | the frontend origin (password-reset / account-setup links) |
-| `cvo-backend` | `MAIL_MAILER`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_FROM_ADDRESS` | Gmail SMTP values: `smtp`, `smtp.gmail.com`, `587`, `samplekylleuser@gmail.com`, `samplekylleuser@gmail.com` |
+| `cvo-backend` | `MAIL_MAILER`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_FROM_ADDRESS` | SMTP values: `smtp`, `smtp.gmail.com`, `587`, the office mailbox address, and the same address as the sender |
 | `cvo-backend` | `MAIL_PASSWORD` | the 16-character Google App password (secret) |
 | `cvo-backend` | `SEED_ACCOUNT_PASSWORD` | optional fixed password for the two seeded staff accounts |
 | `cvo-frontend` | `BACKEND_UPSTREAM` | the backend's public origin, e.g. `https://cvo-backend.onrender.com` |

@@ -4,6 +4,7 @@ import { Brand } from "../components/Brand";
 import { Icon } from "../components/Icons";
 import { InlineAlert } from "../components/InlineAlert";
 import { ButtonSpinner } from "../components/LoadingSpinner";
+import { PageMeta } from "../components/PageMeta";
 import { authApi } from "../api/authApi";
 import { getErrorMessage, getFieldErrors } from "../api/client";
 import { site } from "../config/site";
@@ -79,6 +80,12 @@ export default function VerifyEmailPage() {
 
   return (
     <div className="relative min-h-screen">
+      <PageMeta
+        title={`Verify email | ${site.office}`}
+        description="Confirm your CVO staff email address."
+        path="/verify-email"
+        noindex
+      />
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
         <div className="absolute -top-32 -left-24 h-80 w-80 rounded-full bg-brand-200/50 blur-3xl" />
         <div className="absolute -right-20 bottom-0 h-96 w-96 rounded-full bg-earth-100/70 blur-3xl" />

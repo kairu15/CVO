@@ -18,6 +18,14 @@ use Illuminate\Validation\Rule;
  */
 class ReportTemplateExportRequest extends FormRequest
 {
+    /** Normalize the one free-text input before the max-length check. */
+    protected function prepareForValidation(): void
+    {
+        if (is_string($this->input('name'))) {
+            $this->merge(['name' => trim($this->input('name'))]);
+        }
+    }
+
     public function authorize(): bool
     {
         return $this->user()?->hasPermission('view_reports') ?? false;

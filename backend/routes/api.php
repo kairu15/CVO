@@ -723,6 +723,11 @@ Route::prefix('v1')->middleware(['auth:sanctum', TrackUserActivity::class])->gro
         Route::post('/report/template-export', [ReportController::class, 'exportFromTemplate'])
             ->middleware('permission:view_reports')->name('api.admin.report.template-export');
 
+        // The same report as JSON, for the on-screen file preview: identical
+        // title/cover fields and roster (capped for display), no download.
+        Route::post('/report/template-preview', [ReportController::class, 'previewFromTemplate'])
+            ->middleware('permission:view_reports')->name('api.admin.report.template-preview');
+
         // The capability matrix itself. Guarded by manage_roles — the one
         // permission that can edit permissions. The controller refuses (422)
         // any change that would leave no active account holding it.

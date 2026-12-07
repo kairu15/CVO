@@ -163,6 +163,30 @@ class ReportController extends Controller
         );
     }
 
+    /**
+     * A screen preview of the printable report: the same title, cover fields
+     * and roster the .xlsx will contain, so the admin can check the inputs
+     * before downloading. Read-only — it does not write an audit export row.
+     */
+    public function previewFromTemplate(ReportTemplateExportRequest $request): JsonResponse
+    {
+        $v = $request->validated();
+
+        return response()->json(['data' => $this->templates->preview(
+            $request->user(),
+            $v['template'],
+            $v['name'],
+            $v['barangay'] ?? null,
+            $v['month'] ?? null,
+            isset($v['from']) ? Carbon::parse($v['from']) : null,
+            isset($v['to']) ? Carbon::parse($v['to']) : null,
+            $v['animal_type'] ?? null,
+            $v['category'] ?? null,
+            $v['beneficiary'] ?? null,
+            $v['dispersal_type'] ?? null,
+        )]);
+    }
+
     /** Chart 1 — dispersal trend over time (line). */
     public function dispersalTrend(ReportChartRequest $request): JsonResponse
     {

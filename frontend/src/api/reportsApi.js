@@ -32,6 +32,22 @@ function filenameFromDisposition(header) {
 }
 
 /**
+ * Mirror the server's filename basis when the header cannot be read (a proxy
+ * that strips it, an older CORS config). The typed report name must still name
+ * the downloaded file instead of quietly becoming "cvo-report.xlsx".
+ */
+function fallbackFilename(name) {
+  const slug = String(name ?? "")
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+
+  return `${slug || "cvo-report"}.xlsx`;
+}
+
+/**
  * The report reads aggregate every record in the system, so they are the
  * slowest calls this app makes. 90s is deliberate: the API's hosting tier
  * sleeps when idle and a cold report can take far longer than the client's
@@ -166,6 +182,22 @@ export const reportsApi = {
    * @param {string} [payload.to]       ISO date
    * @returns {Promise<{blob: Blob, filename: string}>}
    */
+  /**
+   * The same printable report as JSON: the title, cover fields and roster a
+   * download would contain, for the on-screen file preview. Read-only.
+   * @param {object} payload same shape as exportTemplate
+   * @returns {Promise<{name: string, month_label: ?string, prepared_by: string,
+   *   generated_at: string, columns: Array<{key: string, label: string}>,
+   *   rows: Array<object>, total: number, truncated: boolean}>}
+   */
+  previewTemplate: async (payload) => {
+    const response = await api.post("/api/v1/admin/report/template-preview", payload, {
+      timeout: REPORT_READ_TIMEOUT_MS,
+    });
+
+    return response.data?.data ?? {};
+  },
+
   exportTemplate: async (payload) => {
     try {
       const response = await api.post("/api/v1/admin/report/template-export", payload, {
@@ -177,7 +209,8 @@ export const reportsApi = {
       return {
         blob: response.data,
         filename:
-          filenameFromDisposition(response.headers?.["content-disposition"]) ?? "cvo-report.xlsx",
+          filenameFromDisposition(response.headers?.["content-disposition"]) ??
+          fallbackFilename(payload?.name),
       };
     } catch (error) {
       // Under `responseType: "blob"` a JSON error body arrives as a Blob, so

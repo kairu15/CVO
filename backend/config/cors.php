@@ -25,7 +25,10 @@ return [
 
     'allowed_headers' => ['*'],
 
-    'exposed_headers' => [],
+    // The SPA saves exports through an object URL, so it needs to read the
+    // server's filename to keep the report name the admin typed. Without this
+    // the browser hides the header and every file falls back to a generic name.
+    'exposed_headers' => ['Content-Disposition'],
 
     'max_age' => 0,
 

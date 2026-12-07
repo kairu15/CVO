@@ -42,6 +42,7 @@ class ReportTemplateExportTest extends TestCase
         string $date,
         string $eventType = AnimalOwnershipEvent::TYPE_DISPERSAL,
         ?Beneficiary $from = null,
+        array $animalOverrides = [],
     ): AnimalOwnershipEvent {
         $type = $beneficiary->animal_type
             ? AnimalType::query()->firstOrCreate(
@@ -60,6 +61,7 @@ class ReportTemplateExportTest extends TestCase
             'animal_type_id' => $beneficiary->animal_type_id ?? $type?->id,
             'sex' => $beneficiary->sex,
             'ear_tag_number' => $beneficiary->ear_tag_number,
+            ...$animalOverrides,
         ]);
 
         return AnimalOwnershipEvent::factory()
@@ -387,6 +389,72 @@ class ReportTemplateExportTest extends TestCase
 
         $this->assertContains('02/09/26', $cells);
         $this->assertNotContains('28/09/26', $cells);
+    }
+
+    public function test_the_preview_returns_the_exact_title_cover_and_roster_without_a_file(): void
+    {
+        $admin = $this->admin(['name' => 'Preview Admin']);
+        $beneficiary = Beneficiary::factory()->create([
+            'address' => 'Dawis',
+            'name_of_farmer' => 'Juan Dela Cruz',
+            'animal_type' => 'Carabao',
+            'sex' => 'M',
+            'ear_tag_number' => 'ET-0042',
+        ]);
+
+        $this->delivery($beneficiary, '2026-09-21');
+
+        $response = $this->actingAs($admin)->postJson('/api/v1/admin/report/template-preview', [
+            'template' => ReportTemplateService::TEMPLATE_DISPERSAL,
+            'name' => '  Preview Name  ',
+            'month' => '2026-09',
+        ])->assertOk()
+            ->assertJsonPath('data.name', 'Preview Name')
+            ->assertJsonPath('data.month_label', 'September 2026')
+            ->assertJsonPath('data.prepared_by', 'Preview Admin')
+            ->assertJsonPath('data.total', 1)
+            ->assertJsonPath('data.truncated', false)
+            ->assertJsonPath('data.rows.0.farmer', 'Juan Dela Cruz')
+            ->assertJsonPath('data.rows.0.animal_type', 'Carabao')
+            ->assertJsonPath('data.rows.0.sex', 'M')
+            ->assertJsonPath('data.rows.0.dispersal_type', 'Initial')
+            ->assertJsonPath('data.rows.0.ear_tag', 'ET-0042')
+            ->assertJsonPath('data.rows.0.date', '21/09/26');
+
+        $this->assertIsArray($response->json('data.columns'));
+        $this->assertSame('Date Dispersed', $response->json('data.columns.0.label'));
+    }
+
+    public function test_the_preview_does_not_print_the_farmers_sex_when_the_animal_has_none(): void
+    {
+        $beneficiary = Beneficiary::factory()->create([
+            'address' => 'Dawis',
+            'name_of_farmer' => 'Farmer With Unknown Animal Sex',
+            'sex' => 'F',
+        ]);
+
+        $this->delivery($beneficiary, '2026-09-21', AnimalOwnershipEvent::TYPE_DISPERSAL, null, [
+            'sex' => null,
+        ]);
+
+        $this->actingAs($this->admin())
+            ->postJson('/api/v1/admin/report/template-preview', [
+                'template' => ReportTemplateService::TEMPLATE_DISPERSAL,
+                'name' => 'Sex check',
+                'month' => '2026-09',
+            ])
+            ->assertOk()
+            ->assertJsonPath('data.rows.0.sex', '');
+    }
+
+    public function test_the_preview_requires_the_report_permission(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => 'technician']))
+            ->postJson('/api/v1/admin/report/template-preview', [
+                'template' => ReportTemplateService::TEMPLATE_DISPERSAL,
+                'name' => 'Forbidden',
+            ])
+            ->assertForbidden();
     }
 
     public function test_a_selection_with_the_same_filters_twice_stays_available(): void

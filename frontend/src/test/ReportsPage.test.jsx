@@ -27,6 +27,7 @@ vi.mock("../api/reportsApi", () => ({
     technicianWorkload: vi.fn(),
     verificationSummary: vi.fn(),
     recentExports: vi.fn(),
+    previewTemplate: vi.fn(),
     exportTemplate: vi.fn(),
   },
 }));
@@ -423,6 +424,84 @@ describe("ReportsPage", () => {
     expect(click.mock.instances[0].download).toBe("my-custom-report.xlsx");
 
     expect(await screen.findByText(/Report downloaded: my-custom-report\.xlsx/)).toBeInTheDocument();
+
+    click.mockRestore();
+  });
+
+  it("previews the file with the typed name and inputs, then downloads the same report", async () => {
+    const user = userEvent.setup();
+    const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+
+    reportsApi.previewTemplate.mockResolvedValue({
+      name: "My Custom Report",
+      month_label: null,
+      prepared_by: "Admin User",
+      generated_at: "2026-09-30T08:00:00+08:00",
+      columns: [
+        { key: "date", label: "Date Dispersed" },
+        { key: "farmer", label: "Name of Farmer" },
+        { key: "barangay", label: "Barangay" },
+        { key: "animal_type", label: "Animal Type" },
+        { key: "sex", label: "Sex" },
+        { key: "dispersal_type", label: "Dispersal Type" },
+        { key: "ear_tag", label: "Ear Tag #" },
+      ],
+      rows: [
+        {
+          date: "21/09/26",
+          farmer: "Juan Dela Cruz",
+          barangay: "Dawis",
+          animal_type: "Carabao",
+          sex: "M",
+          dispersal_type: "Initial",
+          ear_tag: "ET-0042",
+        },
+      ],
+      total: 1,
+      truncated: false,
+    });
+    reportsApi.exportTemplate.mockResolvedValue({
+      blob: new Blob(["workbook"]),
+      filename: "my-custom-report.xlsx",
+    });
+
+    renderPage();
+
+    await screen.findByText("Barangay comparison");
+    await user.selectOptions(screen.getByLabelText("Barangay"), "Dawis");
+
+    const nameField = screen.getByLabelText("Report name");
+    await user.clear(nameField);
+    await user.type(nameField, "My Custom Report");
+    await user.click(screen.getByRole("button", { name: /preview file/i }));
+
+    const dialog = await screen.findByRole("dialog", { name: /report file preview/i });
+
+    expect(within(dialog).getByText("My Custom Report")).toBeInTheDocument();
+    expect(within(dialog).getByText("Juan Dela Cruz")).toBeInTheDocument();
+    expect(within(dialog).getByText("Carabao")).toBeInTheDocument();
+    expect(reportsApi.previewTemplate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        template: "dispersal",
+        name: "My Custom Report",
+        barangay: "Dawis",
+      }),
+    );
+    expect(reportsApi.exportTemplate).not.toHaveBeenCalled();
+
+    await user.click(within(dialog).getByRole("button", { name: /download \.xlsx/i }));
+
+    await vi.waitFor(() =>
+      expect(reportsApi.exportTemplate).toHaveBeenCalledWith(
+        expect.objectContaining({
+          template: "dispersal",
+          name: "My Custom Report",
+          barangay: "Dawis",
+        }),
+      ),
+    );
+    expect(click).toHaveBeenCalledTimes(1);
+    expect(click.mock.instances[0].download).toBe("my-custom-report.xlsx");
 
     click.mockRestore();
   });

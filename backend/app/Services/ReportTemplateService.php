@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\AnimalOwnershipEvent;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
@@ -74,6 +75,9 @@ class ReportTemplateService
 
     /** Columns holding the last table field, so borders/merges span A:I. */
     private const LAST_COLUMN = 'I';
+
+    /** The preview is a screen check, not the archive — cap what it renders. */
+    private const PREVIEW_LIMIT = 200;
 
     /**
      * Build the report and stream it as a download.
@@ -236,6 +240,82 @@ class ReportTemplateService
     }
 
     /**
+     * A screen preview of the exact cover sheet and roster the download will
+     * contain. It runs the same query and row mapping as the workbook, so the
+     * preview cannot show a different title or set of records from the file.
+     *
+     * @return array{
+     *     name: string, month_label: ?string, prepared_by: string,
+     *     generated_at: string, columns: list<array{key: string, label: string}>,
+     *     rows: list<array<string, mixed>>, total: int, truncated: bool
+     * }
+     */
+    public function preview(
+        User $viewer,
+        string $template,
+        string $name,
+        ?string $barangay = null,
+        ?string $month = null,
+        ?Carbon $from = null,
+        ?Carbon $to = null,
+        ?string $animalType = null,
+        ?string $category = null,
+        ?string $beneficiary = null,
+        ?string $dispersalType = null,
+    ): array {
+        // Fail on an unknown/missing template before running the roster query,
+        // exactly as the download does.
+        $this->templatePath($template);
+
+        $query = $this->recordsQuery(
+            $barangay,
+            $month,
+            $from,
+            $to,
+            $animalType,
+            $category,
+            $beneficiary,
+            $dispersalType,
+        );
+
+        $total = (clone $query)->count();
+        $records = $query->limit(self::PREVIEW_LIMIT + 1)->get();
+        $truncated = $records->count() > self::PREVIEW_LIMIT;
+        $rows = $this->rosterRows(
+            $truncated ? $records->take(self::PREVIEW_LIMIT) : $records,
+        );
+
+        return [
+            'name' => $name,
+            'month_label' => $month !== null && $month !== ''
+                ? Carbon::createFromFormat('Y-m', $month)->format('F Y')
+                : null,
+            'prepared_by' => $viewer->name,
+            'generated_at' => now()->toIso8601String(),
+            'columns' => [
+                ['key' => 'date', 'label' => 'Date Dispersed'],
+                ['key' => 'farmer', 'label' => 'Name of Farmer'],
+                ['key' => 'barangay', 'label' => 'Barangay'],
+                ['key' => 'animal_type', 'label' => 'Animal Type'],
+                ['key' => 'sex', 'label' => 'Sex'],
+                ['key' => 'dispersal_type', 'label' => 'Dispersal Type'],
+                ['key' => 'ear_tag', 'label' => 'Ear Tag #'],
+            ],
+            'rows' => array_map(static fn (array $row): array => [
+                'date' => $row['event_date']?->format('d/m/y') ?? '',
+                'farmer' => $row['farmer'],
+                'barangay' => $row['barangay'],
+                'animal_type' => $row['animal_type'],
+                'sex' => $row['sex'],
+                'dispersal_type' => $row['dispersal_type'],
+                'ear_tag' => $row['ear_tag'],
+            ], $rows),
+            'total' => $total,
+            'truncated' => $truncated,
+        ];
+    }
+
+    /**
      * The dispersal roster the template is titled after, scoped exactly like
      * the Reports screen: barangay, animal type, month and an optional range.
      *
@@ -251,6 +331,29 @@ class ReportTemplateService
         ?string $beneficiary = null,
         ?string $dispersalType = null,
     ): Collection {
+        return $this->recordsQuery(
+            $barangay,
+            $month,
+            $from,
+            $to,
+            $animalType,
+            $category,
+            $beneficiary,
+            $dispersalType,
+        )->get();
+    }
+
+    /** The one roster query shared by the workbook and its preview. */
+    private function recordsQuery(
+        ?string $barangay,
+        ?string $month,
+        ?Carbon $from,
+        ?Carbon $to,
+        ?string $animalType,
+        ?string $category,
+        ?string $beneficiary = null,
+        ?string $dispersalType = null,
+    ): Builder {
         return AnimalOwnershipEvent::query()
             ->where('status', AnimalOwnershipEvent::STATUS_ACTIVE)
             ->whereIn('event_type', [
@@ -291,8 +394,7 @@ class ReportTemplateService
             ))
             ->when($dispersalType, fn ($query) => $query->where('event_type', $dispersalType))
             ->orderBy('event_date')
-            ->orderBy('id')
-            ->get();
+            ->orderBy('id');
     }
 
     /**
@@ -359,34 +461,27 @@ class ReportTemplateService
 
         $row = self::FIRST_DATA_ROW;
 
-        foreach ($records as $record) {
-            $beneficiary = $record->toBeneficiary;
-            $animal = $record->animal;
-
+        foreach ($this->rosterRows($records) as $data) {
             // A real date cell (Excel serial + format), not a text date: the
             // column stays sortable and reads correctly in any locale.
             $sheet->setCellValue(
                 'A'.$row,
-                $record->event_date !== null
-                    ? ExcelDate::PHPToExcel($record->event_date->toDateTime())
+                $data['event_date'] !== null
+                    ? ExcelDate::PHPToExcel($data['event_date']->toDateTime())
                     : '',
             );
             $sheet->getStyle('A'.$row)->getNumberFormat()->setFormatCode('dd/mm/yy');
 
-            $sheet->setCellValue('B'.$row, $beneficiary?->name_of_farmer ?? '');
+            $sheet->setCellValue('B'.$row, $data['farmer']);
             $sheet->mergeCells('B'.$row.':C'.$row);
 
-            $sheet->setCellValue('D'.$row, $beneficiary?->address ?? '');
+            $sheet->setCellValue('D'.$row, $data['barangay']);
             $sheet->mergeCells('D'.$row.':E'.$row);
 
-            $sheet->setCellValue('F'.$row, $animal?->typeName() ?? $beneficiary?->animal_type ?? '');
-            $sheet->setCellValue('G'.$row, $animal?->sex ?? $beneficiary?->sex ?? '');
-            $sheet->setCellValue('H'.$row, match ($record->event_type) {
-                AnimalOwnershipEvent::TYPE_RE_DISPERSAL => 'Re-dispersal',
-                AnimalOwnershipEvent::TYPE_PASS_ON => 'Pass on',
-                default => 'Initial',
-            });
-            $sheet->setCellValue('I'.$row, $animal?->ear_tag_number ?? $beneficiary?->ear_tag_number ?? '');
+            $sheet->setCellValue('F'.$row, $data['animal_type']);
+            $sheet->setCellValue('G'.$row, $data['sex']);
+            $sheet->setCellValue('H'.$row, $data['dispersal_type']);
+            $sheet->setCellValue('I'.$row, $data['ear_tag']);
 
             $range = 'A'.$row.':'.self::LAST_COLUMN.$row;
             $sheet->getStyle($range)->getBorders()->getAllBorders()
@@ -400,6 +495,39 @@ class ReportTemplateService
 
             $row++;
         }
+    }
+
+    /**
+     * The roster's field selection, shared by the workbook and the preview.
+     *
+     * Sex comes from the animal only. The beneficiary row's `sex` column is the
+     * FARMER's sex, so falling back to it printed the household head's sex in
+     * the animal's Sex column for any animal without one recorded.
+     *
+     * @param  Collection<int, AnimalOwnershipEvent>  $records
+     * @return list<array{event_date: ?Carbon, farmer: string, barangay: string,
+     *     animal_type: string, sex: string, dispersal_type: string, ear_tag: string}>
+     */
+    private function rosterRows(Collection $records): array
+    {
+        return $records->map(function (AnimalOwnershipEvent $record): array {
+            $beneficiary = $record->toBeneficiary;
+            $animal = $record->animal;
+
+            return [
+                'event_date' => $record->event_date,
+                'farmer' => $beneficiary?->name_of_farmer ?? '',
+                'barangay' => $beneficiary?->address ?? '',
+                'animal_type' => $animal?->typeName() ?? $beneficiary?->animal_type ?? '',
+                'sex' => $animal?->sex ?? '',
+                'dispersal_type' => match ($record->event_type) {
+                    AnimalOwnershipEvent::TYPE_RE_DISPERSAL => 'Re-dispersal',
+                    AnimalOwnershipEvent::TYPE_PASS_ON => 'Pass on',
+                    default => 'Initial',
+                },
+                'ear_tag' => $animal?->ear_tag_number ?? $beneficiary?->ear_tag_number ?? '',
+            ];
+        })->values()->all();
     }
 
     /**

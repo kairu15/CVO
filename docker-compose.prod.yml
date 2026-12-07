@@ -83,15 +83,25 @@ services:
       SANCTUM_STATEFUL_DOMAINS: ${SANCTUM_STATEFUL_DOMAINS:?set SANCTUM_STATEFUL_DOMAINS}
       # Only needed if something calls the API cross-origin; harmless otherwise.
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-}
-      # Gmail SMTP for password-reset codes. MAIL_PASSWORD is a Google App
-      # password kept only in .env.production / the platform's secret store.
+      # Gmail SMTP for staff verification links, password-reset codes and the
+      # contact inbox. MAIL_USERNAME is the office Gmail address and
+      # MAIL_PASSWORD is a 16-character Google App password, kept only in
+      # .env.production / the platform's secret store.
+      #
+      # No placeholder defaults here on purpose: a sample sender such as
+      # cvo@example.gov.ph (the old default) is rejected by Gmail and made
+      # every send fail with a message that pointed at nothing. Left blank,
+      # the admin screen now reports the real SMTP reason instead.
+      # MAIL_FROM_ADDRESS may stay empty — mail then goes out as
+      # MAIL_USERNAME, which is what Gmail requires of the authenticated
+      # account anyway.
       MAIL_MAILER: ${MAIL_MAILER:-smtp}
       MAIL_SCHEME: ${MAIL_SCHEME:-null}
       MAIL_HOST: ${MAIL_HOST:-smtp.gmail.com}
       MAIL_PORT: ${MAIL_PORT:-587}
-      MAIL_USERNAME: ${MAIL_USERNAME:-cvo@example.gov.ph}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
       MAIL_PASSWORD: ${MAIL_PASSWORD:-}
-      MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-cvo@example.gov.ph}
+      MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-}
       MAIL_FROM_NAME: ${MAIL_FROM_NAME:-CVO}
       # Optional seed-account password. Empty lets the seeder generate one in
       # production and print it once.

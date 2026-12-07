@@ -1,5 +1,55 @@
 <?php
 
+/*
+|--------------------------------------------------------------------------
+| SMTP credentials, read once and normalised
+|--------------------------------------------------------------------------
+|
+| Gmail is the office's mail provider, and two details there are the usual
+| reason an otherwise correct configuration still fails:
+|
+|   * An App password is DISPLAYED as four groups of four characters. The
+|     spaced form is rejected ("535 ... Username and Password not
+|     accepted"), so the spaces are stripped here.
+|   * The From address must be the authenticated account itself, or Gmail
+|     answers 550 for the whole message. A blank MAIL_FROM_ADDRESS (or a
+|     sample/placeholder one) therefore falls back to MAIL_USERNAME.
+|
+*/
+
+$smtpUsername = trim((string) env('MAIL_USERNAME', ''));
+$smtpPassword = trim((string) env('MAIL_PASSWORD', ''));
+
+if (preg_match('/^(?:[A-Za-z0-9]{4}\s+){3}[A-Za-z0-9]{4}$/', $smtpPassword) === 1) {
+    $smtpPassword = (string) preg_replace('/\s+/', '', $smtpPassword);
+}
+
+// MAIL_SCHEME is the Laravel 11+ name; MAIL_ENCRYPTION is what older
+// deployments (and most Gmail instructions) still use. Accept both, so
+// MAIL_ENCRYPTION=tls on port 587 and MAIL_ENCRYPTION=ssl on port 465 behave
+// as expected instead of quietly using plain SMTP.
+$mailScheme = env('MAIL_SCHEME');
+
+if (! $mailScheme) {
+    $mailScheme = match (mb_strtolower(trim((string) env('MAIL_ENCRYPTION', '')))) {
+        'ssl', 'smtps' => 'smtps',
+        'tls', 'starttls' => 'smtp',
+        default => null,
+    };
+}
+
+$fromAddress = trim((string) env('MAIL_FROM_ADDRESS', ''));
+
+if ($fromAddress === '' || preg_match('/@example\.(com|org|net|gov\.ph)$/i', $fromAddress) === 1) {
+    if (str_contains($smtpUsername, '@')) {
+        $fromAddress = $smtpUsername;
+    }
+}
+
+if ($fromAddress === '') {
+    $fromAddress = 'hello@example.com';
+}
+
 return [
 
     /*
@@ -39,13 +89,16 @@ return [
 
         'smtp' => [
             'transport' => 'smtp',
-            'scheme' => env('MAIL_SCHEME'),
+            'scheme' => $mailScheme,
             'url' => env('MAIL_URL'),
             'host' => env('MAIL_HOST', '127.0.0.1'),
             'port' => env('MAIL_PORT', 2525),
-            'username' => env('MAIL_USERNAME'),
-            'password' => env('MAIL_PASSWORD'),
-            'timeout' => null,
+            'username' => $smtpUsername !== '' ? $smtpUsername : null,
+            'password' => $smtpPassword !== '' ? $smtpPassword : null,
+            // Bounded on purpose: null waits for the platform default, which
+            // turns a blocked outbound port into a minute of hanging requests
+            // before it fails. 15s surfaces the real cause quickly.
+            'timeout' => (int) env('MAIL_TIMEOUT', 15),
             'local_domain' => env('MAIL_EHLO_DOMAIN', parse_url((string) env('APP_URL', 'http://localhost'), PHP_URL_HOST)),
         ],
 
@@ -111,7 +164,7 @@ return [
     */
 
     'from' => [
-        'address' => env('MAIL_FROM_ADDRESS', 'hello@example.com'),
+        'address' => $fromAddress,
         'name' => env('MAIL_FROM_NAME', env('APP_NAME', 'Laravel')),
     ],
 

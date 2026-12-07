@@ -61,7 +61,7 @@ class UserAccountService
      * single-use, time-limited) so they choose their OWN password.
      *
      * @param  array{name: string, email: string, password?: string|null, role: string}  $attributes
-     * @return array{user: User, setup_url: string|null, verification: array{email_sent: bool, expires_at: string, expires_in_hours: int}}
+     * @return array{user: User, setup_url: string|null, verification: array{email_sent: bool, error: string|null, expires_at: string, expires_in_hours: int}}
      */
     public function create(User $actor, array $attributes): array
     {
@@ -102,6 +102,7 @@ class UserAccountService
             'setup_url' => null,
             'verification' => [
                 'email_sent' => $verification['sent'],
+                'error' => $verification['error'] ?? null,
                 'expires_at' => $verification['expires_at']->toIso8601String(),
                 'expires_in_hours' => EmailVerificationService::expiryHours(),
             ],
@@ -112,7 +113,7 @@ class UserAccountService
      * Re-issue the email verification link for a pending account. A new token
      * replaces the old row, so the previous link stops working immediately.
      *
-     * @return array{email: string, email_sent: bool, expires_at: string, expires_in_hours: int}
+     * @return array{email: string, email_sent: bool, error: string|null, expires_at: string, expires_in_hours: int}
      *
      * @throws ValidationException when the account is disabled or already verified.
      */
@@ -139,6 +140,7 @@ class UserAccountService
         return [
             'email' => $target->email,
             'email_sent' => $result['sent'],
+            'error' => $result['error'] ?? null,
             'expires_at' => $result['expires_at']->toIso8601String(),
             'expires_in_hours' => EmailVerificationService::expiryHours(),
         ];

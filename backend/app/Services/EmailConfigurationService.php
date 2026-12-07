@@ -77,7 +77,7 @@ class EmailConfigurationService
             'smtp_username' => $values['smtp_username'],
             'smtp_from_name' => $values['smtp_from_name'],
             'smtp_enabled' => $values['smtp_enabled'] === '1',
-            'has_password' => $values['smtp_password'] !== '',
+            'has_password' => $this->hasUsablePassword(),
             'configured' => $this->isConfigured(),
             // The shipped .env fallbacks are deliberately recognizable
             // sample values. The UI must say so instead of presenting them as
@@ -110,6 +110,30 @@ class EmailConfigurationService
     public function enabled(): bool
     {
         return $this->values()['smtp_enabled'] === '1';
+    }
+
+    /**
+     * Whether a password that can actually authenticate is available.
+     *
+     * A saved ciphertext that no longer decrypts (the APP_KEY was rotated
+     * after it was stored) counts as absent — otherwise the settings form
+     * looks complete while every send fails with "535 authentication
+     * failed", which is exactly the state an administrator cannot diagnose.
+     * With nothing saved, the environment fallback is the one in use.
+     */
+    public function hasUsablePassword(): bool
+    {
+        $stored = $this->values()['smtp_password'];
+
+        if ($stored === '') {
+            return trim((string) config('mail.mailers.smtp.password', '')) !== '';
+        }
+
+        try {
+            return Crypt::decryptString($stored) !== '';
+        } catch (\Throwable) {
+            return false;
+        }
     }
 
     /**
@@ -366,14 +390,14 @@ class EmailConfigurationService
     private function password(array $override): string
     {
         if (isset($override['smtp_password']) && trim((string) $override['smtp_password']) !== '') {
-            return (string) $override['smtp_password'];
+            return self::normalizePassword((string) $override['smtp_password']);
         }
 
         $stored = $this->values()['smtp_password'];
 
         if ($stored !== '') {
             try {
-                return Crypt::decryptString($stored);
+                return self::normalizePassword(Crypt::decryptString($stored));
             } catch (\Throwable) {
                 // A rotated APP_KEY makes the old ciphertext unreadable. Treat
                 // it as "no password" and let the UI ask for it again rather
@@ -382,7 +406,24 @@ class EmailConfigurationService
             }
         }
 
-        return trim((string) config('mail.mailers.smtp.password', ''));
+        return self::normalizePassword((string) config('mail.mailers.smtp.password', ''));
+    }
+
+    /**
+     * Google shows an App password as four groups of four characters, and
+     * Gmail rejects the spaced form with "535 ... Username and Password not
+     * accepted". Copy/paste keeps the spaces, so strip them here — trimming
+     * alone leaves a correct credential looking wrong.
+     */
+    public static function normalizePassword(string $password): string
+    {
+        $password = trim($password);
+
+        if (preg_match('/^(?:[A-Za-z0-9]{4}\s+){3}[A-Za-z0-9]{4}$/', $password) === 1) {
+            return (string) preg_replace('/\s+/', '', $password);
+        }
+
+        return $password;
     }
 
     /**

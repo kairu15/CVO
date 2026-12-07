@@ -6,6 +6,7 @@ use App\Mail\StaffEmailVerificationMail;
 use App\Models\EmailVerificationToken;
 use App\Models\User;
 use App\Services\AuditLogger;
+use App\Services\EmailConfigurationService;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -48,7 +49,7 @@ class EmailVerificationService
      *                                       password, so a successful
      *                                       verification may also return a
      *                                       one-time setup link.
-     * @return array{expires_at: Carbon, sent: bool}
+     * @return array{expires_at: Carbon, sent: bool, error: string|null}
      *
      * @throws ValidationException when the address is already verified.
      */
@@ -75,9 +76,16 @@ class EmailVerificationService
             );
         });
 
+        $delivery = $this->send($user, $token);
+
         return [
             'expires_at' => $expiresAt,
-            'sent' => $this->send($user, $token),
+            'sent' => $delivery['sent'],
+            // Why it failed, in the administrator's words. The generic
+            // "check the mail configuration" answer never told anyone WHAT
+            // to fix: a bad App password, a blocked outbound port and a wrong
+            // host are three different repairs.
+            'error' => $delivery['error'],
         ];
     }
 
@@ -188,10 +196,13 @@ class EmailVerificationService
 
     /**
      * Send the message. A transport failure is logged without the link or the
-     * token, and reported to the caller so the admin can retry — account
-     * creation itself must not fail because Gmail was briefly unavailable.
+     * token, and reported to the caller so the admin sees the actual reason
+     * and can retry — account creation itself must not fail because Gmail was
+     * briefly unavailable.
+     *
+     * @return array{sent: bool, error: string|null}
      */
-    private function send(User $user, string $token): bool
+    private function send(User $user, string $token): array
     {
         try {
             Mail::to($user->email)->send(new StaffEmailVerificationMail(
@@ -202,7 +213,7 @@ class EmailVerificationService
                 role: $user->role,
             ));
 
-            return true;
+            return ['sent' => true, 'error' => null];
         } catch (\Throwable $e) {
             Log::error('Staff email verification message could not be sent.', [
                 'email' => $user->email,
@@ -210,7 +221,12 @@ class EmailVerificationService
                 'error' => $e->getMessage(),
             ]);
 
-            return false;
+            // One actionable sentence for the admin; the raw transport text
+            // (which can name the credentials) stays in the log above.
+            return [
+                'sent' => false,
+                'error' => EmailConfigurationService::friendlyError($e->getMessage()),
+            ];
         }
     }
 

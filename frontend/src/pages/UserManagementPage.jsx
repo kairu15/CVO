@@ -486,6 +486,7 @@ export default function UserManagementPage() {
         name: result?.name ?? name,
         email: result?.email ?? email,
         sent: result?.verification?.email_sent !== false,
+        error: result?.verification?.error ?? null,
         expiresInHours: result?.verification?.expires_in_hours ?? 24,
       });
     } catch (err) {
@@ -511,14 +512,26 @@ export default function UserManagementPage() {
 
       setVerificationNotice((current) =>
         current && current.id === row.id
-          ? { ...current, sent, expiresInHours: result?.expires_in_hours ?? current.expiresInHours }
+          ? {
+              ...current,
+              sent,
+              error: result?.error ?? null,
+              expiresInHours: result?.expires_in_hours ?? current.expiresInHours,
+            }
           : current,
       );
 
       if (sent) {
         toast.success(`A new verification email was sent to ${row.email}.`);
       } else {
-        toast.error("The verification email could not be sent. Check the mail configuration and try again.");
+        // The API carries the transport's own reason (bad App password,
+        // blocked SMTP port, wrong host) — show it, so the admin knows which
+        // setting to fix instead of only that something failed.
+        toast.error(
+          result?.error
+            ? `The verification email could not be sent. ${result.error}`
+            : "The verification email could not be sent. Check the mail configuration and try again.",
+        );
       }
     } catch (err) {
       toast.error(getErrorMessage(err));
@@ -1519,7 +1532,7 @@ export default function UserManagementPage() {
           ) : (
             <InlineAlert
               tone="error"
-              message={`The account was created, but the verification email to ${verificationNotice?.email} could not be sent. Check the mail configuration, then resend it from here or from the account row.`}
+              message={`The account was created, but the verification email to ${verificationNotice?.email} could not be sent. ${verificationNotice?.error ?? "Check the mail configuration, then resend it from here or from the account row."}`}
             />
           )}
         </div>

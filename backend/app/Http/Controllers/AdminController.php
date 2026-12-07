@@ -139,10 +139,16 @@ class AdminController extends Controller
         $target = User::withTrashed()->findOrFail($id);
         $result = $this->accounts->resendVerificationEmail($request->user(), $target);
 
+        // The transport's own reason (bad App password, blocked port, wrong
+        // host) is carried through to the admin: "check the mail
+        // configuration" alone is not something anyone can act on.
+        $message = $result['email_sent']
+            ? 'A new verification email has been sent to '.$target->email.'.'
+            : 'The verification email could not be sent. '
+                .($result['error'] ?? 'Check the mail configuration and try again.');
+
         return response()->json([
-            'message' => $result['email_sent']
-                ? 'A new verification email has been sent to '.$target->email.'.'
-                : 'The verification email could not be sent. Check the mail configuration and try again.',
+            'message' => $message,
             'data' => $result,
         ]);
     }

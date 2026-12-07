@@ -109,6 +109,7 @@ The compose file refuses to start (`${VAR:?...}`) without these:
 | `DB_ROOT_PASSWORD` | *(strong, random)* | MySQL root password (healthcheck + admin) |
 | `APP_KEY` | `base64:...` | See [§4](#4-generate-app_key) — the entrypoint exits if empty |
 | `APP_URL` | `https://cvo.example.gov.ph` | The **public** origin users visit (single-origin ⇒ the frontend origin) |
+| `FRONTEND_URL` | *(empty)* | Origin emailed links point at. Empty ⇒ `APP_URL`; never `localhost`, or verification links only open on the server |
 | `SANCTUM_STATEFUL_DOMAINS` | `cvo.example.gov.ph` | Host + port, **no scheme** — the public host of the app |
 
 ### Optional variables

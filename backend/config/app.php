@@ -66,7 +66,30 @@ return [
     |
     */
 
-    'frontend_url' => env('FRONTEND_URL', 'http://localhost:5173'),
+    /*
+    | FRONTEND_URL wins, but a loopback origin can never be right while
+    | APP_URL is public: that combination emailed
+    | http://localhost:5173/verify-email?token=… to recipients, a link only
+    | the server itself can resolve, so every verification and password-reset
+    | link looked broken on a phone or any other machine. Without
+    | FRONTEND_URL the public APP_URL is used, and only a genuinely local
+    | install keeps the Vite dev port.
+    */
+
+    'frontend_url' => (static function (): string {
+        $loopback = ['', 'localhost', '127.0.0.1', '0.0.0.0', '::1', '[::1]'];
+        $host = static fn (string $url): string => strtolower((string) parse_url($url, PHP_URL_HOST));
+
+        $frontend = rtrim((string) env('FRONTEND_URL', ''), '/');
+        $app = rtrim((string) env('APP_URL', ''), '/');
+        $appIsPublic = ! in_array($host($app), $loopback, true);
+
+        if ($frontend !== '' && ! (in_array($host($frontend), $loopback, true) && $appIsPublic)) {
+            return $frontend;
+        }
+
+        return $appIsPublic ? $app : 'http://localhost:5173';
+    })(),
 
     /*
     |--------------------------------------------------------------------------

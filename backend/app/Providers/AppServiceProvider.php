@@ -28,7 +28,11 @@ class AppServiceProvider extends ServiceProvider
         // server-rendered route — this app has no web login form. The emailed
         // URL carries the raw token once; the broker stores only its hash.
         ResetPassword::createUrlUsing(function ($notifiable, string $token): string {
-            $frontend = rtrim((string) env('FRONTEND_URL', 'http://localhost:5173'), '/');
+            // Read the config, not env(): with a cached config (every
+            // production boot) env() is empty here, so these links silently
+            // fell back to localhost:5173. app.frontend_url also refuses to
+            // emit a loopback origin when APP_URL is public.
+            $frontend = rtrim((string) config('app.frontend_url'), '/');
 
             return $frontend.'/reset-password?token='.$token.'&email='.urlencode($notifiable->email);
         });

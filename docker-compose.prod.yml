@@ -66,6 +66,12 @@ services:
       # result in .env.production. The entrypoint refuses to start without it.
       APP_KEY: ${APP_KEY:?set APP_KEY (php artisan key:generate --show)}
       APP_URL: ${APP_URL:?set APP_URL to the public origin}
+      # The SPA origin emailed links are built against (email verification,
+      # password reset, account setup). Blank means APP_URL, which is correct
+      # for this single-origin stack. This variable was previously not passed
+      # into the container at all, so every link came out as localhost:5173 —
+      # openable only on the server itself.
+      FRONTEND_URL: ${FRONTEND_URL:-}
       DB_CONNECTION: mysql
       DB_HOST: db
       DB_PORT: "3306"

@@ -4,6 +4,7 @@ use App\Http\Controllers\ActivityLogController;
 use App\Http\Controllers\ArchiveBeneficiaryController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AnalyticsController;
+use App\Http\Controllers\AnimalController;
 use App\Http\Controllers\AnimalDispersalController;
 use App\Http\Controllers\AnimalHealthController;
 use App\Http\Controllers\AnimalTypeController;
@@ -534,6 +535,26 @@ Route::prefix('v1')->middleware(['auth:sanctum', TrackUserActivity::class])->gro
         ->middleware('permission:view_flight_path')->name('api.animals.ownership-chain');
     Route::get('animals/{animal}/flight-path', [AnimalDispersalController::class, 'flightPath'])
         ->middleware('permission:view_flight_path')->name('api.animals.flight-path');
+
+    // One animal's profile and its managed photograph. Reads carry the same
+    // capability as the chain/map; writes require the dispersal capability the
+    // matrix grants to both staff roles. Declared AFTER the path routes so
+    // `{animal}` can never swallow a same-prefix segment.
+    Route::get('animals/{animal}/photo/thumbnail', [AnimalController::class, 'thumbnail'])
+        ->whereNumber('animal')
+        ->middleware('permission:view_flight_path')->name('api.animals.photo.thumbnail');
+    Route::get('animals/{animal}/photo', [AnimalController::class, 'photo'])
+        ->whereNumber('animal')
+        ->middleware('permission:view_flight_path')->name('api.animals.photo');
+    Route::post('animals/{animal}/photo', [AnimalController::class, 'storePhoto'])
+        ->whereNumber('animal')
+        ->middleware('permission:manage_dispersal')->name('api.animals.photo.store');
+    Route::delete('animals/{animal}/photo', [AnimalController::class, 'destroyPhoto'])
+        ->whereNumber('animal')
+        ->middleware('permission:manage_dispersal')->name('api.animals.photo.destroy');
+    Route::get('animals/{animal}', [AnimalController::class, 'show'])
+        ->whereNumber('animal')
+        ->middleware('permission:view_flight_path')->name('api.animals.show');
 
     // Barangay dispersal analytics — the Reports "Barangay dispersal" tab
     // and the dashboard widget. Aggregated read-only answers (one row per

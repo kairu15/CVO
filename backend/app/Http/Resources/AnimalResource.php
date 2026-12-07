@@ -30,6 +30,19 @@ class AnimalResource extends JsonResource
                 'currentOwner',
                 fn () => new BeneficiaryResource($this->currentOwner),
             ),
+
+            // One managed photograph, if the staff uploaded one. The URL is
+            // root-relative and points at an authenticated endpoint — the raw
+            // storage path never leaves the server. `thumbnail_url` is the
+            // small derivative for cards/map popups; `url` is full-size and
+            // should only be requested when the record is opened.
+            'has_photo' => $this->hasPhoto(),
+            'photo_url' => $this->photoUrl(),
+            'photo_thumbnail_url' => $this->photoThumbnailUrl(),
+            'photo_width' => $this->photo_width,
+            'photo_height' => $this->photo_height,
+            'photo_updated_at' => $this->photo_updated_at?->toIso8601String(),
+
             'created_at' => $this->created_at?->toIso8601String(),
             'updated_at' => $this->updated_at?->toIso8601String(),
         ];

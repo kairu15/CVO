@@ -59,6 +59,25 @@ class Animal extends Model
         // Set only by the `ownership:backfill` command: the household row this
         // animal was derived from in the older beneficiary pass-on model.
         'legacy_beneficiary_id',
+
+        // One managed photograph, stored on the private `secure` disk. The
+        // paths are internal — resources expose URLs, never these values.
+        'photo_path',
+        'photo_thumb_path',
+        'photo_mime',
+        'photo_width',
+        'photo_height',
+        'photo_updated_at',
+    ];
+
+    /**
+     * Internal storage paths must never reach an API response.
+     *
+     * @var list<string>
+     */
+    protected $hidden = [
+        'photo_path',
+        'photo_thumb_path',
     ];
 
     protected function casts(): array
@@ -70,7 +89,50 @@ class Animal extends Model
             'current_owner_id' => 'integer',
             'legacy_beneficiary_id' => 'integer',
             'status' => 'string',
+            'photo_width' => 'integer',
+            'photo_height' => 'integer',
+            'photo_updated_at' => 'datetime',
         ];
+    }
+
+    /** Whether a photograph has been uploaded for this animal. */
+    public function hasPhoto(): bool
+    {
+        return $this->photo_path !== null && $this->photo_path !== '';
+    }
+
+    /**
+     * The authenticated endpoint serving the full-size photograph.
+     *
+     * Root-relative like every other API URL; `?v=` changes whenever the
+     * photograph is replaced so a browser never shows the previous animal.
+     */
+    public function photoUrl(): ?string
+    {
+        if (! $this->hasPhoto()) {
+            return null;
+        }
+
+        return "/api/v1/animals/{$this->id}/photo".$this->photoVersionQuery();
+    }
+
+    /** The small derivative map popups and record cards should load. */
+    public function photoThumbnailUrl(): ?string
+    {
+        if (! $this->hasPhoto()) {
+            return null;
+        }
+
+        return "/api/v1/animals/{$this->id}/photo/thumbnail".$this->photoVersionQuery();
+    }
+
+    private function photoVersionQuery(): string
+    {
+        if ($this->photo_updated_at === null) {
+            return '';
+        }
+
+        return '?v='.$this->photo_updated_at->getTimestamp();
     }
 
     /** The master-list species this animal belongs to (null when unmapped). */

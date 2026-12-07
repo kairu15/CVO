@@ -103,6 +103,13 @@ return [
     'uploads' => [
         'image_mimes' => ['jpg', 'jpeg', 'png', 'webp'],
         'image_max_kb' => (int) env('SECURITY_UPLOAD_IMAGE_MAX_KB', 2048),
+
+        // Animal photographs: a little larger than an avatar/evidence photo
+        // because they may come straight from a phone camera. The edge limits
+        // reject a decompression bomb before GD ever decodes it.
+        'animal_photo_max_kb' => (int) env('SECURITY_ANIMAL_PHOTO_MAX_KB', 5120),
+        'animal_photo_max_edge' => (int) env('SECURITY_ANIMAL_PHOTO_MAX_EDGE', 4500),
+        'animal_photo_min_edge' => (int) env('SECURITY_ANIMAL_PHOTO_MIN_EDGE', 100),
     ],
 
     /*

@@ -5,6 +5,7 @@ import { InlineAlert } from "./InlineAlert";
 import { TextField } from "./TextField";
 import { ButtonSpinner } from "./LoadingSpinner";
 import { AnimalTypeClassificationSelect } from "./AnimalTypeClassificationSelect";
+import { AnimalPhotoField } from "./AnimalPhotoField";
 import { BarangayPickMap } from "./BarangayPickMap";
 import { Icon } from "./Icons";
 import { useAnimalTypeGroups } from "../hooks/useAnimalTypes";
@@ -125,6 +126,10 @@ export function DispersalDialog({
   const [currentOwner, setCurrentOwner] = useState(null);
 
   const [form, setForm] = useState(() => emptyForm());
+  // A photograph chosen before the animal exists. It is uploaded immediately
+  // AFTER the dispersal creates the animal, so a failed upload can never make
+  // a duplicate record.
+  const [photoFile, setPhotoFile] = useState(null);
   const [locationTouched, setLocationTouched] = useState(false);
   const [locating, setLocating] = useState(false);
   const [formErrors, setFormErrors] = useState({});
@@ -173,6 +178,7 @@ export function DispersalDialog({
     setLatestEventId(null);
     setCurrentOwner(null);
     setForm(emptyForm());
+    setPhotoFile(null);
     setLocationTouched(false);
     setFormErrors({});
     setError(null);
@@ -521,6 +527,21 @@ export function DispersalDialog({
 
     try {
       const result = await dispatch(action, animalId, payload);
+
+      // New animals only: attach the chosen photograph to the animal the
+      // server just created. A photo failure is reported separately — the
+      // handover itself is already committed and must not be re-submitted.
+      const createdAnimalId = result?.animal_id ?? null;
+      if (photoFile && createdAnimalId) {
+        try {
+          await animalOwnershipApi.uploadPhoto(createdAnimalId, photoFile);
+        } catch {
+          toast.warning(
+            "The animal was saved, but its photograph could not be uploaded. Open the animal record to try again.",
+          );
+        }
+      }
+
       toast.success(`${config.verb} recorded.`);
       onSaved?.(result);
       onClose?.();
@@ -564,6 +585,13 @@ export function DispersalDialog({
       });
 
       notifyOfflineSaved({ noun: config.noun, label });
+
+      if (photoFile) {
+        toast.warning(
+          "The animal is queued offline without its photograph. Add the photo from the animal record once you are back online.",
+        );
+      }
+
       onClose?.();
     } catch {
       setError(
@@ -839,6 +867,23 @@ export function DispersalDialog({
                 typeError={formErrors.animal_type_id}
                 classificationError={formErrors.classification_id}
               />
+            )}
+
+            {showTypeFields && (
+              <div className="rounded-xl border border-slate-200 p-3.5">
+                <p className="text-sm font-medium text-slate-700">Animal photograph</p>
+                <p className="mb-2 mt-0.5 text-xs text-slate-500">
+                  Optional. Preview it now; it is attached to the animal when this
+                  record is saved.
+                </p>
+                <AnimalPhotoField
+                  animalId={null}
+                  canManage
+                  pendingFile={photoFile}
+                  onPendingFile={setPhotoFile}
+                  className="max-w-sm"
+                />
+              </div>
             )}
 
             {showTypeFields && (

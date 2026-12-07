@@ -25,6 +25,8 @@ export function SearchHistoryDropdown({
   onRemove,
   onClear,
   onHover,
+  title = "Recent searches",
+  emptyMessage = "No recent searches yet. Searches you run on this page appear here for quick reuse.",
 }) {
   const [confirming, setConfirming] = useState(false);
 
@@ -37,7 +39,7 @@ export function SearchHistoryDropdown({
     >
       <div className="flex items-center justify-between gap-2 px-3 pt-2.5 pb-1">
         <p className="text-[11px] font-semibold tracking-wide text-slate-500 uppercase">
-          Recent searches
+          {title}
         </p>
 
         {terms.length > 0 &&
@@ -73,10 +75,7 @@ export function SearchHistoryDropdown({
       </div>
 
       {terms.length === 0 ? (
-        <p className="px-3 pt-1 pb-3 text-xs text-slate-500">
-          No recent searches yet. Searches you run on this page appear here for
-          quick reuse.
-        </p>
+        <p className="px-3 pt-1 pb-3 text-xs text-slate-500">{emptyMessage}</p>
       ) : (
         <ul
           id={id}

@@ -17,6 +17,20 @@ import axios from "axios";
  */
 export const API_BASE = import.meta.env.VITE_API_URL ?? "http://localhost:8005";
 
+/**
+ * Resolve a root-relative media path against the API origin.
+ *
+ * The API returns media URLs as `/api/v1/...` so production (where the SPA and
+ * API share an origin) never hardcodes a host. Local development serves the SPA
+ * on :5173 and the API on :8005 without proxying `/api`, so an <img src> needs
+ * the origin prefixed here. Absolute URLs (and data/blob URLs) pass through.
+ */
+export function mediaUrl(path) {
+  if (!path) return null;
+  if (/^(https?:|data:|blob:)/i.test(path)) return path;
+  return `${API_BASE}${path}`;
+}
+
 export const api = axios.create({
   baseURL: API_BASE,
   withCredentials: true,

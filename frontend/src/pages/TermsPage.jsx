@@ -29,6 +29,10 @@ export default function TermsPage() {
         path="/terms"
       />
 
+      {/* Opaque public surface, like the privacy notice: the fixed hero would
+          otherwise show through and put dark body copy on a dark image in
+          light mode. The token flips in dark mode. */}
+      <div className="relative z-10 bg-cvo-mist">
       <div className="mx-auto max-w-3xl px-4 pb-10 pt-28 sm:px-6 lg:pb-14 lg:pt-32">
         <div className="max-w-3xl">
           <p className="eyebrow">Terms of use</p>
@@ -163,6 +167,7 @@ export default function TermsPage() {
         <p className="mt-12 border-t border-slate-200/70 pt-6 text-xs text-slate-500 dark:border-slate-200/70">
           Last updated December 2026. This page covers the public website only.
         </p>
+      </div>
       </div>
     </PublicLayout>
   );

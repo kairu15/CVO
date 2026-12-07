@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "./Icons";
 import { SearchField } from "./SearchField";
+import { AnimalPhoto } from "./AnimalPhoto";
+import { mediaUrl } from "../api/client";
 
 /**
  * The barangay inspector: a DOCKED side panel on the Admin Map, not a window
@@ -46,6 +48,7 @@ const STATUS_STYLES = {
  * @param {(animalId: number|string) => void} [props.onShowFlightPath]
  * @param {() => void} [props.onHideFlightPath]
  * @param {(pin: object) => void} [props.onRedisperse]
+ * @param {(pin: object) => void} [props.onOpenAnimal] open the full record
  * @param {() => void} props.onClose
  * @param {string} [props.className] layout classes supplied by the page
  */
@@ -59,6 +62,7 @@ export function BarangayRecordsPanel({
   onShowFlightPath = null,
   onHideFlightPath = null,
   onRedisperse = null,
+  onOpenAnimal = null,
   onClose,
   className = "",
 }) {
@@ -211,22 +215,34 @@ export function BarangayRecordsPanel({
                       : "bg-white dark:bg-slate-100"
                   }`}
                 >
-                  <div className="flex items-start justify-between gap-2">
-                    <p
-                      className="min-w-0 truncate text-xs font-bold text-slate-900 dark:text-slate-900"
-                      title={animal.ear_tag_number ?? undefined}
-                    >
-                      {animal.ear_tag_number
-                        ? `#${animal.ear_tag_number}`
-                        : `Animal #${animal.animal_id}`}
-                    </p>
-                    <span
-                      className={`shrink-0 rounded-pill px-2 py-0.5 text-[10px] font-semibold ${
-                        STATUS_STYLES[statusKey] ?? STATUS_STYLES.active
-                      }`}
-                    >
-                      {statusLabel}
-                    </span>
+                  <div className="flex items-start gap-2.5">
+                    <AnimalPhoto
+                      src={mediaUrl(animal.photo_thumbnail_url)}
+                      alt={animal.ear_tag_number ? `Animal ${animal.ear_tag_number}` : `Animal ${animal.animal_id}`}
+                      className="h-16 w-20 shrink-0"
+                      placeholderLabel="No photo"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <p
+                        className="min-w-0 truncate text-xs font-bold text-slate-900 dark:text-slate-900"
+                        title={animal.ear_tag_number ?? undefined}
+                      >
+                        {animal.ear_tag_number
+                          ? `#${animal.ear_tag_number}`
+                          : `Animal #${animal.animal_id}`}
+                      </p>
+                      <p className="mt-0.5 truncate text-[11px] text-slate-500">
+                        {animal.animal_type ?? "Unspecified"}
+                        {animal.animal_classification ? ` · ${animal.animal_classification}` : ""}
+                      </p>
+                      <span
+                        className={`mt-1 inline-block shrink-0 rounded-pill px-2 py-0.5 text-[10px] font-semibold ${
+                          STATUS_STYLES[statusKey] ?? STATUS_STYLES.active
+                        }`}
+                      >
+                        {statusLabel}
+                      </span>
+                    </div>
                   </div>
 
                   <dl className="mt-2 flex-1 space-y-1 text-[11px] leading-snug">
@@ -279,7 +295,18 @@ export function BarangayRecordsPanel({
                     </div>
                   </dl>
 
-                  <div className="mt-3 flex gap-1.5">
+                  {onOpenAnimal && (
+                    <button
+                      type="button"
+                      onClick={() => onOpenAnimal(animal)}
+                      className="mt-3 inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-pill bg-brand-700 px-3 py-1 text-[11px] font-semibold text-white transition hover:bg-brand-800 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-700"
+                    >
+                      <Icon name="eye" className="h-3 w-3 shrink-0" />
+                      View animal record
+                    </button>
+                  )}
+
+                  <div className="mt-1.5 flex flex-wrap gap-1.5">
                     <button
                       type="button"
                       onClick={() =>

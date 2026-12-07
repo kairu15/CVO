@@ -17,6 +17,7 @@ import { fetchAnimalTrail } from "../lib/ownershipPath";
 import { DispersalMap } from "../components/DispersalMap";
 import { BarangayMap } from "../components/BarangayMap";
 import { BarangayRecordsPanel } from "../components/BarangayRecordsPanel";
+import { AnimalProfileModal } from "../components/AnimalProfileModal";
 import { DispersalDialog } from "../components/DispersalDialog";
 import { EmptyState } from "../components/EmptyState";
 import { Icon } from "../components/Icons";
@@ -300,6 +301,8 @@ export default function DispersalMapPage({ roleKey }) {
   }, [dataVersion]);
 
   const [dispersal, setDispersal] = useState(null);
+  // The pin whose full animal record is open (photo, identity, holder).
+  const [animalRecord, setAnimalRecord] = useState(null);
   const [notice, setNotice] = useState(null);
   const [trailRefresh, setTrailRefresh] = useState({ token: 0 });
   const [showMissing, setShowMissing] = useState(false);
@@ -405,6 +408,12 @@ export default function DispersalMapPage({ roleKey }) {
   useEffect(() => {
     controlsRef.current?.hideFlightPath();
   }, [barangayFilter]);
+
+  const openAnimalRecord = useCallback((pin) => {
+    const id = pin?.animal_id ?? pin?.id;
+    if (id === null || id === undefined) return;
+    setAnimalRecord(pin);
+  }, []);
 
   const openDispersal = useCallback((pin) => {
     if (pin.owner?.id === null || pin.owner?.masked) return;
@@ -850,6 +859,7 @@ export default function DispersalMapPage({ roleKey }) {
                   onOpenHousehold={handleOpenHousehold}
                   loading={snapshotLoading}
                   onRedisperse={canDisperse ? openDispersal : undefined}
+                  onOpenAnimal={openAnimalRecord}
                   onControlsReady={handleControlsReady}
                   onFlightPathChange={handleFlightPathChange}
                   selectedBarangay={barangayFilter || null}
@@ -932,6 +942,7 @@ export default function DispersalMapPage({ roleKey }) {
                 onShowFlightPath={showFlightPath}
                 onHideFlightPath={hideFlightPath}
                 onRedisperse={canDisperse ? openDispersal : undefined}
+                onOpenAnimal={openAnimalRecord}
                 onClose={handleResetView}
                 className="max-lg:fixed max-lg:inset-x-2 max-lg:bottom-0 max-lg:z-40 max-lg:max-h-[72vh] max-lg:rounded-b-none max-lg:shadow-2xl lg:h-[72vh] lg:max-h-none"
               />
@@ -1037,8 +1048,17 @@ export default function DispersalMapPage({ roleKey }) {
                     {row.ear_tag_number ? `#${row.ear_tag_number}` : `Animal #${row.animal_id}`}
                     <span className="ml-2 font-normal text-slate-500">{row.animal_type ?? "Unspecified"}</span>
                   </span>
-                  <span className="text-xs text-slate-500">
-                    {row.owner?.label ?? "Unknown owner"} · {row.barangay ?? "No barangay"}
+                  <span className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+                    <span>
+                      {row.owner?.label ?? "Unknown owner"} · {row.barangay ?? "No barangay"}
+                    </span>
+                    <button
+                      type="button"
+                      className="rounded-pill border border-brand-300 bg-brand-50 px-2.5 py-1 text-[11px] font-semibold text-brand-800 hover:bg-brand-100"
+                      onClick={() => openAnimalRecord(row)}
+                    >
+                      View record
+                    </button>
                   </span>
                 </li>
               ))}
@@ -1046,6 +1066,17 @@ export default function DispersalMapPage({ roleKey }) {
           </>
         )}
       </Modal>
+
+      <AnimalProfileModal
+        open={animalRecord !== null}
+        animalId={animalRecord?.animal_id ?? animalRecord?.id ?? null}
+        initial={animalRecord}
+        onClose={() => setAnimalRecord(null)}
+        onPhotoChanged={async () => {
+          await loadDates(true);
+          await loadSnapshot(true);
+        }}
+      />
 
       <DispersalDialog
         open={dispersal !== null}

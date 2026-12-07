@@ -2368,6 +2368,42 @@
 }
 
 /* ---------------------------------------------------------------------------
+   Navigation search — immediately below the header, above the scroll area so
+   its results are never clipped by the nav's independent scrollbar.
+   ------------------------------------------------------------------------- */
+.cvo-sidebar__search {
+  padding: 0.75rem 0.75rem 0.25rem;
+}
+
+.cvo-sidebar__search--collapsed {
+  display: flex;
+  justify-content: center;
+  padding: 0.5rem;
+}
+
+.cvo-sidebar__search-icon {
+  display: grid;
+  height: 2.25rem;
+  width: 2.25rem;
+  place-items: center;
+  border: 1px solid var(--sidebar-border);
+  border-radius: 0.75rem;
+  background: var(--sidebar-well);
+  color: var(--sidebar-icon);
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.cvo-sidebar__search-icon:hover {
+  background: var(--sidebar-hover);
+  color: #ffffff;
+}
+
+.cvo-sidebar__search-icon:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+/* ---------------------------------------------------------------------------
    Header — logo, wordmark and the signed-in role.
    ------------------------------------------------------------------------- */
 .cvo-sidebar__header {

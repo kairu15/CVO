@@ -69,6 +69,37 @@ export const animalOwnershipApi = {
         params: includeVoided ? { include_voided: 1 } : {},
       }),
     ),
+
+  /** One animal's profile: photo, owner, barangay, location, health summary. */
+  animal: async (animalId) =>
+    unwrap(await api.get(`/api/v1/animals/${animalId}`)),
+
+  /**
+   * Upload or replace the animal photograph. Multipart, because the bytes are
+   * the payload; `onUploadProgress` feeds the uploader's progress bar. The
+   * longer timeout is for a phone upload on a field connection, not a dead
+   * server.
+   */
+  uploadPhoto: async (animalId, file, onUploadProgress) => {
+    await ensureCsrfCookie();
+
+    const form = new FormData();
+    form.append("image", file, file.name || "animal-photo.jpg");
+
+    return unwrap(
+      await api.post(`/api/v1/animals/${animalId}/photo`, form, {
+        headers: { "Content-Type": "multipart/form-data" },
+        timeout: 120_000,
+        onUploadProgress,
+      }),
+    );
+  },
+
+  /** Remove the photograph only; the animal record is untouched. */
+  removePhoto: async (animalId) => {
+    await ensureCsrfCookie();
+    return api.delete(`/api/v1/animals/${animalId}/photo`);
+  },
 };
 
 /** Machine code the server returns when a chain changed under the caller. */

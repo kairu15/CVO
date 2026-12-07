@@ -112,6 +112,8 @@ class ActivityLog extends Model
         'animal_created',
         'animal_updated',
         'animal_deleted',
+        'animal_photo_uploaded',
+        'animal_photo_deleted',
         'dispersal_recorded',
         're_dispersal_recorded',
         'pass_on_recorded',

@@ -34,6 +34,10 @@ export default function PrivacyPage() {
         path="/privacy"
       />
 
+      {/* Opaque public surface: the page sits over the fixed hero backdrop, so
+          without it dark ink landed on a dark image in light mode. `cvo-mist`
+          flips with the theme and the slate tokens invert with it. */}
+      <div className="relative z-10 bg-cvo-mist">
       <div className="mx-auto max-w-3xl px-4 pb-10 pt-28 sm:px-6 lg:pb-14 lg:pt-32">
         <div className="max-w-3xl">
           <p className="eyebrow">Privacy notice</p>
@@ -185,6 +189,7 @@ export default function PrivacyPage() {
           This notice covers the public website only. Last reviewed{" "}
           {new Date().getFullYear()}.
         </p>
+      </div>
       </div>
     </PublicLayout>
   );

@@ -19,7 +19,7 @@ import { OSM_STYLE } from "../config/mapStyle";
 import { fetchOwnershipTrail } from "../lib/ownershipPath";
 import { colorFor, pinFeatures, spiderPositions, validCoordinates } from "../lib/mapPins";
 import { normalizeBarangayName } from "../lib/barangayBoundaries";
-import { getErrorMessage } from "../api/client";
+import { getErrorMessage, mediaUrl } from "../api/client";
 import { useOptionalToast } from "../context/ToastContext";
 import {
   buildArrows,
@@ -379,6 +379,7 @@ function pinPopupHtml(pin, {
   showFlightPath = false,
   offerRedisperse = false,
   offerOpenHousehold = false,
+  offerOpenAnimal = false,
 } = {}) {
   const ownerLabel = escapeHtml(pin.owner?.label ?? "Unknown owner");
 
@@ -430,6 +431,19 @@ function pinPopupHtml(pin, {
     ? `${escapeHtml(formatPopupDate(pin.last_event_date))}${pin.event_type ? ` · ${escapeHtml(EVENT_TYPE_LABELS[pin.event_type] ?? pin.event_type)}` : ""}`
     : null;
 
+  // The map only ever requests the thumbnail; full resolution waits for the
+  // record dialog. A consistent 84px frame keeps every popup the same size,
+  // and the placeholder is drawn in HTML rather than as a broken image.
+  const thumbnail = pin.photo_thumbnail_url ? mediaUrl(pin.photo_thumbnail_url) : null;
+  const photo = thumbnail
+    ? `<img src="${escapeHtml(thumbnail)}" alt="Animal photograph" width="84" height="84" loading="lazy" decoding="async" style="width:84px;height:84px;flex:none;object-fit:cover;border-radius:10px;border:1px solid #dbe5e0;background:#eef3f0" />`
+    : `<div aria-hidden="true" style="width:84px;height:84px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:10px;border:1px dashed #cbd8d1;background:#f3f7f4;color:#729085;font-size:9px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase">` +
+      `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 16c0-2.5 2-4 4-4h1.5"/><path d="M20 16c0-2.5-2-4-4-4h-1.5"/><path d="M7 9.5V7a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v2.5"/><path d="M9.5 20h5"/></svg>No photo</div>`;
+
+  const openAnimal = offerOpenAnimal
+    ? `<button type="button" class="cvo-open-animal" data-animal-id="${escapeHtml(String(pin.animal_id))}" style="width:100%;justify-content:center;display:inline-flex;align-items:center;gap:5px;border-radius:9999px;border:1px solid #cde0d5;background:#e8f0eb;padding:5px 10px;margin-top:2px;font-size:11px;font-weight:600;color:#20523b;cursor:pointer">View animal record</button>`
+    : "";
+
   const redisperse = offerRedisperse && pin.owner?.id !== null && !pin.owner?.masked
     ? `<button type="button" class="cvo-redisperse"` +
       ` data-redisperse-id="${escapeHtml(String(pin.animal_id))}"` +
@@ -449,11 +463,16 @@ function pinPopupHtml(pin, {
 
   return (
     `<div style="min-width:230px;max-width:290px;font-size:13px;line-height:1.45">` +
+    `<div style="display:flex;gap:10px;align-items:flex-start;margin-bottom:8px">` +
+    photo +
+    `<div style="min-width:0">` +
     `<p style="margin:0 0 1px;font-weight:700;font-size:13.5px;color:#0c141e">${ownerLabel}${maskedNote}</p>` +
-    `<p style="margin:0 0 8px;font-size:12px;color:#536f8b">${escapeHtml(pin.barangay ?? "No barangay on record")}${approximateNote}</p>` +
+    `<p style="margin:0;font-size:12px;color:#536f8b">${escapeHtml(pin.barangay ?? "No barangay on record")}${approximateNote}</p>` +
+    `</div></div>` +
     `<table style="border-collapse:collapse;width:100%;margin:0 0 8px">` +
     `<tbody>` +
     infoRow("Animal", escapeHtml(pin.animal_type ?? "Unspecified")) +
+    infoRow("Breed / class", pin.animal_classification ? escapeHtml(pin.animal_classification) : null) +
     infoRow("Ear tag", pin.ear_tag_number ? `#${escapeHtml(pin.ear_tag_number)}` : null) +
     infoRow("Status", pin.animal_status ? escapeHtml(pin.animal_status.charAt(0).toUpperCase() + pin.animal_status.slice(1)) : null) +
     infoRow("Location", locationValue) +
@@ -462,6 +481,7 @@ function pinPopupHtml(pin, {
     (hasActions
       ? `<div style="display:flex;gap:6px;margin-top:2px">${toggle}${redisperse}</div>`
       : "") +
+    (openAnimal ? `<div style="margin-top:6px">${openAnimal}</div>` : "") +
     `</div>`
   );
 }
@@ -527,6 +547,9 @@ export function DispersalMap({
   selected = null,
   onRedisperse,
   onOpenHousehold = null,
+  // Open the full animal record (photo + details). Provided by the map page;
+  // the popup only offers the button when this handler exists.
+  onOpenAnimal = null,
   householdView = false,
   // Animal-level rows for the panel's flight-path buttons. In household view
   // the map source carries household pins, but a selected animal's trail is
@@ -545,6 +568,7 @@ export function DispersalMap({
   // Latest "Re-disperse" handler, read by the delegated popup click below.
   const onRedisperseRef = useRef(onRedisperse);
   const onOpenHouseholdRef = useRef(onOpenHousehold);
+  const onOpenAnimalRef = useRef(onOpenAnimal);
   const onPickRef = useRef(onPick);
   // True while fullscreen is emulated with fixed positioning because the
   // Fullscreen API is missing (iPhone Safari) or refused the request.
@@ -614,6 +638,7 @@ export function DispersalMap({
 
   useEffect(() => {
     onOpenHouseholdRef.current = onOpenHousehold;
+    onOpenAnimalRef.current = onOpenAnimal;
   }, [onOpenHousehold]);
 
   useEffect(() => {
@@ -1154,6 +1179,15 @@ export function DispersalMap({
         const id = openHousehold.getAttribute("data-household-id");
         const household = visible.find((row) => String(row.owner?.id) === String(id));
         if (household) onOpenHouseholdRef.current?.(household);
+        return;
+      }
+
+      const openAnimal = event.target?.closest?.(".cvo-open-animal");
+
+      if (openAnimal) {
+        const id = openAnimal.getAttribute("data-animal-id");
+        const animal = visible.find((row) => String(row.animal_id ?? row.id) === String(id));
+        if (animal) onOpenAnimalRef.current?.(animal);
         return;
       }
 
@@ -1708,6 +1742,7 @@ export function DispersalMap({
             showFlightPath: !householdView,
             offerRedisperse: Boolean(onRedisperseRef.current) && !householdView,
             offerOpenHousehold: Boolean(onOpenHouseholdRef.current),
+            offerOpenAnimal: Boolean(onOpenAnimalRef.current) && !householdView,
             flightActive: String(flightRef.current.id) === String(row.id),
           }),
         )

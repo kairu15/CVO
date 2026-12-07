@@ -9,6 +9,7 @@ import {
 import { Brand } from "./Brand";
 import { Icon } from "./Icons";
 import { LogoutConfirmDialog } from "./LogoutConfirmDialog";
+import { SidebarSearch } from "./SidebarSearch";
 
 /**
  * Dashboard sidebar.
@@ -160,6 +161,17 @@ export function DashboardSidebar({
           </button>
         </div>
       )}
+
+      {/* Permission-filtered navigation search. `nav` is already the output
+          of visibleNav, so this list can never contain a page the account may
+          not open. It sits outside the scroll container so its results panel
+          is not clipped by the nav's overflow. */}
+      <SidebarSearch
+        bands={nav}
+        collapsed={collapsed}
+        onRequestExpand={onToggleCollapse}
+        onNavigate={onNavigate}
+      />
 
       <div
         className="cvo-sidebar__scroll flex-1 overflow-y-auto px-3 pt-3 pb-4"

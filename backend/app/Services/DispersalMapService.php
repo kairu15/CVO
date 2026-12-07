@@ -215,6 +215,7 @@ class DispersalMapService
             ->leftJoin('beneficiaries as o', 'o.id', '=', 'r.to_beneficiary_id')
             ->leftJoin('barangays as ob', 'ob.id', '=', 'o.barangay_id')
             ->leftJoin('barangays as tb', 'tb.id', '=', 'r.to_barangay_id')
+            ->leftJoin('animal_classifications as ac', 'ac.id', '=', 'a.classification_id')
             ->selectRaw(implode(', ', [
                 'r.id as event_id',
                 'r.event_type',
@@ -224,6 +225,10 @@ class DispersalMapService
                 'r.to_barangay_id',
                 'a.ear_tag_number',
                 'a.animal_type',
+                'a.sex as animal_sex',
+                'ac.name as animal_classification',
+                'a.photo_thumb_path',
+                'a.photo_updated_at',
                 'a.status as animal_status',
                 'o.name_of_farmer',
                 'o.technician_id',
@@ -266,8 +271,11 @@ class DispersalMapService
                 $unlocated[] = [
                     'animal_id' => (int) $row->animal_id,
                     'animal_type' => $row->animal_type,
+                    'animal_classification' => $row->animal_classification,
+                    'animal_sex' => $row->animal_sex,
                     'ear_tag_number' => $row->ear_tag_number,
                     'animal_status' => $row->animal_status,
+                    'photo_thumbnail_url' => $this->photoThumbnailUrl($row),
                     'owner' => [
                         'id' => (int) $row->to_beneficiary_id,
                         'label' => $label,
@@ -289,8 +297,13 @@ class DispersalMapService
             $pins[] = [
                 'animal_id' => (int) $row->animal_id,
                 'animal_type' => $row->animal_type,
+                'animal_classification' => $row->animal_classification,
+                'animal_sex' => $row->animal_sex,
                 'ear_tag_number' => $row->ear_tag_number,
                 'animal_status' => $row->animal_status,
+                // Only the small derivative: the map never downloads the
+                // full-resolution photograph for every visible pin.
+                'photo_thumbnail_url' => $this->photoThumbnailUrl($row),
                 'owner' => [
                     'id' => (int) $row->to_beneficiary_id,
                     'label' => $label,
@@ -440,7 +453,12 @@ class DispersalMapService
             ->all();
     }
 
-    /** A cheap fingerprint of the active event chain, for conditional refresh. */
+    /**
+     * A cheap fingerprint of the active event chain AND the animal photos,
+     * for conditional refresh. The photo stamp is part of it because an
+     * upload must appear on the map within the snapshot's short cache window,
+     * without waiting for the next ownership event.
+     */
     private function latestVersion(): string
     {
         $row = DB::table('animal_ownership_events')
@@ -448,13 +466,38 @@ class DispersalMapService
             ->selectRaw("count(*) as total, coalesce(max(id), 0) as max_id, coalesce(max(updated_at), '') as updated_at")
             ->first();
 
+        $photos = DB::table('animals')
+            ->whereNull('deleted_at')
+            ->selectRaw("count(photo_path) as total, coalesce(max(photo_updated_at), '') as updated_at")
+            ->first();
+
         return sprintf(
-            '%d:%d:%s:%s',
+            '%d:%d:%s:%s:%d:%s',
             (int) ($row->total ?? 0),
             (int) ($row->max_id ?? 0),
             (string) ($row->updated_at ?? ''),
             ArchivedOwnership::version(),
+            (int) ($photos->total ?? 0),
+            (string) ($photos->updated_at ?? ''),
         );
+    }
+
+    /**
+     * Root-relative thumbnail URL for a pin, cache-busted by the upload stamp.
+     * Null when the animal has no photograph, so the UI renders its own
+     * placeholder rather than requesting a 404.
+     */
+    private function photoThumbnailUrl(object $row): ?string
+    {
+        if (($row->photo_thumb_path ?? null) === null) {
+            return null;
+        }
+
+        $version = $row->photo_updated_at !== null
+            ? strtotime((string) $row->photo_updated_at)
+            : 0;
+
+        return "/api/v1/animals/{$row->animal_id}/photo/thumbnail?v={$version}";
     }
 
     /**

@@ -74,7 +74,7 @@ class EmailConfigurationService
             'smtp_host' => $values['smtp_host'],
             'smtp_port' => (int) $values['smtp_port'],
             'smtp_encryption' => $values['smtp_encryption'],
-            'smtp_username' => $values['smtp_username'],
+            'smtp_username' => $this->username([]),
             'smtp_from_name' => $values['smtp_from_name'],
             'smtp_enabled' => $values['smtp_enabled'] === '1',
             'has_password' => $this->hasUsablePassword(),
@@ -375,9 +375,34 @@ class EmailConfigurationService
             trim((string) ($override['smtp_host'] ?? $values['smtp_host'])),
             (int) ($override['smtp_port'] ?? $values['smtp_port']),
             (string) ($override['smtp_encryption'] ?? $values['smtp_encryption']),
-            trim((string) ($override['smtp_username'] ?? $values['smtp_username'])),
+            $this->username($override),
             $password,
         ];
+    }
+
+    /**
+     * Resolve the username for an override: an explicitly supplied username
+     * wins, otherwise the saved one, otherwise the environment fallback.
+     *
+     * The password already works this way. Without the same fallback here, a
+     * saved configuration that only changes the host/port would silently drop
+     * the credentials the environment provides and every send would fail 535.
+     *
+     * @param  array<string, mixed>  $override
+     */
+    private function username(array $override): string
+    {
+        if (isset($override['smtp_username']) && trim((string) $override['smtp_username']) !== '') {
+            return trim((string) $override['smtp_username']);
+        }
+
+        $stored = trim((string) $this->values()['smtp_username']);
+
+        if ($stored !== '') {
+            return $stored;
+        }
+
+        return trim((string) config('mail.mailers.smtp.username', ''));
     }
 
     /**

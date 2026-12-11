@@ -564,7 +564,7 @@ export default function FieldVisitsPage({ roleKey = "technician" }) {
               id="visit-search"
               value={searchInput}
               onChange={setSearchInput}
-              placeholder="Farmer, RSBSA #, ear tag, technician…"
+              placeholder="Search by name or ID"
               ariaLabel="Search field visits"
               context="field-visits"
             />
@@ -656,7 +656,7 @@ export default function FieldVisitsPage({ roleKey = "technician" }) {
               onChange={(event) => updateParams({ purpose: event.target.value || null })}
               aria-label="Filter by purpose"
             >
-              <option value="">All purposes</option>
+              <option value="">Filter by purpose</option>
               {purposes.map((value) => (
                 <option key={value} value={value}>
                   {purposeLabel(value)}
@@ -702,7 +702,7 @@ export default function FieldVisitsPage({ roleKey = "technician" }) {
                   onChange={(event) => updateParams({ technician: event.target.value || null })}
                   aria-label="Filter by technician"
                 >
-                  <option value="">All technicians</option>
+                  <option value="">Filter by technician</option>
                   {technicians.map((technician) => (
                     <option key={technician.id} value={technician.id}>
                       {technician.name}
@@ -719,7 +719,7 @@ export default function FieldVisitsPage({ roleKey = "technician" }) {
                   onChange={(event) => updateParams({ barangay: event.target.value || null })}
                   aria-label="Filter by barangay"
                 >
-                  <option value="">All barangays</option>
+                  <option value="">Filter by barangay</option>
                   {barangays.map((barangay) => (
                     <option key={barangay.name} value={barangay.name}>
                       {barangay.name}
@@ -1209,7 +1209,7 @@ export default function FieldVisitsPage({ roleKey = "technician" }) {
           onChange={(event) => setNoteText(event.target.value)}
           maxLength={500}
           rows={3}
-          placeholder="e.g. Met the farmer at the alternate site"
+          placeholder="Add notes (optional)"
           className="field mt-1.5 w-full"
         />
         <p className="mt-1 text-[11px] text-slate-500">{noteText.length}/500</p>

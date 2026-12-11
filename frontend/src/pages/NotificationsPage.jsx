@@ -419,7 +419,7 @@ export default function NotificationsPage({ roleKey = "admin" }) {
               id="notification-search"
               value={search}
               onChange={setSearch}
-              placeholder="Search title, message, farmer, RSBSA or ear tag"
+              placeholder="Search by name or ID"
               ariaLabel="Search notifications"
               context="notifications"
             />
@@ -494,7 +494,7 @@ export default function NotificationsPage({ roleKey = "admin" }) {
               aria-label="Filter by priority"
               className="field"
             >
-              <option value="">All priorities</option>
+              <option value="">Filter by priority</option>
               {Object.entries(PRIORITY_LABELS).map(([value, label]) => (
                 <option key={value} value={value}>
                   {label}

@@ -449,7 +449,7 @@ export function ContactSection() {
                     label="Your name"
                     type="text"
                     autoComplete="name"
-                    placeholder="Juan Dela Cruz"
+                    placeholder="Enter your full name"
                     value={form.name}
                     onChange={update("name")}
                     error={errors.name}
@@ -460,7 +460,7 @@ export function ContactSection() {
                       label="Email"
                       type="email"
                       autoComplete="email"
-                      placeholder="you@example.com"
+                      placeholder="Enter your email address"
                       value={form.email}
                       onChange={update("email")}
                       error={errors.email}
@@ -470,7 +470,7 @@ export function ContactSection() {
                       label="Phone (optional)"
                       type="tel"
                       autoComplete="tel"
-                      placeholder="0917 000 0000"
+                      placeholder="Enter your mobile number"
                       value={form.phone}
                       onChange={update("phone")}
                       error={errors.phone}
@@ -480,7 +480,7 @@ export function ContactSection() {
                     id="contact-subject"
                     label="Subject (optional)"
                     type="text"
-                    placeholder="e.g. Dispersal application"
+                    placeholder="Enter message subject"
                     value={form.subject}
                     onChange={update("subject")}
                     error={errors.subject}

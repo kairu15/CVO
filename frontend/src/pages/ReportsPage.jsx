@@ -420,7 +420,7 @@ export default function ReportsPage({ roleKey = "admin" }) {
         <div className="flex flex-col gap-4 xl:flex-row xl:items-start xl:justify-between">
           <div>
             <p className="eyebrow">{config?.label ?? "Administrator"}</p>
-            <h2 className="mt-2 font-display text-xl font-bold text-slate-900 sm:text-2xl">
+            <h2 data-tour="reports-header" className="mt-2 font-display text-xl font-bold text-slate-900 sm:text-2xl">
               Reports
             </h2>
             <p className="mt-2 max-w-2xl text-sm text-slate-600">
@@ -439,7 +439,7 @@ export default function ReportsPage({ roleKey = "admin" }) {
                 value={beneficiary}
                 onChange={setBeneficiary}
                 label="Beneficiary"
-                placeholder="Name or RSBSA #"
+                placeholder="Search by name or ID"
                 context="reports-beneficiary"
               />
             }
@@ -456,12 +456,12 @@ export default function ReportsPage({ roleKey = "admin" }) {
           >
             <FilterField label="Barangay" htmlFor="reports-barangay">
               <select
-                id="reports-barangay"
+                data-tour="reports-filters" id="reports-barangay"
                 value={barangay}
                 onChange={(event) => setBarangay(event.target.value)}
                 className="field"
               >
-                <option value="">All barangays</option>
+                <option value="">Filter by barangay</option>
                 {barangays.map((b) => (
                   <option key={b} value={b}>
                     {b}
@@ -629,7 +629,7 @@ export default function ReportsPage({ roleKey = "admin" }) {
           </button>
           <button
             type="button"
-            onClick={() => setPreviewOpen(true)}
+            data-tour="reports-export" onClick={() => setPreviewOpen(true)}
             disabled={!data}
             className="btn-secondary !px-3.5 !py-1.5 text-xs disabled:cursor-not-allowed disabled:opacity-50"
           >
@@ -1053,7 +1053,7 @@ export default function ReportsPage({ roleKey = "admin" }) {
           </section>
 
           {/* Recent exports are read from the audit trail — not a new table. */}
-          <section id="report-recent" className="card overflow-hidden">
+          <section data-tour="reports-recent" id="report-recent" className="card overflow-hidden">
             <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[var(--hr-line)] bg-[var(--hr-surface-subtle)] px-4 py-2.5">
               <h3 className="font-display text-xs font-semibold tracking-wide text-slate-700 uppercase">
                 Recent reports

@@ -59,6 +59,58 @@ const LABEL_COLLISION_GAP = 3;
  */
 const LABEL_OFFSET_WITH_MARKERS = 14;
 
+/** How long the marker layer takes to fade in the first time it paints. */
+const CIRCLE_FADE_MS = 320;
+
+/**
+ * Fade the circle/cluster layers in once, the first time they are created.
+ * MapLibre keeps the animations on the GPU, so this costs no React renders
+ * and never rebuilds the source. Reduced motion keeps the final frame.
+ */
+function fadeCircleLayersIn(map, layerIds) {
+  if (
+    !map ||
+    typeof map.setPaintProperty !== "function" ||
+    typeof window === "undefined" ||
+    typeof window.matchMedia !== "function" ||
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  ) {
+    return;
+  }
+
+  const restore = [];
+  for (const id of layerIds) {
+    if (!map.getLayer?.(id)) continue;
+    const target = map.getPaintProperty(id, "circle-opacity");
+    if (target === undefined || target === null) continue;
+    try {
+      restore.push([id, target]);
+      map.setPaintProperty(id, "circle-opacity-transition", {
+        duration: 0,
+        delay: 0,
+      });
+      map.setPaintProperty(id, "circle-opacity", 0);
+    } catch {
+      restore.pop();
+    }
+  }
+  if (restore.length === 0) return;
+
+  requestAnimationFrame(() => {
+    for (const [id, target] of restore) {
+      try {
+        map.setPaintProperty(id, "circle-opacity-transition", {
+          duration: CIRCLE_FADE_MS,
+          delay: 0,
+        });
+        map.setPaintProperty(id, "circle-opacity", target);
+      } catch {
+        // The map was torn down mid-fade.
+      }
+    }
+  });
+}
+
 /** Metres per screen pixel at a given zoom, for a given latitude. */
 function metresPerPixel(zoom, latitude) {
   return (156543.03392 * Math.cos((latitude * Math.PI) / 180)) / 2 ** zoom;
@@ -277,6 +329,9 @@ function BarangayMapImpl({
   sizeLegend = null,
   showToolbar = true,
   overlay = null,
+  chips = null,
+  showBasemap = true,
+  showLegend = true,
   clusterCircles = true,
   circleMetricLabel = "records",
   circleMode = "whole",
@@ -423,6 +478,13 @@ function BarangayMapImpl({
     containerRef.current.__cvoMap = map;
 
     map.addControl(new AttributionControl({ compact: true }), "bottom-right");
+    // Start compact: only the ⓘ is visible until the user opens the credits.
+    const container = map.getContainer?.();
+    const attribution =
+      typeof container?.querySelector === "function"
+        ? container.querySelector(".maplibregl-ctrl-attrib")
+        : null;
+    attribution?.classList.remove("maplibregl-compact-show");
     popupRef.current = new Popup({
       closeButton: false,
       closeOnClick: false,
@@ -893,6 +955,15 @@ function BarangayMapImpl({
       }
       for (const layer of circleLayerSpecs(circleMode))
         map.addLayer({ ...layer }, insertBefore);
+
+      // The markers enter together with a short fade instead of popping in
+      // as soon as the tiles settle.
+      fadeCircleLayersIn(map, [
+        ...(clusterCircles
+          ? circleClusterLayerSpecs().map((layer) => layer.id)
+          : []),
+        ...CIRCLE_LAYER_IDS,
+      ]);
     } else {
       map.getSource(CIRCLE_SOURCE).setData(data);
     }
@@ -1675,11 +1746,16 @@ function BarangayMapImpl({
         />
 
         {ready && (interactive || zoomControls) && (
-          <MapViewControls map={mapRef.current} />
+          <MapViewControls map={mapRef.current} showBasemap={showBasemap} />
         )}
 
+        {chips ? <div className="cvo-map-chips">{chips}</div> : null}
+
         {selectedName && (
-          <nav aria-label="Map drill-down" className="cvo-map-breadcrumb">
+          <nav
+            aria-label="Map drill-down"
+            className={`cvo-map-breadcrumb${chips ? " cvo-map-breadcrumb--below-chips" : ""}`}
+          >
             <button type="button" onClick={onReset || undefined}>
               Negros Oriental
             </button>
@@ -1736,7 +1812,7 @@ function BarangayMapImpl({
         {overlay}
       </div>
 
-      {(legend || showCredit || legendNotes || sizeLegend) && (
+      {showLegend && (legend || showCredit || legendNotes || sizeLegend) && (
         <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-slate-600">
           {legend && (
             <div className="flex items-center gap-2">

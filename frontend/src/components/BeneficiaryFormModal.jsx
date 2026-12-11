@@ -329,6 +329,7 @@ export function BeneficiaryFormModal({ open, beneficiary = null, onClose, onSave
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
           <TextField
             id="beneficiary-name"
+            placeholder="Enter beneficiary name"
             label="Name of farmer"
             value={form.name_of_farmer}
             onChange={update("name_of_farmer")}
@@ -336,6 +337,7 @@ export function BeneficiaryFormModal({ open, beneficiary = null, onClose, onSave
           />
           <TextField
             id="beneficiary-rsbsa"
+            placeholder="Enter beneficiary ID"
             label="RSBSA number (optional)"
             value={form.rsbsa_number}
             onChange={update("rsbsa_number")}
@@ -354,7 +356,7 @@ export function BeneficiaryFormModal({ open, beneficiary = null, onClose, onSave
               value={form.address}
               onChange={chooseBarangay}
             >
-              <option value="">Select barangay…</option>
+              <option value="">Select barangay</option>
               {barangays.map((barangay) => (
                 <option key={barangay.name} value={barangay.name}>
                   {barangay.name}
@@ -378,7 +380,7 @@ export function BeneficiaryFormModal({ open, beneficiary = null, onClose, onSave
               disabled={puroks.length === 0}
             >
               <option value="">
-                {puroks.length === 0 ? "No purok list for this barangay" : "Select purok…"}
+                {puroks.length === 0 ? "No purok list for this barangay" : "Select purok (optional)"}
               </option>
               {puroks.map((purok) => (
                 <option key={purok.id} value={purok.id}>
@@ -442,6 +444,7 @@ export function BeneficiaryFormModal({ open, beneficiary = null, onClose, onSave
 
           <TextField
             id="beneficiary-ear-tag"
+            placeholder="Enter ear tag number (optional)"
             label="Ear tag number (optional)"
             value={form.ear_tag_number}
             onChange={update("ear_tag_number")}
@@ -460,7 +463,7 @@ export function BeneficiaryFormModal({ open, beneficiary = null, onClose, onSave
               value={form.moa_signed}
               onChange={update("moa_signed")}
             >
-              <option value="">Not recorded yet</option>
+              <option value="">Select MOA status (optional)</option>
               <option value="true">Signed</option>
               <option value="false">Not signed</option>
             </select>

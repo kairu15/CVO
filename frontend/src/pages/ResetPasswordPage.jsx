@@ -421,6 +421,7 @@ export default function ResetPasswordPage() {
                   <div className="space-y-4">
                     <TextField
                       id="reset-password"
+                      placeholder="Create a new password"
                       label={t("resetPassword.passwordLabel")}
                       type={show ? "text" : "password"}
                       autoComplete="new-password"
@@ -436,6 +437,7 @@ export default function ResetPasswordPage() {
 
                     <TextField
                       id="reset-password-confirmation"
+                      placeholder="Re-enter your password"
                       label={t("resetPassword.confirmLabel")}
                       type={show ? "text" : "password"}
                       autoComplete="new-password"

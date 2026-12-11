@@ -370,7 +370,7 @@ export function VisitFormModal({ open, onClose, beneficiaries = [], record = nul
                   markDirty();
                 }}
               >
-                <option value="">Select a beneficiary…</option>
+                <option value="">Select beneficiary</option>
                 {beneficiaries.map((b) => (
                   <option key={b.id} value={b.id}>
                     {b.name_of_farmer} — {b.animal_type} ({b.sex}) · {b.address}
@@ -405,7 +405,7 @@ export function VisitFormModal({ open, onClose, beneficiaries = [], record = nul
               type="number"
               min="1"
               max="5"
-              placeholder="3"
+              placeholder="Enter score"
               value={form.bcs}
               onChange={update("bcs")}
               error={errors.bcs}
@@ -514,7 +514,7 @@ export function VisitFormModal({ open, onClose, beneficiaries = [], record = nul
             id="visit-remarks"
             rows={3}
             className="field"
-            placeholder='e.g. "Healthy"'
+            placeholder="Describe what you observed"
             value={form.remarks}
             onChange={update("remarks")}
           />

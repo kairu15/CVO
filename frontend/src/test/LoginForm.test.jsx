@@ -131,13 +131,12 @@ describe("LoginForm", () => {
     );
   });
 
-  it("links the Forgot password option to the recovery page", () => {
+  it("opens the recovery form in a centered dialog", async () => {
     renderForm();
 
-    expect(screen.getByRole("link", { name: "Forgot password?" })).toHaveAttribute(
-      "href",
-      "/forgot-password",
-    );
+    fireEvent.click(screen.getByRole("button", { name: "Forgot password?" }));
+
+    expect(await screen.findByRole("dialog")).toBeInTheDocument();
   });
 
   it("explains why the last session ended, once", () => {

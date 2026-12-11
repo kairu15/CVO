@@ -889,6 +889,12 @@ export function DispersalMap({
       new AttributionControl({ compact: true }),
       "bottom-right",
     );
+    // Start compact: only the ⓘ is visible until the user opens the credits.
+    if (typeof containerRef.current?.querySelector === "function") {
+      containerRef.current
+        .querySelector(".maplibregl-ctrl-attrib")
+        ?.classList.remove("maplibregl-compact-show");
+    }
 
     if (onPickRef.current) {
       map.getCanvas().style.cursor = "crosshair";

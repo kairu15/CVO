@@ -263,8 +263,8 @@ export default function PublicDocumentsPage() {
             context="public-documents"
             value={search}
             onChange={setSearch}
-            label={null}
-            placeholder="Search title, description or file…"
+            label="Search"
+            placeholder="Search documents"
             ariaLabel="Search documents"
             className="w-full sm:w-72"
           />
@@ -436,7 +436,7 @@ export default function PublicDocumentsPage() {
             id="document-title"
             label="Title"
             type="text"
-            placeholder="e.g. 2025 Annual Accomplishment Report"
+            placeholder="Enter document title"
             value={form.title}
             onChange={update("title")}
             error={errors.title}
@@ -452,7 +452,7 @@ export default function PublicDocumentsPage() {
             <textarea
               id="document-description"
               rows={3}
-              placeholder="One or two lines shown under the title on the transparency page."
+              placeholder="Enter a short description"
               className={`field mt-1.5 resize-y ${errors.description ? "field-invalid" : ""}`}
               aria-invalid={errors.description ? "true" : undefined}
               value={form.description}

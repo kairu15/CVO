@@ -148,7 +148,7 @@ export function BarangaySearch({ names, value = "", onSelect, onClear }) {
             open && matches[activeIndex] ? `${listId}-option-${activeIndex}` : undefined
           }
           aria-label="Find and zoom to a barangay"
-          placeholder="Find a barangay…"
+          placeholder="Search barangays"
           value={shown}
           onChange={(event) => {
             setQuery(event.target.value);

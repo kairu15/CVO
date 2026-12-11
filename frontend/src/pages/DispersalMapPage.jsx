@@ -548,6 +548,61 @@ export default function DispersalMapPage({ roleKey }) {
 
   /* ------------------------------ render ------------------------------ */
 
+  // Active filters as removable chips on the map itself. Each chip clears
+  // through the same URL state the filter panel already writes, so nothing
+  // about the query or the handlers changes.
+  const activeFilterChips = [
+    animalType
+      ? {
+          key: "animal",
+          label: animalType,
+          clear: () => updateParams({ animal_type: "" }),
+        }
+      : null,
+    !householdView
+      ? {
+          key: "pins",
+          label: "Animal pins",
+          clear: () => updateParams({ pins: "households" }),
+        }
+      : null,
+    movementsOn
+      ? {
+          key: "movements",
+          label: "Movements",
+          clear: () => updateParams({ movements: "" }),
+        }
+      : null,
+    qualityOn
+      ? {
+          key: "quality",
+          label: "Data quality",
+          clear: () => updateParams({ quality: "" }),
+        }
+      : null,
+    barangayFilter
+      ? {
+          key: "barangay",
+          label: barangayFilter,
+          clear: handleResetView,
+        }
+      : null,
+  ]
+    .filter(Boolean)
+    .map((chip) => (
+      <button
+        key={chip.key}
+        type="button"
+        onClick={chip.clear}
+        className="cvo-map-chip"
+        aria-label={`Remove filter: ${chip.label}`}
+        title={`Remove filter: ${chip.label}`}
+      >
+        {chip.label}
+        <span aria-hidden="true">×</span>
+      </button>
+    ));
+
   const hasAnyData = dates.length > 0;
   const freshness = formatFreshness(snapshot?.generated_at) ?? (fetchedAt ? fetchedAt.toLocaleString() : null);
 
@@ -615,7 +670,7 @@ export default function DispersalMapPage({ roleKey }) {
               onChange={(event) => updateParams({ animal_type: event.target.value })}
               aria-label="Filter map by animal type"
             >
-              <option value="">All animal types</option>
+              <option value="">Filter by animal type</option>
               {availableTypes.map((type) => (
                 <option key={type} value={type}>
                   {type}
@@ -885,6 +940,7 @@ export default function DispersalMapPage({ roleKey }) {
                       selectedCircle={barangayFilter || null}
                       onCircleClick={handleBarangayClick}
                       circleMetricLabel={householdView ? "households" : "animals"}
+                      chips={activeFilterChips.length > 0 ? activeFilterChips : null}
                       sizeLegend={circleLegend}
                       flows={movementFlows}
                       ariaLabel={`Map of Bayawan City's barangays with ${

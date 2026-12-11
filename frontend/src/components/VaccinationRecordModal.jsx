@@ -220,7 +220,7 @@ export function VaccinationRecordModal({
               id="vaccine-name"
               label="Vaccine administered"
               list="known-vaccines"
-              placeholder="e.g. Anti-Rabies"
+              placeholder="Enter vaccine name"
               value={form.vaccine_name}
               onChange={(event) => update("vaccine_name", event.target.value)}
               error={errors.vaccine_name}
@@ -244,6 +244,7 @@ export function VaccinationRecordModal({
             />
             <TextField
               id="vaccine-quantity"
+              placeholder="Enter number of animals"
               label="Animals vaccinated"
               type="number"
               min="1"
@@ -255,7 +256,7 @@ export function VaccinationRecordModal({
             <TextField
               id="vaccine-batch"
               label="Batch / lot number"
-              placeholder="Optional"
+              placeholder="Add batch number (optional)"
               value={form.batch_number}
               onChange={(event) => update("batch_number", event.target.value)}
               error={errors.batch_number}
@@ -307,7 +308,7 @@ export function VaccinationRecordModal({
               id="vaccine-notes"
               rows={2}
               className="field mt-1.5"
-              placeholder="Reactions, remaining animals, or field notes"
+              placeholder="Add notes (optional)"
               value={form.notes}
               onChange={(event) => update("notes", event.target.value)}
             />

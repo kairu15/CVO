@@ -739,7 +739,7 @@ export default function VaccinationSchedulePage({ roleKey = "technician" }) {
               id="vaccine-search"
               value={searchInput}
               onChange={setSearchInput}
-              placeholder="Farmer, RSBSA #, vaccine, batch…"
+              placeholder="Search vaccinations"
               ariaLabel="Search vaccination schedules"
               context="vaccination-schedule"
             />
@@ -800,7 +800,7 @@ export default function VaccinationSchedulePage({ roleKey = "technician" }) {
               value={barangayFilter}
               onChange={(event) => updateParams({ barangay: event.target.value || null })}
             >
-              <option value="">All barangays</option>
+              <option value="">Filter by barangay</option>
               {barangays.map((barangay) => (
                 <option key={barangay.name} value={barangay.name}>
                   {barangay.name}
@@ -1029,7 +1029,7 @@ export default function VaccinationSchedulePage({ roleKey = "technician" }) {
               id="reschedule-reason"
               type="text"
               className="field mt-1.5"
-              placeholder="Optional, e.g. vaccine supply"
+              placeholder="Add notes (optional)"
               maxLength={255}
               value={rescheduleForm.reason}
               onChange={(event) =>

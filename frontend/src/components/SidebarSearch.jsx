@@ -339,7 +339,7 @@ export function SidebarSearch({
             }}
             onFocus={() => setOpen(true)}
             onKeyDown={onKeyDown}
-            placeholder="Search navigation..."
+            placeholder="Search pages"
             aria-label="Search navigation"
             role="combobox"
             aria-expanded={open}

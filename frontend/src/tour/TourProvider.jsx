@@ -31,6 +31,27 @@ function readProgress(userId, tourId) {
   }
 }
 
+function promptedKey(userId) {
+  return `${PREFIX}:${userId}:prompted`;
+}
+
+/** The prompt is offered once per person, not once per page. */
+function hasPrompted(userId) {
+  try {
+    return localStorage.getItem(promptedKey(userId)) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function markPrompted(userId) {
+  try {
+    localStorage.setItem(promptedKey(userId), "1");
+  } catch {
+    // Private mode: the offer simply appears again next visit.
+  }
+}
+
 function writeProgress(userId, tourId, patch) {
   try {
     localStorage.setItem(
@@ -208,12 +229,17 @@ export function TourProvider({ children }) {
 
     const progress = readProgress(userId, entry.id);
     if (progress.done || progress.dismissed) return undefined;
+    if (hasPrompted(userId)) return undefined;
     if (promptSeenRef.current.has(entry.id)) return undefined;
     if (document.visibilityState === "hidden") return undefined;
 
     let cancelled = false;
     const timer = window.setTimeout(() => {
-      if (!cancelled) setPromptId(entry.id);
+      if (cancelled) return;
+      // Claim the one offer as soon as it is shown, so moving to another
+      // page cannot trigger a second prompt.
+      markPrompted(userId);
+      setPromptId(entry.id);
     }, PROMPT_DELAY_MS);
 
     return () => {

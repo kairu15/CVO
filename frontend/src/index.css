@@ -4791,9 +4791,31 @@
 
 /* Map guide button, drill-down breadcrumb and glass popups. */
 .cvo-map-controls--info {
-  right: 0.75rem;
-  top: 0.75rem;
+  left: 0.75rem;
+  bottom: 3.9rem;
   flex-direction: row;
+}
+
+/* One-line pill, not the square icon button: the label must never wrap. */
+.cvo-map-controls--info .cvo-map-controls__button--guide {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  height: 2.25rem;
+  gap: 0.35rem;
+  padding: 0 0.75rem 0 0.6rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.cvo-map-controls--info .cvo-map-controls__button--guide span {
+  display: inline-block;
+  white-space: nowrap;
 }
 
 .cvo-map-breadcrumb {
@@ -4881,4 +4903,68 @@
   .cvo-map-shell .maplibregl-canvas {
     animation: none;
   }
+}
+
+/* Active map filters: removable glass chips over the top-left of the canvas. */
+.cvo-map-chips {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 620;
+  display: flex;
+  max-width: calc(100% - 6rem);
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  pointer-events: none;
+}
+
+.cvo-map-chips > * {
+  pointer-events: auto;
+}
+
+.cvo-map-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border-radius: 9999px;
+  border: 1px solid rgb(255 255 255 / 0.6);
+  background: rgb(255 255 255 / 0.86);
+  padding: 0.3rem 0.65rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: #1f2937;
+  box-shadow: 0 6px 18px -10px rgb(15 23 42 / 0.45);
+  backdrop-filter: blur(10px);
+  transition:
+    background-color 140ms ease,
+    transform 140ms ease;
+}
+
+.cvo-map-chip:hover {
+  background: #ffffff;
+}
+
+.cvo-map-chip:active {
+  transform: scale(0.97);
+}
+
+.cvo-map-chip:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+.cvo-map-chip > span {
+  font-size: 0.875rem;
+  line-height: 1;
+  opacity: 0.5;
+}
+
+.cvo-map-breadcrumb--below-chips {
+  top: 3.5rem;
+}
+
+
+/* Map credit starts closed: the ⓘ shows alone until it is clicked. */
+.cvo-map-shell .maplibregl-ctrl-attrib.maplibregl-compact:not(.maplibregl-compact-show) .maplibregl-ctrl-attrib-inner {
+  display: none;
 }

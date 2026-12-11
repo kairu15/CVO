@@ -336,7 +336,7 @@ export default function ContactInboxPage() {
           <SearchField
             id="contact-inbox-search"
             label="Search messages"
-            placeholder="Name, email, subject or message…"
+            placeholder="Search by name or ID"
             value={search}
             onChange={setSearch}
             context="contact-inbox"
@@ -352,7 +352,7 @@ export default function ContactInboxPage() {
               value={delivery}
               onChange={(event) => setDelivery(event.target.value)}
             >
-              <option value="">All deliveries</option>
+              <option value="">Filter by delivery</option>
               <option value="failed">Needs retry</option>
             </select>
           </div>

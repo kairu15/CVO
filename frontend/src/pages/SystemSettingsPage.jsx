@@ -438,7 +438,7 @@ export default function SystemSettingsPage({ roleKey = "admin" }) {
     <div className="space-y-6">
       <section className="card p-6">
         <p className="eyebrow">{config?.label ?? "Administrator"}</p>
-        <h2 className="mt-2 font-display text-xl font-bold text-slate-900 sm:text-2xl">
+        <h2 data-tour="settings-header" className="mt-2 font-display text-xl font-bold text-slate-900 sm:text-2xl">
           System Settings
         </h2>
         <p className="mt-2 max-w-2xl text-sm text-slate-600">
@@ -447,7 +447,7 @@ export default function SystemSettingsPage({ roleKey = "admin" }) {
           users. Saved values take effect immediately — no redeploy, no restart.
         </p>
 
-        <nav aria-label="Settings sections" className="mt-4 flex flex-wrap gap-1.5">
+        <nav data-tour="settings-nav" aria-label="Settings sections" className="mt-4 flex flex-wrap gap-1.5">
           {[
             { id: "settings-contact", label: "Contact" },
             { id: "settings-email", label: "Email" },
@@ -727,7 +727,7 @@ export default function SystemSettingsPage({ roleKey = "admin" }) {
           </section>
 
           {/* Writable (client window) + read-only (server ceilings) */}
-          <section id="settings-session" className="card scroll-mt-24 p-6">
+          <section data-tour="settings-session" id="settings-session" className="card scroll-mt-24 p-6">
             <h3 className="font-display text-sm font-semibold tracking-wide text-slate-700 uppercase">
               Session
             </h3>
@@ -1005,8 +1005,8 @@ export default function SystemSettingsPage({ roleKey = "admin" }) {
                 context="settings-reference"
                 value={referenceSearch}
                 onChange={setReferenceSearch}
-                label={null}
-                placeholder="Search a barangay or purok…"
+                label="Search"
+                placeholder="Search barangays"
                 ariaLabel="Search barangays or puroks"
                 className="w-full sm:w-72"
               />
@@ -1046,7 +1046,7 @@ export default function SystemSettingsPage({ roleKey = "admin" }) {
                             step={1}
                             defaultValue={barangay.population ?? ""}
                             key={`population-${barangay.id}-${barangay.population ?? ""}`}
-                            placeholder="—"
+                            placeholder="Enter population"
                             onChange={(event) =>
                               setPopulationDraftByBarangay((prev) => ({
                                 ...prev,
@@ -1178,7 +1178,7 @@ export default function SystemSettingsPage({ roleKey = "admin" }) {
                           addPurok(barangay);
                         }
                       }}
-                      placeholder="New purok / sitio name"
+                      placeholder="Enter purok or sitio"
                       className="field w-full min-w-0 flex-1 text-sm sm:w-56 sm:flex-none"
                       aria-label={`New purok in ${barangay.name}`}
                     />
@@ -1220,7 +1220,7 @@ export default function SystemSettingsPage({ roleKey = "admin" }) {
                   onChange={(event) =>
                     setNewBarangay((prev) => ({ ...prev, name: event.target.value }))
                   }
-                  placeholder="Barangay name"
+                  placeholder="Enter barangay name"
                   className="field text-sm"
                   aria-label="Barangay name"
                 />
@@ -1232,7 +1232,7 @@ export default function SystemSettingsPage({ roleKey = "admin" }) {
                   onChange={(event) =>
                     setNewBarangay((prev) => ({ ...prev, latitude: event.target.value }))
                   }
-                  placeholder="Latitude"
+                  placeholder="Enter latitude"
                   className="field text-sm"
                   aria-label="Latitude"
                 />
@@ -1244,7 +1244,7 @@ export default function SystemSettingsPage({ roleKey = "admin" }) {
                   onChange={(event) =>
                     setNewBarangay((prev) => ({ ...prev, longitude: event.target.value }))
                   }
-                  placeholder="Longitude"
+                  placeholder="Enter longitude"
                   className="field text-sm"
                   aria-label="Longitude"
                 />

@@ -201,7 +201,7 @@ export function SymptomRulesEditor() {
                 type="text"
                 value={form.label}
                 onChange={(event) => setField("label", event.target.value)}
-                placeholder="e.g. Digestive upset"
+                placeholder="Enter category name"
                 className="field mt-1 w-full text-sm"
               />
             </RuleField>
@@ -215,7 +215,7 @@ export function SymptomRulesEditor() {
                 type="text"
                 value={form.animalType}
                 onChange={(event) => setField("animalType", event.target.value)}
-                placeholder="e.g. Carabao"
+                placeholder="Enter animal type"
                 className="field mt-1 w-full text-sm"
               />
             </RuleField>
@@ -230,7 +230,7 @@ export function SymptomRulesEditor() {
                 type="text"
                 value={form.keywordsText}
                 onChange={(event) => setField("keywordsText", event.target.value)}
-                placeholder="diarrhea, loose stool, watery stool"
+                placeholder="Enter keywords"
                 className="field mt-1 w-full text-sm"
               />
             </RuleField>
@@ -240,7 +240,7 @@ export function SymptomRulesEditor() {
                 rows={2}
                 value={form.hint}
                 onChange={(event) => setField("hint", event.target.value)}
-                placeholder="Consider checking for dehydration and intestinal parasites."
+                placeholder="Enter advice"
                 className="field mt-1 w-full text-sm"
               />
             </RuleField>

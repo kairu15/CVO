@@ -569,7 +569,7 @@ export default function MonitoringPage({ roleKey }) {
                 id="monitoring-search"
                 value={search}
                 onChange={setSearch}
-                placeholder="Name, RSBSA #, ear tag, technician…"
+                placeholder="Search by name or ID"
                 ariaLabel="Search monitoring records by farmer name, RSBSA number, ear tag or technician"
                 context="monitoring"
               />
@@ -669,7 +669,7 @@ export default function MonitoringPage({ roleKey }) {
                 }
                 aria-label="Filter monitoring records by barangay"
               >
-                <option value="">All barangays</option>
+                <option value="">Filter by barangay</option>
                 {barangays.map((entry) => (
                   <option key={entry.id ?? entry.name} value={entry.name}>
                     {entry.name}

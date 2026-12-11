@@ -541,7 +541,7 @@ export default function BarangayDispersalPage({ roleKey = "admin" }) {
               }}
               className="field"
             >
-              <option value="">All types</option>
+              <option value="">Filter by type</option>
               {typeOptions.map((type) => (
                 <option key={type.id} value={type.id}>
                   {type.name}
@@ -557,7 +557,7 @@ export default function BarangayDispersalPage({ roleKey = "admin" }) {
                 onChange={(event) => updateParams({ classification: event.target.value })}
                 className="field"
               >
-                <option value="">All classifications</option>
+                <option value="">Filter by classification</option>
                 {classificationOptions.map((classification) => (
                   <option key={classification.id} value={classification.id}>
                     {classification.name}
@@ -912,7 +912,7 @@ export default function BarangayDispersalPage({ roleKey = "admin" }) {
                     id="bd-search"
                     value={search}
                     onChange={setSearch}
-                    label={null}
+                    label="Search"
                     ariaLabel="Search barangays"
                     placeholder="Search barangays"
                     context="barangay-table"

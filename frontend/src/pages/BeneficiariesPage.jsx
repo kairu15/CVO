@@ -648,7 +648,7 @@ export default function BeneficiariesPage() {
               id="directory-search"
               value={searchInput}
               onChange={setSearchInput}
-              placeholder="Name, RSBSA #, ear tag, technician…"
+              placeholder="Search by name or ID"
               ariaLabel="Search beneficiaries"
               context="beneficiaries"
             />
@@ -741,7 +741,7 @@ export default function BeneficiariesPage() {
               }
               aria-label="Filter by barangay"
             >
-              <option value="">All barangays</option>
+              <option value="">Filter by barangay</option>
               {barangays.map((barangay) => (
                 <option key={barangay.name} value={barangay.name}>
                   {barangay.name}
@@ -783,7 +783,7 @@ export default function BeneficiariesPage() {
               }
               aria-label="Filter by assignment"
             >
-              <option value="">All households</option>
+              <option value="">Filter by household</option>
               <option value="unassigned">Unassigned</option>
               {technicians.map((technician) => (
                 <option key={technician.id} value={technician.id}>
@@ -803,7 +803,7 @@ export default function BeneficiariesPage() {
               }
               aria-label="Filter by monitoring status"
             >
-              <option value="">Any status</option>
+              <option value="">Filter by status</option>
               <option value="never">Never visited</option>
               <option value="overdue">
                 Overdue ({summary?.overdue_days ?? 60}+ days)
@@ -1064,7 +1064,7 @@ export default function BeneficiariesPage() {
           onChange={(event) => setAssignId(event.target.value)}
           disabled={assigning}
         >
-          <option value="">Unassigned (clear assignment)</option>
+          <option value="">Select technician</option>
           {technicians.map((technician) => (
             <option key={technician.id} value={technician.id}>
               {technician.name}
@@ -1114,7 +1114,7 @@ export default function BeneficiariesPage() {
           value={bulkTechnician}
           onChange={(event) => setBulkTechnician(event.target.value)}
         >
-          <option value="">Unassigned (clear assignment)</option>
+          <option value="">Select technician</option>
           {technicians.map((technician) => (
             <option key={technician.id} value={technician.id}>
               {technician.name}

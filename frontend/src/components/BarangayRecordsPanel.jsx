@@ -171,9 +171,9 @@ export function BarangayRecordsPanel({
           id="barangay-records-search"
           value={search}
           onChange={setSearch}
-          label={null}
+          label="Search"
           ariaLabel="Find animals by ear tag, type or record name"
-          placeholder="Find by ear tag, animal type, record name…"
+          placeholder="Search by name or ID"
           context="barangay-records"
           inputClassName="!py-2 text-xs"
         />

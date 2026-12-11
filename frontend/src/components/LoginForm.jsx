@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
 import { getErrorMessage, getFieldErrors } from "../api/client";
@@ -14,6 +14,7 @@ import { ButtonSpinner } from "./LoadingSpinner";
 import { InlineAlert } from "./InlineAlert";
 import { Icon } from "./Icons";
 import { PasswordToggle, TextField } from "./TextField";
+import { ForgotPasswordDialog } from "./ForgotPasswordDialog";
 
 /** Notice code → translation key, shown once above the form. */
 const NOTICE_KEYS = {
@@ -61,6 +62,7 @@ export function LoginForm({ idPrefix = "login" }) {
   // Bumped after a failed attempt so the focus effect runs once per submit
   // (not on every keystroke that clears a field error).
   const [focusRequest, setFocusRequest] = useState(0);
+  const [forgotOpen, setForgotOpen] = useState(false);
   const formRef = useRef(null);
 
   // Move focus to the first invalid field after validation or a 422, so a
@@ -135,7 +137,12 @@ export function LoginForm({ idPrefix = "login" }) {
   }
 
   return (
-    <form ref={formRef} onSubmit={handleSubmit} noValidate className="auth-form w-full">
+    <>
+      <ForgotPasswordDialog
+        open={forgotOpen}
+        onClose={() => setForgotOpen(false)}
+      />
+      <form ref={formRef} onSubmit={handleSubmit} noValidate className="auth-form w-full">
       <div className="auth-enter" style={{ "--auth-delay": "90ms" }}>
         <h1 className="font-display text-[1.65rem] leading-tight font-bold text-slate-900 sm:text-3xl">
           {t("login.welcome")}
@@ -223,12 +230,13 @@ export function LoginForm({ idPrefix = "login" }) {
           {t("login.remember")}
         </label>
 
-        <Link
-          to="/forgot-password"
+        <button
+          type="button"
+          onClick={() => setForgotOpen(true)}
           className="rounded text-sm font-semibold text-cvo-teal underline-offset-2 transition-colors hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cvo-teal"
         >
           {t("login.forgot")}
-        </Link>
+        </button>
       </div>
 
       {formError && (
@@ -259,6 +267,7 @@ export function LoginForm({ idPrefix = "login" }) {
           </>
         )}
       </button>
-    </form>
+      </form>
+    </>
   );
 }

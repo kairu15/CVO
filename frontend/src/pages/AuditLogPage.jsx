@@ -406,10 +406,10 @@ export default function AuditLogPage() {
               setPage(1);
               setSelectedId(null);
             }}
-            label={null}
+            label="Search"
             ariaLabel="Search audit trail"
             context="audit-log"
-            placeholder="Search user, action, entity or IP…"
+            placeholder="Search by name or ID"
             className="min-w-0 flex-1 sm:max-w-sm"
           />
 
@@ -452,7 +452,7 @@ export default function AuditLogPage() {
               value={filters.actor_id}
               onChange={(event) => setFilter("actor_id", event.target.value)}
             >
-              <option value="">Anyone</option>
+              <option value="">Filter by user</option>
               {vocab.actors.map((actor) => (
                 <option key={actor.id} value={actor.id}>
                   {actor.name}
@@ -467,7 +467,7 @@ export default function AuditLogPage() {
               value={filters.actor_role}
               onChange={(event) => setFilter("actor_role", event.target.value)}
             >
-              <option value="">Any role</option>
+              <option value="">Filter by role</option>
               {(vocab.roles.length
                 ? vocab.roles
                 : [
@@ -488,7 +488,7 @@ export default function AuditLogPage() {
               value={filters.status}
               onChange={(event) => setFilter("status", event.target.value)}
             >
-              <option value="">Any status</option>
+              <option value="">Filter by status</option>
               {(vocab.statuses.length
                 ? vocab.statuses
                 : [
@@ -510,7 +510,7 @@ export default function AuditLogPage() {
               value={filters.module}
               onChange={(event) => setFilter("module", event.target.value)}
             >
-              <option value="">All modules</option>
+              <option value="">Filter by module</option>
               {vocab.modules.map((module) => (
                 <option key={module.value} value={module.value}>
                   {module.label}
@@ -525,7 +525,7 @@ export default function AuditLogPage() {
               value={filters.action}
               onChange={(event) => setFilter("action", event.target.value)}
             >
-              <option value="">All actions</option>
+              <option value="">Filter by action</option>
               {vocab.actions.map((action) => (
                 <option key={action} value={action}>
                   {labelForAction(action)}
@@ -540,7 +540,7 @@ export default function AuditLogPage() {
               value={filters.target_type}
               onChange={(event) => setFilter("target_type", event.target.value)}
             >
-              <option value="">All entities</option>
+              <option value="">Filter by entity</option>
               {vocab.target_types.map((type) => (
                 <option key={type} value={type}>
                   {labelForEntity(type)}
@@ -555,7 +555,7 @@ export default function AuditLogPage() {
               inputMode="text"
               value={filters.ip_address}
               onChange={(event) => setFilter("ip_address", event.target.value)}
-              placeholder="e.g. 192.168.1.10"
+              placeholder="Enter IP address"
               className="field w-full"
             />
           </Filter>

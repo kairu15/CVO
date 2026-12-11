@@ -418,7 +418,7 @@ export function AnimalTypeManager() {
                                 addClassification(type);
                               }
                             }}
-                            placeholder="New classification"
+                            placeholder="Enter classification name"
                             aria-label={`New classification for ${type.name}`}
                             className="field w-32 min-w-0 py-1 text-xs sm:w-40"
                           />

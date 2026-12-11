@@ -1228,7 +1228,7 @@ export default function AnimalHealthPage({ roleKey = "technician" }) {
                 id="animal-health-search"
                 value={searchInput}
                 onChange={setSearchInput}
-                placeholder="Search farmer, RSBSA, ear tag, barangay, diagnosis…"
+                placeholder="Search by name or ID"
                 ariaLabel="Search animal health"
                 context="animal-health"
               />
@@ -1302,7 +1302,7 @@ export default function AnimalHealthPage({ roleKey = "technician" }) {
                 value={barangayFilter}
                 onChange={(event) => chooseBarangay(event.target.value)}
               >
-                <option value="">All barangays</option>
+                <option value="">Filter by barangay</option>
                 {barangays.map((barangay) => (
                   <option key={barangay.name} value={barangay.name}>
                     {barangay.name}

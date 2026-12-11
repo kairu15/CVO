@@ -469,6 +469,7 @@ function AccountForm({ account, onSaved }) {
     <form onSubmit={handleSubmit} noValidate className="mt-5 grid gap-4 sm:grid-cols-2">
       <TextField
         id="profile-name"
+        placeholder="Enter your full name"
         label="Full name"
         autoComplete="name"
         value={form.name}
@@ -477,6 +478,7 @@ function AccountForm({ account, onSaved }) {
       />
       <TextField
         id="profile-email"
+        placeholder="Enter your email address"
         label="Email address"
         type="email"
         autoComplete="email"
@@ -486,6 +488,7 @@ function AccountForm({ account, onSaved }) {
       />
       <TextField
         id="profile-phone"
+        placeholder="Enter your mobile number"
         label="Contact number"
         type="tel"
         autoComplete="tel"
@@ -496,6 +499,7 @@ function AccountForm({ account, onSaved }) {
       />
       <TextField
         id="profile-address"
+        placeholder="Enter complete address"
         label="Address"
         autoComplete="street-address"
         value={form.address}
@@ -773,6 +777,7 @@ function PasswordForm() {
       <form onSubmit={handleSubmit} noValidate className="mt-4 grid gap-4 sm:grid-cols-2">
         <TextField
           id="profile-current-password"
+          placeholder="Enter your password"
           label="Current password"
           type={show ? "text" : "password"}
           autoComplete="current-password"
@@ -784,6 +789,7 @@ function PasswordForm() {
         <div>
           <TextField
             id="profile-new-password"
+            placeholder="Create a new password"
             label="New password"
             type={show ? "text" : "password"}
             autoComplete="new-password"
@@ -795,6 +801,7 @@ function PasswordForm() {
         </div>
         <TextField
           id="profile-confirm-password"
+          placeholder="Re-enter your password"
           label="Confirm new password"
           type={show ? "text" : "password"}
           autoComplete="new-password"

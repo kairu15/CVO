@@ -200,7 +200,7 @@ export function DashboardHeader({ title, subtitle, onOpenSidebar }) {
               }}
               aria-label="Search records"
               aria-expanded={panel === "search"}
-              placeholder="Search records"
+              placeholder="Search by name or ID"
               autoComplete="off"
               className="field w-60 pr-14 pl-9 text-xs"
             />

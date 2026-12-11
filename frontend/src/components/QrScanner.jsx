@@ -142,7 +142,7 @@ export function QrScanner({ open, onClose, onResult, title = "Scan animal ear ta
             id="scan-manual"
             className="field"
             inputMode="numeric"
-            placeholder="e.g. 12"
+            placeholder="Enter animal ID"
             value={manual}
             onChange={(event) => setManual(event.target.value)}
           />

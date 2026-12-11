@@ -798,7 +798,7 @@ export default function HealthRecordsPage({ roleKey = "technician" }) {
               id="health-search"
               value={searchInput}
               onChange={setSearchInput}
-              placeholder="Farmer, RSBSA #, ear tag, diagnosis…"
+              placeholder="Search by name or ID"
               ariaLabel="Search health records"
               context="health-records"
             />
@@ -872,7 +872,7 @@ export default function HealthRecordsPage({ roleKey = "technician" }) {
               value={barangayFilter}
               onChange={(event) => updateParams({ barangay: event.target.value || null })}
             >
-              <option value="">All barangays</option>
+              <option value="">Filter by barangay</option>
               {barangays.map((barangay) => (
                 <option key={barangay.name} value={barangay.name}>
                   {barangay.name}

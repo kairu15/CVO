@@ -194,7 +194,7 @@ export function CaseFollowUpModal({ open, caseDetail, onClose, onSaved }) {
                 className="field mt-1.5"
                 value={form.observations}
                 onChange={update("observations")}
-                placeholder="What changed since the last entry?"
+                placeholder="Describe what changed"
               />
               {errors.observations && (
                 <p className="mt-1.5 text-xs font-medium text-red-600">{errors.observations}</p>
@@ -212,7 +212,7 @@ export function CaseFollowUpModal({ open, caseDetail, onClose, onSaved }) {
                   className="field mt-1.5"
                   value={form.actions_taken}
                   onChange={update("actions_taken")}
-                  placeholder="Treatment or advice given during this follow-up."
+                  placeholder="Enter treatment given"
                 />
               </div>
               <div>
@@ -225,7 +225,7 @@ export function CaseFollowUpModal({ open, caseDetail, onClose, onSaved }) {
                   className="field mt-1.5"
                   value={form.recommendations}
                   onChange={update("recommendations")}
-                  placeholder="What should happen next?"
+                  placeholder="Enter follow-up action"
                 />
               </div>
             </div>

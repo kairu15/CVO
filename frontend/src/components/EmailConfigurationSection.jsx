@@ -231,7 +231,7 @@ export function EmailConfigurationSection({ onSaved }) {
               className={`field mt-1.5 ${fieldErrors.office_email ? "field-invalid" : ""}`}
               value={form.office_email}
               onChange={(event) => set("office_email", event.target.value)}
-              placeholder="cvo@example.gov.ph"
+              placeholder="Enter office email address"
             />
           </Field>
 
@@ -248,7 +248,7 @@ export function EmailConfigurationSection({ onSaved }) {
               className="field mt-1.5"
               value={form.smtp_from_name}
               onChange={(event) => set("smtp_from_name", event.target.value)}
-              placeholder="City Veterinary Office"
+              placeholder="Enter office name"
             />
           </Field>
         </div>
@@ -268,7 +268,7 @@ export function EmailConfigurationSection({ onSaved }) {
                 className={`field mt-1.5 ${fieldErrors.smtp_host ? "field-invalid" : ""}`}
                 value={form.smtp_host}
                 onChange={(event) => set("smtp_host", event.target.value)}
-                placeholder="smtp.gmail.com"
+                placeholder="Enter SMTP host"
                 autoComplete="off"
               />
             </Field>
@@ -321,7 +321,7 @@ export function EmailConfigurationSection({ onSaved }) {
                 className="field mt-1.5"
                 value={form.smtp_username}
                 onChange={(event) => set("smtp_username", event.target.value)}
-                placeholder="cvo@example.gov.ph"
+                placeholder="Enter SMTP username"
               />
             </Field>
           </div>
@@ -344,7 +344,7 @@ export function EmailConfigurationSection({ onSaved }) {
                 className={`field mt-1.5 ${fieldErrors.smtp_password ? "field-invalid" : ""}`}
                 value={form.smtp_password}
                 onChange={(event) => set("smtp_password", event.target.value)}
-                placeholder={hasPassword ? "•••••••• (unchanged)" : "App password"}
+                placeholder={hasPassword ? "Enter a new app password" : "Enter app password"}
               />
             </Field>
 

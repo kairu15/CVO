@@ -388,8 +388,8 @@ function PublicDocuments() {
             context="transparency-documents"
             value={search}
             onChange={setSearch}
-            label={null}
-            placeholder="Search documents…"
+            label="Search"
+            placeholder="Search documents"
             ariaLabel="Search documents"
             className="w-full sm:w-56"
           />
@@ -522,8 +522,8 @@ function PerBarangay({ rows, loading }) {
           context="transparency-barangays"
           value={search}
           onChange={setSearch}
-          label={null}
-          placeholder="Search barangay…"
+          label="Search"
+          placeholder="Search barangays"
           ariaLabel="Search barangays"
           className="w-full sm:w-56"
         />

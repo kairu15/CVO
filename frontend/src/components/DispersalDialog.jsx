@@ -699,7 +699,7 @@ export function DispersalDialog({
                   type="search"
                   value={targetQuery}
                   onChange={(event) => setTargetQuery(event.target.value)}
-                  placeholder="Search name, barangay or RSBSA #…"
+                  placeholder="Search by name or ID"
                   className="field mt-1.5"
                   aria-describedby="dispersal-target-hint"
                 />
@@ -712,7 +712,7 @@ export function DispersalDialog({
                     onChange={(event) => chooseTarget(event.target.value)}
                     aria-label="Beneficiary receiving the animal"
                   >
-                    <option value="">Select beneficiary…</option>
+                    <option value="">Select beneficiary</option>
                     {filteredTargets.map((row) => (
                       <option key={row.id} value={row.id}>
                         {row.name_of_farmer} — {row.address}
@@ -774,7 +774,7 @@ export function DispersalDialog({
                           setNewBeneficiary((prev) => ({ ...prev, address: event.target.value }))
                         }
                       >
-                        <option value="">Select barangay…</option>
+                        <option value="">Select barangay</option>
                         {barangays.map((barangay) => (
                           <option key={barangay.name} value={barangay.name}>
                             {barangay.name}

@@ -372,7 +372,7 @@ export function HealthRecordFormModal({
                 markDirty();
               }}
             >
-              <option value="">Select a beneficiary…</option>
+              <option value="">Select beneficiary</option>
               {beneficiaries.map((b) => (
                 <option key={b.id} value={b.id}>
                   {b.name_of_farmer} — {b.animal_type} ({b.sex}) · {b.address}
@@ -423,7 +423,7 @@ export function HealthRecordFormModal({
               onChange={update("outcome")}
               aria-describedby="health-outcome-hint"
             >
-              <option value="">Not yet closed out</option>
+              <option value="">Select closure status (optional)</option>
               {outcomes.map((value) => (
                 <option key={value} value={value}>
                   {outcomeLabel(value)}
@@ -450,7 +450,7 @@ export function HealthRecordFormModal({
             id="health-symptoms"
             rows={2}
             className="field mt-1.5"
-            placeholder="What did you see? e.g. fever, limping, loss of appetite"
+            placeholder="Describe what you observed"
             value={form.symptoms}
             onChange={update("symptoms")}
           />
@@ -464,7 +464,7 @@ export function HealthRecordFormModal({
             id="health-diagnosis"
             label="Diagnosis"
             type="text"
-            placeholder="e.g. Foot and mouth disease (suspected)"
+            placeholder="Enter diagnosis"
             value={form.diagnosis}
             onChange={update("diagnosis")}
             error={errors.diagnosis}
@@ -493,7 +493,7 @@ export function HealthRecordFormModal({
             id="health-treatment"
             rows={3}
             className="field mt-1.5"
-            placeholder="Medication, dosage and instructions given"
+            placeholder="Enter treatment given"
             value={form.treatment}
             onChange={update("treatment")}
           />
@@ -521,7 +521,7 @@ export function HealthRecordFormModal({
             id="health-remarks"
             rows={2}
             className="field mt-1.5"
-            placeholder="Home care, isolation, or what to check at the next visit"
+            placeholder="Enter follow-up action"
             value={form.remarks}
             onChange={update("remarks")}
           />

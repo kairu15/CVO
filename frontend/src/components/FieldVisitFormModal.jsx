@@ -554,7 +554,7 @@ export function FieldVisitFormModal({
               className="field mt-1.5"
               value={pickerSearch}
               onChange={(event) => setPickerSearch(event.target.value)}
-              placeholder="Search by name, RSBSA or ear tag…"
+              placeholder="Search by name or ID"
             />
 
             <label htmlFor="visit-beneficiary" className="mt-3 block text-sm font-medium text-slate-700">
@@ -607,7 +607,7 @@ export function FieldVisitFormModal({
               value={form.purpose}
               onChange={update("purpose")}
             >
-              <option value="">Select a purpose…</option>
+              <option value="">Select purpose</option>
               {purposes.map((value) => (
                 <option key={value} value={value}>
                   {purposeLabel(value)}
@@ -792,7 +792,7 @@ export function FieldVisitFormModal({
             id="visit-notes"
             rows={3}
             className="field mt-1.5"
-            placeholder="e.g. Nobody home, left a note for the owner."
+            placeholder="Add notes (optional)"
             value={form.notes}
             onChange={update("notes")}
             aria-describedby="visit-notes-hint"

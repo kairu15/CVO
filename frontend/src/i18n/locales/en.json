@@ -52,7 +52,7 @@
     "title": "Forgot your password?",
     "subtitle": "Enter the email address registered to your account. If it matches our records, we'll send a 6-digit verification code.",
     "emailLabel": "Registered email address",
-    "emailPlaceholder": "you@example.com",
+    "emailPlaceholder": "Enter your email address",
     "emailHint": "Use the Gmail or email address on your CVO account.",
     "submit": "Send verification code",
     "submitting": "Sending…",
@@ -140,10 +140,10 @@
     "autoPurgeOff": "Automatic purge is off",
     "retentionNotice": "Archived households are purged automatically after {{days}} days",
     "searchLabel": "Search",
-    "searchPlaceholder": "Name, RSBSA number, barangay…",
+    "searchPlaceholder": "Search archive",
     "filters": "Filters",
     "barangay": "Barangay",
-    "allBarangays": "All barangays",
+    "allBarangays": "Filter by barangay",
     "deletedFrom": "Deleted from",
     "deletedTo": "Deleted to",
     "sort": "Sort",
@@ -375,8 +375,12 @@
       "publicFooterTitle": "Contact and public links",
       "publicFooterBody": "The footer keeps the office's address, phone, email and public links. It appears on every public page, so you can always find a way to reach the program."
     },
-    "landing": { "name": "the landing page" },
-    "transparency": { "name": "the transparency page" },
+    "landing": {
+      "name": "the landing page"
+    },
+    "transparency": {
+      "name": "the transparency page"
+    },
     "adminOverview": {
       "name": "the admin overview",
       "overview": {
@@ -419,8 +423,12 @@
         "body": "Your assigned households are plotted by pin or barangay centre. A household with no pin cannot be placed here; add its location during a field visit or ask an administrator to geotag it."
       }
     },
-    "monitoring": { "name": "monitoring records" },
-    "technicianAssignments": { "name": "technician assignments" },
+    "monitoring": {
+      "name": "monitoring records"
+    },
+    "technicianAssignments": {
+      "name": "technician assignments"
+    },
     "beneficiaries": {
       "name": "beneficiaries",
       "overview": {
@@ -444,8 +452,12 @@
         "body": "Rows are grouped by barangay. Open a farmer's name for details; the Actions menu holds assignment, editing, dispersal, re-dispersal, lineage and ear-tag printing. Tick rows for bulk assignment or archive."
       }
     },
-    "archive": { "name": "the archive" },
-    "backups": { "name": "backup & recovery" },
+    "archive": {
+      "name": "the archive"
+    },
+    "backups": {
+      "name": "backup & recovery"
+    },
     "fieldVisits": {
       "name": "field visits",
       "overview": {
@@ -469,8 +481,44 @@
         "body": "Each row shows the date, farmer, purpose, photo and on-site verdict. The Actions menu edits, justifies or deletes a visit; Visits due above the table names households that are overdue."
       }
     },
-    "users": { "name": "user management" },
-    "reports": { "name": "reports" },
+    "users": {
+      "name": "user management",
+      "header": {
+        "title": "One account per staff member",
+        "body": "Every administrator and technician signs in with an account created here. Deactivating an account keeps its records but blocks sign-in. Never share one account between people."
+      },
+      "create": {
+        "title": "Create a new staff account",
+        "body": "Invite staff sends a setup link so the person chooses their own password. The role decides which pages and actions they can use, so pick it carefully."
+      },
+      "filters": {
+        "title": "Find an account",
+        "body": "Search by name, username or email, then filter by role or status. Never signed in shows accounts that still need their setup link."
+      },
+      "list": {
+        "title": "Manage an account",
+        "body": "Each row shows the role, status and last sign-in. The Actions menu changes the role, resends the invite or deactivates the account. Permanent delete asks you to retype the email first."
+      }
+    },
+    "reports": {
+      "name": "reports",
+      "header": {
+        "title": "What these reports show",
+        "body": "These figures come live from program records: households served, field activity and clinical load, for the whole city or one barangay. Nothing on this page is typed in by hand."
+      },
+      "filters": {
+        "title": "Set the period and the scope",
+        "body": "Choose a barangay, animal category, dispersal type and date range. Every report on the page follows these filters, and the address bar keeps the view shareable."
+      },
+      "export": {
+        "title": "Print, save or export",
+        "body": "Name the report, then print it or save it as PDF. CSV table downloads the per-barangay rows, and Barangay dispersal analytics opens the movement report."
+      },
+      "recent": {
+        "title": "Check what was exported",
+        "body": "Recent exports lists who exported which report and when, so an office copy can always be traced. Reopen a past export with its original filters."
+      }
+    },
     "barangayDispersal": {
       "name": "barangay dispersal analytics",
       "header": {
@@ -502,16 +550,48 @@
         "body": "This is the keyboard-reachable twin of the map. Sort any column, search for a barangay, and read counts beside the rate denominator. Export to Excel downloads the same filtered report."
       }
     },
-    "settings": { "name": "system settings" },
-    "announcements": { "name": "announcements" },
-    "documents": { "name": "public documents" },
-    "roles": { "name": "roles & permissions" },
-    "audit": { "name": "the audit trail" },
-    "healthRecords": { "name": "health records" },
-    "vaccinationSchedule": { "name": "the vaccination schedule" },
-    "caseNotes": { "name": "case notes" },
-    "animalHealth": { "name": "animal health monitoring" },
-    "notifications": { "name": "notifications" },
+    "settings": {
+      "name": "system settings",
+      "header": {
+        "title": "Settings for the whole system",
+        "body": "Changes here apply to every user and the public pages at once. Values save immediately, so check before you save."
+      },
+      "nav": {
+        "title": "Jump to a section",
+        "body": "Contact and Email shape the public pages. Thresholds, Ownership, Route start and Session control how records and map routes behave."
+      },
+      "session": {
+        "title": "Safety and access",
+        "body": "The session timeout signs an idle user out. Animal types and vocabularies feed every form, so edit them only when the office's list changes."
+      }
+    },
+    "announcements": {
+      "name": "announcements"
+    },
+    "documents": {
+      "name": "public documents"
+    },
+    "roles": {
+      "name": "roles & permissions"
+    },
+    "audit": {
+      "name": "the audit trail"
+    },
+    "healthRecords": {
+      "name": "health records"
+    },
+    "vaccinationSchedule": {
+      "name": "the vaccination schedule"
+    },
+    "caseNotes": {
+      "name": "case notes"
+    },
+    "animalHealth": {
+      "name": "animal health monitoring"
+    },
+    "notifications": {
+      "name": "notifications"
+    },
     "map": {
       "name": "the dispersal map",
       "header": {
@@ -532,7 +612,7 @@
       },
       "canvas": {
         "title": "Read the map and open a record",
-        "body": "Colour shows how many animals are in each barangay, and badges count households where pins cluster. Drag and zoom like any map, then select a barangay or household to open its record. The same data stays available as a table for keyboard use."
+        "body": "Colour shows how many animals are in each barangay, and badges count households where pins cluster. Drag and zoom like any map, then select a barangay or household to open its record. The same data stays available as a table for keyboard use. A solid pin marks the recorded farm; a hollow pin marks the barangay centre when the exact spot is missing. Use Log dispersal in the header to add a record at the exact farm."
       }
     },
     "profile": {
@@ -554,7 +634,27 @@
         "body": "Choose which notification categories you receive. Restart tours clears this account's tour history so every page offers its help prompt and walkthrough again."
       }
     },
-    "lineage": { "name": "the re-dispersal lineage" },
-    "animalTag": { "name": "the printable ear tag" }
+    "lineage": {
+      "name": "the dispersal lineage",
+      "header": {
+        "title": "Follow one animal's line",
+        "body": "This page follows an animal from its first dispersal to every household that received it or its offspring."
+      },
+      "chain": {
+        "title": "Read the pass-on chain",
+        "body": "The oldest event comes first. The green card is the current household; each later card is a re-dispersal or pass-on, with the date and address."
+      },
+      "tag": {
+        "title": "Print the ear tag",
+        "body": "Print the tag before a field visit, so the household and the animal can be matched on site."
+      },
+      "tree": {
+        "title": "See the offspring",
+        "body": "The genealogy below shows each generation passed on from this line. Open a household to continue following its animals."
+      }
+    },
+    "animalTag": {
+      "name": "the printable ear tag"
+    }
   }
 }

@@ -487,8 +487,8 @@ export default function RolesPermissionsPage({ roleKey = "admin" }) {
                     id="capability-search"
                     value={search}
                     onChange={setSearch}
-                    label={null}
-                    placeholder="Search by name, key or description…"
+                    label="Search"
+                    placeholder="Search roles"
                     ariaLabel="Search capabilities"
                     context="roles-permissions"
                   />

@@ -96,14 +96,14 @@ export default function BeneficiaryLineagePage() {
         <div className="no-print flex flex-wrap items-center justify-between gap-2">
           <p className="eyebrow">Dispersal Lineage</p>
           <Link
-            to={`/dashboard/${role}/beneficiaries/${beneficiary.id}/tag`}
+            data-tour="lineage-tag" to={`/dashboard/${role}/beneficiaries/${beneficiary.id}/tag`}
             className="btn-secondary !px-3.5 !py-1.5 text-xs"
           >
             <Icon name="printer" className="h-3.5 w-3.5" />
             Print ear tag
           </Link>
         </div>
-        <h2 className="mt-2 font-display text-xl font-bold text-slate-900 sm:text-2xl">
+        <h2 data-tour="lineage-header" className="mt-2 font-display text-xl font-bold text-slate-900 sm:text-2xl">
           {beneficiary.name_of_farmer}
         </h2>
         <p className="mt-1 text-sm text-slate-600">
@@ -124,7 +124,7 @@ export default function BeneficiaryLineagePage() {
           <h3 className="font-display text-sm font-semibold text-slate-900">
             Pass-on chain (oldest first)
           </h3>
-          <ol className="mt-4 space-y-0">
+          <ol data-tour="lineage-chain" className="mt-4 space-y-0">
             {chain.map((link, index) => (
               <li key={link.event_id} className="relative flex gap-4 pb-6 last:pb-0">
                 {/* Timeline rail */}
@@ -189,7 +189,7 @@ export default function BeneficiaryLineagePage() {
           </ol>
 
           {descendantTree.length > 0 && (
-            <div className="mt-6 border-t border-[var(--hr-line)] pt-5">
+            <div data-tour="lineage-tree" className="mt-6 border-t border-[var(--hr-line)] pt-5">
               <h3 className="font-display text-sm font-semibold text-slate-900">
                 Offspring genealogy
               </h3>

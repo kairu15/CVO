@@ -209,8 +209,8 @@ export default function AnnouncementsPage() {
             id="announcement-search"
             value={search}
             onChange={setSearch}
-            label={null}
-            placeholder="Search title or text…"
+            label="Search"
+            placeholder="Search announcements"
             ariaLabel="Search announcements"
             context="announcements"
             className="w-full sm:w-72"
@@ -359,7 +359,7 @@ export default function AnnouncementsPage() {
             id="announcement-title"
             label="Title"
             type="text"
-            placeholder="e.g. Free anti-rabies vaccination drive"
+            placeholder="Enter announcement title"
             value={form.title}
             onChange={update("title")}
             error={errors.title}
@@ -375,7 +375,7 @@ export default function AnnouncementsPage() {
             <textarea
               id="announcement-body"
               rows={6}
-              placeholder="The text residents will read on the landing page. Blank lines become paragraph breaks."
+              placeholder="Write the announcement"
               className={`field mt-1.5 resize-y ${errors.body ? "field-invalid" : ""}`}
               aria-invalid={errors.body ? "true" : undefined}
               value={form.body}

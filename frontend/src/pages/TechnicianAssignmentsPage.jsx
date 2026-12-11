@@ -354,7 +354,7 @@ export default function TechnicianAssignmentsPage() {
                 setSearch(value);
                 setPage(1);
               }}
-              placeholder="Name or email…"
+              placeholder="Search staff"
               ariaLabel="Search technicians"
             />
           }
@@ -437,7 +437,7 @@ export default function TechnicianAssignmentsPage() {
               }}
               aria-label="Filter by assigned barangay"
             >
-              <option value="">All barangays</option>
+              <option value="">Filter by barangay</option>
               {barangays.map((name) => (
                 <option key={name} value={name}>
                   {name}
@@ -706,7 +706,7 @@ export default function TechnicianAssignmentsPage() {
           value={pick}
           onChange={(event) => setPick(event.target.value)}
         >
-          <option value="">Unassigned (no technician)</option>
+          <option value="">Select technician</option>
           {technicianOptions.map((technician) => (
             <option key={technician.id} value={technician.id}>
               {technician.name}

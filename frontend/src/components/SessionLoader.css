@@ -1,0 +1,212 @@
+.session-loader {
+  --session-accent: #52b788;
+  --session-soft: #95d5b2;
+  --session-title: #f1f8f4;
+  --session-muted: #b7d3c3;
+
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+  font-family: inherit;
+  background: radial-gradient(circle at center, #173a2b 0%, #0f2a1f 100%);
+}
+
+.session-loader__card {
+  position: relative;
+  display: flex;
+  width: min(320px, 88vw);
+  flex-direction: column;
+  align-items: center;
+  overflow: hidden;
+  padding: 2rem 1.75rem 1.75rem;
+  border: 1px solid rgb(255 255 255 / 0.1);
+  border-radius: 20px;
+  background: rgb(255 255 255 / 0.05);
+  box-shadow:
+    0 24px 60px -24px rgb(0 0 0 / 0.65),
+    0 0 0 1px rgb(82 183 136 / 0.06) inset;
+  backdrop-filter: blur(10px);
+  animation: session-card-in 400ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+.session-loader__ring {
+  position: relative;
+  display: grid;
+  width: 84px;
+  height: 84px;
+  place-items: center;
+  border-radius: 9999px;
+}
+
+/* The ring is a pseudo-element so its mask never clips the logo inside. */
+.session-loader__ring::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg 190deg,
+    rgb(149 213 178 / 0.35) 250deg,
+    var(--session-accent) 340deg,
+    transparent 360deg
+  );
+  mask: radial-gradient(
+    farthest-side,
+    transparent calc(100% - 4px),
+    #000 calc(100% - 3px)
+  );
+  box-shadow: 0 0 26px rgb(82 183 136 / 0.35);
+  animation: session-ring-spin 1s linear infinite;
+}
+
+.session-loader__ring::before {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border: 2px solid rgb(149 213 178 / 0.18);
+  border-radius: 9999px;
+}
+
+.session-loader__logo {
+  position: relative;
+  z-index: 1;
+  width: 46px;
+  height: 46px;
+  border-radius: 9999px;
+  object-fit: contain;
+  animation: session-logo-pulse 2s ease-in-out infinite;
+}
+
+.session-loader__title {
+  margin: 1.25rem 0 0;
+  color: var(--session-title);
+  font-family: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-align: center;
+}
+
+.session-loader__dots {
+  display: inline-flex;
+  gap: 2px;
+  margin-left: 3px;
+}
+
+.session-loader__dots span {
+  width: 3px;
+  height: 3px;
+  border-radius: 9999px;
+  background: currentColor;
+  opacity: 0.2;
+  animation: session-dot 1.2s ease-in-out infinite;
+}
+
+.session-loader__dots span:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.session-loader__dots span:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+.session-loader__text {
+  margin: 0.45rem 0 0;
+  color: var(--session-muted);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.session-loader__bar {
+  position: relative;
+  width: 100%;
+  height: 4px;
+  margin-top: 1.5rem;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: rgb(149 213 178 / 0.16);
+}
+
+.session-loader__bar span {
+  position: absolute;
+  inset-block: 0;
+  width: 42%;
+  border-radius: 9999px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--session-accent),
+    var(--session-soft),
+    transparent
+  );
+  animation: session-bar 1.4s ease-in-out infinite;
+}
+
+@keyframes session-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes session-ring-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes session-logo-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.06);
+  }
+}
+
+@keyframes session-dot {
+  0%,
+  100% {
+    opacity: 0.2;
+  }
+  40% {
+    opacity: 1;
+  }
+}
+
+@keyframes session-bar {
+  0% {
+    transform: translateX(-130%);
+  }
+  100% {
+    transform: translateX(260%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .session-loader__card,
+  .session-loader__ring::after,
+  .session-loader__logo,
+  .session-loader__dots span,
+  .session-loader__bar span {
+    animation: none;
+  }
+
+  .session-loader__dots span {
+    opacity: 1;
+  }
+
+  .session-loader__bar span {
+    width: 100%;
+  }
+}

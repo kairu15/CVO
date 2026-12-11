@@ -129,7 +129,7 @@ export function PlanVisitModal({ open, onClose, onSaved, purposes = NO_PURPOSES,
                 setSearch(event.target.value);
                 setLoading(true);
               }}
-              placeholder="Name, RSBSA or ear tag"
+              placeholder="Search by name or ID"
               className="field pl-9"
             />
           </div>
@@ -143,7 +143,7 @@ export function PlanVisitModal({ open, onClose, onSaved, purposes = NO_PURPOSES,
             onChange={update("beneficiary_id")}
             className="field mt-1.5"
           >
-            <option value="">{loading ? "Loading assigned households…" : "Select a household…"}</option>
+            <option value="">{loading ? "Loading households…" : "Select household"}</option>
             {options.map((household) => (
               <option key={household.id} value={household.id}>
                 {[household.name_of_farmer, household.animal_type, household.address]
@@ -182,7 +182,7 @@ export function PlanVisitModal({ open, onClose, onSaved, purposes = NO_PURPOSES,
               onChange={update("purpose")}
               className="field mt-1.5"
             >
-              <option value="">Select a purpose…</option>
+              <option value="">Select purpose</option>
               {purposes.map((purpose) => (
                 <option key={purpose} value={purpose}>
                   {purpose.charAt(0).toUpperCase() + purpose.slice(1).replace(/-/g, " ")}
@@ -203,7 +203,7 @@ export function PlanVisitModal({ open, onClose, onSaved, purposes = NO_PURPOSES,
           rows={3}
           value={form.notes}
           onChange={update("notes")}
-          placeholder="e.g. Bring the vaccination record."
+          placeholder="Add notes (optional)"
           className="field mt-1.5"
         />
 

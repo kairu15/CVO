@@ -346,7 +346,7 @@ export function CaseNoteFormModal({
                     value={beneficiaryId}
                     onChange={chooseBeneficiary}
                   >
-                    <option value="">Select a beneficiary…</option>
+                    <option value="">Select beneficiary</option>
                     {beneficiaries.map((item) => (
                       <option key={item.id} value={item.id}>
                         {item.name_of_farmer} — {item.animal_type} ({item.sex}) · {item.address}
@@ -426,7 +426,7 @@ export function CaseNoteFormModal({
                 value={form.location}
                 onChange={update("location")}
                 error={errors.location}
-                placeholder="e.g. Purok 2, near the creek"
+                placeholder="Search or pin a location"
                 className="sm:col-span-2"
               />
             </div>
@@ -440,7 +440,7 @@ export function CaseNoteFormModal({
               id="case-body"
               rows={5}
               className="field mt-1.5"
-              placeholder="What did you see? e.g. The animal is limping and the left hoof is swollen."
+              placeholder="Describe what you observed"
               value={form.body}
               onChange={update("body")}
               aria-describedby="case-body-hint"
@@ -479,7 +479,7 @@ export function CaseNoteFormModal({
                 className="field mt-1.5"
                 value={form.actions_taken}
                 onChange={update("actions_taken")}
-                placeholder="Treatment, advice or referral already given."
+                placeholder="Enter treatment given"
               />
               {errors.actions_taken && (
                 <p className="mt-1.5 text-xs font-medium text-red-600">{errors.actions_taken}</p>
@@ -496,7 +496,7 @@ export function CaseNoteFormModal({
                 className="field mt-1.5"
                 value={form.recommendations}
                 onChange={update("recommendations")}
-                placeholder="What should the owner or next technician do?"
+                placeholder="Enter follow-up action"
               />
               {errors.recommendations && (
                 <p className="mt-1.5 text-xs font-medium text-red-600">{errors.recommendations}</p>

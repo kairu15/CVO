@@ -1021,7 +1021,7 @@ export default function ArchivePage() {
               id="archive-confirm"
               className="field"
               autoComplete="off"
-              placeholder="DELETE"
+              placeholder="Type DELETE to confirm"
               value={confirmation}
               onChange={(event) => setConfirmation(event.target.value)}
               aria-describedby="archive-confirm-hint"

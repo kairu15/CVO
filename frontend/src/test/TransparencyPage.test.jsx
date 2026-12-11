@@ -114,7 +114,7 @@ describe("TransparencyPage", () => {
     expect(firstDataRow).toHaveTextContent("Dawis");
 
     // Search narrows to one barangay.
-    fireEvent.change(screen.getByPlaceholderText("Search barangay…"), {
+    fireEvent.change(screen.getByPlaceholderText("Search barangays"), {
       target: { value: "nangka" },
     });
     expect(table.querySelectorAll("tbody tr")).toHaveLength(1);
@@ -230,14 +230,14 @@ describe("TransparencyPage", () => {
     fireEvent.change(within(section).getByLabelText(/Filter by category/i), {
       target: { value: "all" },
     });
-    fireEvent.change(within(section).getByPlaceholderText("Search documents…"), {
+    fireEvent.change(within(section).getByPlaceholderText("Search documents"), {
       target: { value: "annual" },
     });
     expect(within(section).getByText("2025 Annual Report")).toBeInTheDocument();
     expect(within(section).queryByText("Q1 Procurement")).toBeNull();
 
     // ...and a non-matching search says so instead of going blank.
-    fireEvent.change(within(section).getByPlaceholderText("Search documents…"), {
+    fireEvent.change(within(section).getByPlaceholderText("Search documents"), {
       target: { value: "no such document" },
     });
     expect(within(section).getByText("No documents match that search or filter.")).toBeInTheDocument();

@@ -92,11 +92,13 @@ export function MapViewControls({ map, showBasemap = true, className = "" }) {
           onClick={() => setGuideOpen(true)}
           aria-label="How to read this map"
           title="How to read this map"
-          className="cvo-map-controls__button"
+          className="cvo-map-controls__button cvo-map-controls__button--guide"
         >
-          <Icon name="info" className="h-4 w-4" />
+          <Icon name="info" className="h-4 w-4 shrink-0" />
+          <span>Map guide</span>
         </button>
       </div>
+
 
       <MapInfoDrawer open={guideOpen} onClose={() => setGuideOpen(false)} />
 

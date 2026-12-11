@@ -32,7 +32,7 @@ export function AnimalTypeDropdown({
       disabled={disabled}
       aria-label="Filter by animal type"
     >
-      <option value="">All animal types</option>
+      <option value="">Filter by animal type</option>
       {types.map((type) => (
         <option key={type} value={type}>
           {type}

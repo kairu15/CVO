@@ -183,13 +183,7 @@ export function MapInfoDrawer({ open, onClose }) {
               Data and imagery
             </h3>
             <ul className="mt-2 space-y-1.5 text-[11px] leading-relaxed text-slate-500">
-              <li>
-                Street basemap © OpenStreetMap contributors.
-              </li>
-              <li>
-                Satellite basemap: Sentinel-2 cloudless by EOX IT Services GmbH
-                (Contains modified Copernicus Sentinel data 2016), CC BY 4.0.
-              </li>
+              <li>Street basemap © OpenStreetMap contributors.</li>
               <li>
                 Barangay boundaries are the PSGC-based boundaries served by this
                 application.

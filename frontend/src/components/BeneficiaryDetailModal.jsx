@@ -120,7 +120,7 @@ export function BeneficiaryDetailModal({
                 onChange={(event) => setAssignId(event.target.value)}
                 disabled={assigning}
               >
-                <option value="">Unassigned (clear assignment)</option>
+                <option value="">Select technician</option>
                 {technicians.map((technician) => (
                   <option key={technician.id} value={technician.id}>
                     {technician.name}

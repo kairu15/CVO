@@ -10,6 +10,7 @@ import {
 import { searchApi } from "../api/searchApi";
 import { getErrorMessage } from "../api/client";
 import { useFlashHighlight } from "../hooks/useFlashHighlight";
+import { useTheme } from "../context/ThemeContext";
 import { Icon } from "./Icons";
 import { ConnectivityStatus } from "./ConnectivityStatus";
 import { SyncStatusBadge } from "./SyncStatusBadge";
@@ -62,6 +63,29 @@ function formatDate(value) {
   return Number.isNaN(date.getTime()) ? "" : date.toLocaleDateString();
 }
 
+/**
+ * Light/dark flip with a circular reveal from the button.
+ *
+ * The theme itself lives in ThemeContext (shared with the account menu); this
+ * button only supplies the click point the reveal grows from.
+ */
+function ThemeToggleButton() {
+  const { theme, revealThemeAt } = useTheme();
+  const next = theme === "dark" ? "light" : "dark";
+
+  return (
+    <button
+      type="button"
+      onClick={revealThemeAt}
+      aria-label={`Switch to ${next} mode`}
+      title={`${next === "light" ? "Light" : "Dark"} mode`}
+      className="cvo-icon-btn cvo-theme-toggle"
+    >
+      <Icon name={theme === "dark" ? "sun" : "moon"} className="h-5 w-5" />
+    </button>
+  );
+}
+
 export function DashboardHeader({ title, subtitle, onOpenSidebar }) {
   const { user } = useAuth();
   const [panel, setPanel] = useState(null); // "search" | "notifications" | null
@@ -104,7 +128,7 @@ export function DashboardHeader({ title, subtitle, onOpenSidebar }) {
   return (
     <header
       ref={headerRef}
-      className="sticky top-0 z-30 flex shrink-0 flex-col border-b border-slate-200/70 bg-white/85 backdrop-blur"
+      className="cvo-topbar sticky top-0 z-30 flex shrink-0 flex-col border-b backdrop-blur lg:top-4 lg:mx-8 lg:mt-4 lg:rounded-[20px] lg:border"
     >
       {/* The header row. Kept as its own flex row so the connectivity bar
           below spans the full width without squeezing the search, sync badge,
@@ -178,8 +202,11 @@ export function DashboardHeader({ title, subtitle, onOpenSidebar }) {
               aria-expanded={panel === "search"}
               placeholder="Search records"
               autoComplete="off"
-              className="field w-60 pl-9 text-xs"
+              className="field w-60 pr-14 pl-9 text-xs"
             />
+            <kbd className="pointer-events-none absolute top-1/2 right-2 -translate-y-1/2 rounded-md border border-slate-200 px-1.5 py-0.5 text-[10px] font-semibold text-slate-400 dark:border-slate-200/60">
+              ⌘K
+            </kbd>
           </form>
 
           {panel === "search" && (
@@ -244,6 +271,14 @@ export function DashboardHeader({ title, subtitle, onOpenSidebar }) {
             </>
           )}
         </div>
+
+        {/* Theme — the same two-state flip the account menu offers, with a
+            circular reveal growing from the click point. Hidden on phones so
+            the header controls never overflow; the account menu carries the
+            same appearance control there. */}
+        <span className="hidden sm:block">
+          <ThemeToggleButton />
+        </span>
 
         {/* Profile */}
         <AccountMenu user={user} onOpen={close} />

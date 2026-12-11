@@ -469,7 +469,7 @@ export default function TechnicianAssignmentsPage() {
       </section>
 
       <section className="card overflow-hidden">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-4 dark:border-slate-200/60">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--hr-line)] px-5 py-4 dark:border-slate-200/60">
           <div>
             <h3 className="font-display text-sm font-semibold text-slate-900 dark:text-slate-900">
               Technician Directory
@@ -508,7 +508,7 @@ export default function TechnicianAssignmentsPage() {
           />
         ) : (
           <>
-            <div className="hidden grid-cols-[minmax(0,1.35fr)_minmax(0,1.2fr)_110px_110px_90px_20px] gap-4 border-b border-slate-100 bg-slate-50/60 px-4 py-2 text-[10px] font-semibold tracking-wider text-slate-500 uppercase lg:grid dark:border-slate-200/60 dark:bg-slate-100/70">
+            <div className="hidden grid-cols-[minmax(0,1.35fr)_minmax(0,1.2fr)_110px_110px_90px_20px] gap-4 border-b border-[var(--hr-line)] bg-[var(--hr-surface-subtle)] px-4 py-2 text-[10px] font-semibold tracking-wider text-slate-500 uppercase lg:grid dark:border-slate-200/60 dark:bg-slate-100/70">
               <span>Technician</span>
               <span>Barangays</span>
               <span>Workload</span>
@@ -517,7 +517,7 @@ export default function TechnicianAssignmentsPage() {
               <span />
             </div>
 
-            <ul className="divide-y divide-slate-100 dark:divide-slate-200/60">
+            <ul className="divide-y divide-[var(--hr-line)] dark:divide-[var(--hr-line)]">
               {rows.map((technician) => {
                 const barangayPreview = technician.barangays.slice(0, 2).join(" · ");
                 const extraBarangays = technician.barangays.length - 2;
@@ -650,7 +650,7 @@ export default function TechnicianAssignmentsPage() {
             </Link>
           </div>
 
-          <ul className="mt-3 divide-y divide-slate-100">
+          <ul className="mt-3 divide-y divide-[var(--hr-line)]">
             {unassigned.households.map((beneficiary) => (
               <li key={beneficiary.id} className="flex items-center gap-3 py-2.5 text-xs">
                 <div className="min-w-0">

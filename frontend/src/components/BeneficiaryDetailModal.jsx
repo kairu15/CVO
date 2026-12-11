@@ -145,7 +145,7 @@ export function BeneficiaryDetailModal({
         </div>
       )}
 
-      <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--hr-line)] pt-4">
         {beneficiary.id ? (
           <div className="flex flex-wrap items-center gap-2">
             {onOpenDispersal && (

@@ -945,7 +945,7 @@ export default function SystemSettingsPage({ roleKey = "admin" }) {
                     {group.items.map((item) => (
                       <li
                         key={item.key}
-                        className="flex items-center justify-between gap-3 rounded-xl border border-slate-100 px-3 py-2"
+                        className="flex items-center justify-between gap-3 rounded-xl border border-[var(--hr-line)] px-3 py-2"
                       >
                         <label
                           htmlFor={`notify-${item.key}`}
@@ -1036,7 +1036,7 @@ export default function SystemSettingsPage({ roleKey = "admin" }) {
                       </span>
                     </summary>
 
-                    <div className="border-t border-slate-100 px-4 py-3">
+                    <div className="border-t border-[var(--hr-line)] px-4 py-3">
                       <div className="flex justify-end">
                         <label className="flex items-center gap-1.5 text-[11px] text-slate-500">
                           Population

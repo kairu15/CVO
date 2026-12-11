@@ -299,7 +299,7 @@ export function AnimalTypeManager() {
                     </div>
 
                     {/* Classifications of this type, in their own order. */}
-                    <ul className="mt-2 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-2">
+                    <ul className="mt-2 flex flex-wrap items-center gap-2 border-t border-[var(--hr-line)] pt-2">
                       {type.classifications.map((classification, index) => (
                         <li
                           key={classification.id}

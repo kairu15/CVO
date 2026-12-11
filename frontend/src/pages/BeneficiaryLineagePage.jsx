@@ -189,7 +189,7 @@ export default function BeneficiaryLineagePage() {
           </ol>
 
           {descendantTree.length > 0 && (
-            <div className="mt-6 border-t border-slate-100 pt-5">
+            <div className="mt-6 border-t border-[var(--hr-line)] pt-5">
               <h3 className="font-display text-sm font-semibold text-slate-900">
                 Offspring genealogy
               </h3>

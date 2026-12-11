@@ -97,15 +97,65 @@ export function ThemeProvider({ children }) {
     setThemeMode(theme === "dark" ? "light" : "dark");
   }, [setThemeMode, theme]);
 
+  /**
+   * Flip the theme with a circular reveal that grows from the click.
+   *
+   * The View Transitions API snapshots the old frame, then the callback swaps
+   * the `dark` class (synchronously, so the new snapshot already has it) and
+   * the CSS animates a clip-path circle over the new frame. React state is
+   * updated through `persist` for the rest of the app.
+   *
+   * Falls back to an instant switch when the API is missing or the reader
+   * asked for reduced motion.
+   */
+  const revealThemeAt = useCallback(
+    (event) => {
+      const next = theme === "dark" ? "light" : "dark";
+      const reduceMotion =
+        typeof window.matchMedia === "function" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      if (typeof document.startViewTransition !== "function" || reduceMotion) {
+        setThemeMode(next);
+        return;
+      }
+
+      const root = document.documentElement;
+      const x = event?.clientX ?? window.innerWidth - 48;
+      const y = event?.clientY ?? 40;
+      const radius = Math.hypot(
+        Math.max(x, window.innerWidth - x),
+        Math.max(y, window.innerHeight - y),
+      );
+
+      root.style.setProperty("--cvo-reveal-x", `${x}px`);
+      root.style.setProperty("--cvo-reveal-y", `${y}px`);
+      root.style.setProperty("--cvo-reveal-r", `${radius}px`);
+
+      const transition = document.startViewTransition(() => {
+        root.classList.toggle("dark", next === "dark");
+        persist(next);
+      });
+
+      transition.finished.finally(() => {
+        root.style.removeProperty("--cvo-reveal-x");
+        root.style.removeProperty("--cvo-reveal-y");
+        root.style.removeProperty("--cvo-reveal-r");
+      });
+    },
+    [persist, setThemeMode, theme],
+  );
+
   const value = useMemo(
     () => ({
       theme,
       mode: preference ?? "system",
       hasChosen: preference !== undefined,
       toggleTheme,
+      revealThemeAt,
       setThemeMode,
     }),
-    [theme, preference, toggleTheme, setThemeMode],
+    [theme, preference, toggleTheme, revealThemeAt, setThemeMode],
   );
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;

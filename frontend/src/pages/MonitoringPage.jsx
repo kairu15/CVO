@@ -486,14 +486,19 @@ export default function MonitoringPage({ roleKey }) {
 
   return (
     <div className="space-y-6">
-      <section className="card p-6">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <p className="eyebrow">Livestock Monthly Monitoring</p>
-            <h2 className="mt-2 font-display text-xl font-bold text-slate-900 sm:text-2xl">
+      <section
+        className="cvo-rise rounded-[20px] border border-[var(--hr-line)] bg-[var(--hr-surface)] p-5 sm:p-6"
+        style={{ "--rise-index": 0 }}
+      >
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="min-w-0">
+            <p className="text-[11px] font-semibold tracking-[0.14em] text-[var(--hr-muted)] uppercase">
+              Livestock Monthly Monitoring
+            </p>
+            <h2 className="mt-1 font-display text-2xl font-bold tracking-tight text-[var(--hr-text)] sm:text-[1.75rem]">
               Monitoring records
             </h2>
-            <p className="mt-2 max-w-2xl text-sm text-slate-600">
+            <p className="mt-2 max-w-2xl text-sm text-[var(--hr-muted)]">
               {viewerRole === "technician"
                 ? "All monitoring records across barangays — your visits and the health oversight view. Add clinical remarks or flag concerns on any entry."
                 : "Visit history grouped per barangay, mirroring the CVO monitoring sheets. Beneficiary identity details flow from the enrolled record — they are never retyped."}
@@ -514,7 +519,7 @@ export default function MonitoringPage({ roleKey }) {
       {/* Oversight at a glance: one aggregate request, polled slower than the
           rows. "Never visited" doubles as the worklist filter. */}
       <section className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
-        {summaryTiles.map((tile) => {
+        {summaryTiles.map((tile, index) => {
           const clickable = Boolean(tile.attention);
           const active = clickable && attention === tile.attention;
           const Wrapper = clickable ? "button" : "div";
@@ -530,18 +535,17 @@ export default function MonitoringPage({ roleKey }) {
                     "aria-pressed": active,
                   }
                 : {})}
-              className={`card px-4 py-3 text-left transition ${
-                clickable ? "hover:border-brand-400 hover:bg-brand-50/40" : ""
-              } ${active ? "border-brand-500 ring-1 ring-brand-500/30" : ""}`}
+              className={`cvo-kpi cvo-rise text-left ${
+                clickable ? "cursor-pointer" : ""
+              } ${active ? "border-brand-500 ring-2 ring-brand-500/30" : ""}`}
+              style={{ "--rise-index": 1 + index }}
             >
-              <p className="text-[11px] font-semibold tracking-[0.12em] text-slate-500 uppercase">
-                {tile.label}
-              </p>
-              <p className="mt-1 font-display text-2xl font-bold text-slate-900 tabular-nums">
+              <p className="cvo-kpi__label">{tile.label}</p>
+              <p className="cvo-kpi__value mt-1 text-2xl">
                 {tile.value === undefined || tile.value === null ? "—" : tile.value}
               </p>
               {tile.hint && (
-                <p className="mt-0.5 text-[11px] text-slate-500">{tile.hint}</p>
+                <p className="cvo-kpi__hint mt-0.5">{tile.hint}</p>
               )}
               {tile.tone === "amber" && Number(tile.value) > 0 && (
                 <span className="mt-1 inline-block h-1.5 w-1.5 rounded-full bg-amber-500" />
@@ -554,7 +558,10 @@ export default function MonitoringPage({ roleKey }) {
       {/* Filter row. Every filter runs server-side, before pagination, so a
           selection shows the WHOLE matching set rather than a page slice. */}
       {(months.length > 0 || animalTypes.length > 0 || isAdmin) && !loading && (
-        <section className="card px-4 py-3">
+        <section
+          className="card cvo-rise p-4 sm:p-5"
+          style={{ "--rise-index": 6 }}
+        >
           <FilterToolbar
             collapsible
             search={
@@ -705,8 +712,11 @@ export default function MonitoringPage({ roleKey }) {
           />
         </section>
       ) : (
-        <section className="card overflow-hidden">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-4 py-2 text-xs text-slate-500 dark:border-slate-200/60 dark:text-slate-400">
+        <section
+          className="card cvo-rise overflow-hidden"
+          style={{ "--rise-index": 7 }}
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--hr-line)] px-4 py-2.5 text-xs text-[var(--hr-muted)]">
             <span aria-live="polite">{updatedLabel}</span>
             <button
               type="button"

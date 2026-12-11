@@ -118,7 +118,7 @@ export function FarmerSignatureDialog({ open, record, onClose }) {
             </div>
           </dl>
 
-          <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-3 dark:border-slate-200/70">
+          <div className="rounded-xl border border-slate-200 bg-[var(--hr-surface-subtle)] p-3 dark:border-slate-200/70">
             {loading && !hasSignature ? (
               <p className="py-10 text-center text-sm text-slate-500">Loading signature…</p>
             ) : hasSignature ? (

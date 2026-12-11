@@ -30,7 +30,6 @@ const FOCUSABLE =
  * @param {import("react").RefObject<HTMLElement>} [props.initialFocusRef]
  * @param {import("react").RefObject<HTMLElement>} [props.returnFocusRef]
  * @param {string} [props.describedById]
- * @param {boolean} [props.animated] fade/scale the backdrop and panel
  * @param {boolean} [props.closing] play the exit animation before unmounting
  * @param {import("react").ReactNode} props.children
  */
@@ -45,7 +44,6 @@ export function Modal({
   initialFocusRef,
   returnFocusRef,
   describedById,
-  animated = false,
   closing = false,
   children,
 }) {
@@ -108,7 +106,11 @@ export function Modal({
     document.addEventListener("keydown", onKeyDown);
 
     const previousOverflow = document.body.style.overflow;
+    const previousPadding = document.body.style.paddingRight;
+    // Reserve the scrollbar width so locking the page does not shift it.
+    const scrollbar = window.innerWidth - document.documentElement.clientWidth;
     document.body.style.overflow = "hidden";
+    if (scrollbar > 0) document.body.style.paddingRight = `${scrollbar}px`;
 
     let frame = null;
     if (trapFocus) {
@@ -123,6 +125,7 @@ export function Modal({
     return () => {
       document.removeEventListener("keydown", onKeyDown);
       document.body.style.overflow = previousOverflow;
+      document.body.style.paddingRight = previousPadding;
       window.cancelAnimationFrame(frame);
 
       if (trapFocus) {
@@ -134,23 +137,18 @@ export function Modal({
 
   if (!open) return null;
 
-  const backdropAnimation = animated
-    ? closing
-      ? "modal-backdrop-exit"
-      : "modal-backdrop-enter"
-    : "";
-  const panelAnimation = animated
-    ? closing
-      ? "modal-panel-exit"
-      : "modal-panel-enter"
-    : "";
+  // Every dialog now enters with the shared motion. The exit still requires a
+  // caller-managed presence (`animated` + `closing`) so existing unmount timing
+  // and tests are unchanged.
+  const backdropAnimation = closing ? "modal-backdrop-exit" : "modal-backdrop-enter";
+  const panelAnimation = closing ? "modal-panel-exit" : "modal-panel-enter";
 
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div className="modal-root fixed inset-0 z-50 flex items-center justify-center p-4">
       <div
         aria-hidden="true"
         onClick={closeDisabled ? undefined : onClose}
-        className={`absolute inset-0 bg-slate-900/40 backdrop-blur-sm dark:bg-black/60 ${backdropAnimation}`}
+        className={`cvo-scrim absolute inset-0 ${backdropAnimation}`}
       />
       <div
         ref={dialogRef}
@@ -159,7 +157,7 @@ export function Modal({
         aria-label={title}
         aria-describedby={describedById}
         tabIndex={-1}
-        className={`card relative z-10 max-h-[90vh] w-full max-w-2xl overflow-y-auto p-6 outline-none ${contentClassName ?? ""} ${panelAnimation}`}
+        className={`modal-dialog card relative z-10 max-h-[90vh] w-full max-w-2xl overflow-y-auto p-6 outline-none ${contentClassName ?? ""} ${panelAnimation}`}
       >
         <div className="flex items-start justify-between gap-4">
           <h3 className={`font-display text-lg font-bold text-slate-900 ${titleClassName ?? ""}`}>

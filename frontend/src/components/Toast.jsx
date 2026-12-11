@@ -133,7 +133,7 @@ function ToastCard({ toast, onDismiss }) {
       onMouseLeave={resumeForPointer}
       onFocusCapture={pauseForFocus}
       onBlurCapture={resumeForFocus}
-      className={`toast-card pointer-events-auto relative flex w-full items-start gap-3 overflow-hidden rounded-2xl border border-slate-200/80 bg-white py-3.5 pr-2.5 pl-3.5 shadow-panel dark:border-slate-200/60 ${
+      className={`toast-card pointer-events-auto relative flex w-full items-start gap-3 overflow-hidden rounded-2xl border border-white/10 bg-[#101212] py-3.5 pr-2.5 pl-3.5 text-white shadow-panel ${
         toast.leaving ? "toast-exit" : "toast-enter"
       }`}
     >
@@ -145,15 +145,15 @@ function ToastCard({ toast, onDismiss }) {
       </span>
 
       <div className="min-w-0 flex-1 pt-0.5">
-        <p className="text-sm font-semibold text-slate-900">
+        <p className="text-sm font-semibold text-white">
           {variant.label}
         </p>
-        <p className="mt-0.5 text-sm leading-snug text-slate-600">
+        <p className="mt-0.5 text-sm leading-snug text-white/75">
           {toast.message}
           {toast.action && (
             <a
               href={toast.action.href}
-              className="mt-1 block font-semibold text-brand-700 underline decoration-brand-300 underline-offset-2 hover:text-brand-800 dark:text-brand-800"
+              className="mt-1 block font-semibold text-[#a9d6bb] underline decoration-white/30 underline-offset-2 hover:text-white"
             >
               {toast.action.label}
             </a>
@@ -166,7 +166,7 @@ function ToastCard({ toast, onDismiss }) {
         onClick={() => onDismiss(toast.id)}
         aria-label="Dismiss notification"
         title="Dismiss"
-        className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700 dark:hover:bg-slate-200/50 dark:hover:text-slate-500"
+        className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-white/55 transition hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
       >
         <Icon name="close" className="h-4 w-4" />
       </button>
@@ -174,7 +174,7 @@ function ToastCard({ toast, onDismiss }) {
       {showProgress && (
         <div
           aria-hidden="true"
-          className="absolute inset-x-0 bottom-0 h-0.5 bg-slate-100 dark:bg-slate-200/50"
+          className="absolute inset-x-0 bottom-0 h-0.5 bg-white/10"
         >
           <div
             className={`toast-progress h-full origin-left ${variant.progress}`}

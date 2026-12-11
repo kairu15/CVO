@@ -332,7 +332,7 @@ export default function ContactInboxPage() {
       </section>
 
       <section className="card overflow-hidden">
-        <div className="flex flex-col gap-3 border-b border-slate-100 p-4 sm:flex-row sm:items-end dark:border-slate-200/60">
+        <div className="flex flex-col gap-3 border-b border-[var(--hr-line)] p-4 sm:flex-row sm:items-end dark:border-slate-200/60">
           <SearchField
             id="contact-inbox-search"
             label="Search messages"
@@ -392,7 +392,7 @@ export default function ContactInboxPage() {
             }
           />
         ) : (
-          <ul className="divide-y divide-slate-100 dark:divide-slate-200/60">
+          <ul className="divide-y divide-[var(--hr-line)] dark:divide-[var(--hr-line)]">
             {rows.map((message) => (
               <li key={message.id}>
                 <button
@@ -652,7 +652,7 @@ export default function ContactInboxPage() {
               {detail.deliveries.length === 0 ? (
                 <p className="mt-2 text-xs text-slate-500">No delivery attempts recorded.</p>
               ) : (
-                <ul className="mt-2 divide-y divide-slate-100 rounded-xl border border-slate-200 dark:divide-slate-200/60">
+                <ul className="mt-2 divide-y divide-[var(--hr-line)] rounded-xl border border-slate-200 dark:divide-[var(--hr-line)]">
                   {detail.deliveries.map((log) => (
                     <li
                       key={log.id}

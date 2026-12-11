@@ -105,7 +105,7 @@ export default function LandingPage() {
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-44 bg-gradient-to-t from-cvo-navy to-transparent"
         />
-        <div className="relative z-10 mx-auto flex min-h-[34rem] max-w-6xl flex-col justify-center px-4 pb-20 pt-36 sm:px-6 lg:min-h-[38rem] lg:pb-24 lg:pt-40">
+        <div className="relative z-10 mx-auto flex min-h-[30rem] max-w-6xl flex-col justify-center px-4 pt-28 pb-14 sm:min-h-[34rem] sm:px-6 sm:pt-36 sm:pb-20 lg:min-h-[38rem] lg:pb-24 lg:pt-40">
           <div className="max-w-3xl">
             <span className="inline-flex items-center gap-2 rounded-pill border border-white/20 bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-cvo-glint backdrop-blur-sm">
               <Icon name="sprout" className="h-4 w-4" />
@@ -198,7 +198,7 @@ export default function LandingPage() {
 
           <PublicReveal className="mt-8" delay={80}>
             <div className="public-card overflow-hidden">
-              <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3.5 dark:border-slate-200">
+              <div className="flex items-center justify-between border-b border-[var(--hr-line)] px-5 py-3.5 dark:border-slate-200">
                 <span className="flex items-center gap-2 text-sm font-semibold text-slate-700 dark:text-slate-200">
                   <Icon name="map" className="h-4 w-4 text-cvo-teal" />
                   Dispersal map
@@ -313,7 +313,7 @@ export default function LandingPage() {
               {systemObjectives.map((objective, index) => (
                 <li
                   key={objective.title}
-                  className="group rounded-xl border border-slate-200/80 bg-cvo-mist/60 p-5 transition hover:border-cvo-teal-accent/50 hover:bg-white dark:border-slate-200"
+                  className="group rounded-2xl border border-slate-200/70 bg-cvo-mist/60 p-5 transition hover:-translate-y-0.5 hover:border-cvo-teal-accent/50 hover:bg-white hover:shadow-card dark:border-slate-200"
                 >
                   <div className="flex items-center justify-between">
                     <span className="grid h-10 w-10 place-items-center rounded-lg bg-cvo-teal/10 text-cvo-teal">
@@ -385,7 +385,7 @@ export default function LandingPage() {
               {officeAbout.structure.map((unit, index) => (
                 <div
                   key={unit.unit}
-                  className="rounded-xl border border-slate-200/80 p-4 dark:border-slate-200"
+                  className="rounded-2xl border border-slate-200/70 bg-white/60 p-4 dark:border-slate-200"
                 >
                   <p className="text-xs font-semibold tracking-wide text-cvo-teal uppercase">
                     {index + 1}. {unit.unit}
@@ -438,7 +438,7 @@ export default function LandingPage() {
 
                 {/* Native <details>: requirements and procedure expand without a
                     line of JS, keyboard and screen-reader accessible by default. */}
-                <details className="group mt-4 border-t border-slate-100 pt-3 dark:border-slate-200">
+                <details className="group mt-4 border-t border-[var(--hr-line)] pt-3 dark:border-slate-200">
                   <summary className="flex min-h-11 w-full cursor-pointer list-none items-center justify-between gap-2 text-xs font-semibold text-cvo-teal hover:text-cvo-navy [&::-webkit-details-marker]:hidden">
                     Requirements &amp; procedure
                     <Icon
@@ -500,7 +500,7 @@ export default function LandingPage() {
                   key={feature.title}
                   as="article"
                   delay={(index % 3) * 50}
-                  className="rounded-xl border border-slate-200/80 bg-white p-5 dark:border-slate-200"
+                  className="rounded-2xl border border-slate-200/70 bg-white p-5 transition hover:-translate-y-0.5 hover:border-cvo-teal-accent/40 hover:shadow-card dark:border-slate-200"
                 >
                   <span className="grid h-10 w-10 place-items-center rounded-lg bg-cvo-teal/10 text-cvo-teal">
                     <Icon name={feature.icon} className="h-5 w-5" />
@@ -701,7 +701,7 @@ function DeferredLandingMap({ barangays, totals }) {
 function MapSkeleton() {
   return (
     <div
-      className={`${SNAPSHOT_MAP_HEIGHT} relative overflow-hidden rounded-xl bg-cvo-cloud`}
+      className={`${SNAPSHOT_MAP_HEIGHT} relative overflow-hidden rounded-2xl bg-cvo-cloud`}
       role="status"
       aria-live="polite"
       data-testid="map-skeleton"
@@ -757,7 +757,7 @@ function IllustrativeMapSvg() {
     <svg
       viewBox="0 0 400 260"
       preserveAspectRatio="xMidYMid slice"
-      className={`block ${SNAPSHOT_MAP_HEIGHT} w-full`}
+      className={`block ${SNAPSHOT_MAP_HEIGHT} w-full rounded-2xl`}
       aria-hidden="true"
       data-testid="illustrative-map"
     >

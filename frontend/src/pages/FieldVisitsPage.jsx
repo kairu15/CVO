@@ -773,7 +773,7 @@ export default function FieldVisitsPage({ roleKey = "technician" }) {
           )}
 
           {due.households.length > 0 ? (
-            <ul className="mt-2 divide-y divide-slate-100">
+            <ul className="mt-2 divide-y divide-[var(--hr-line)]">
               {due.households.map((household) => (
                 <li key={household.id} className="flex flex-wrap items-center gap-2 py-2 text-xs">
                   <Link
@@ -865,7 +865,7 @@ export default function FieldVisitsPage({ roleKey = "technician" }) {
                     </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-[var(--hr-line)]">
                   {visits.map((visit) => (
                     <tr key={visit.id} className="transition hover:bg-brand-50/40">
                       {deletableIds.length > 0 && (
@@ -1090,7 +1090,7 @@ export default function FieldVisitsPage({ roleKey = "technician" }) {
               </div>
             )}
 
-            <div className="flex flex-wrap justify-end gap-2 border-t border-slate-100 pt-3">
+            <div className="flex flex-wrap justify-end gap-2 border-t border-[var(--hr-line)] pt-3">
               <Link
                 to={`/dashboard/${roleKey}/beneficiaries/${detail.beneficiary_id}/lineage`}
                 className="btn-secondary !px-3.5 !py-1.5 text-xs"

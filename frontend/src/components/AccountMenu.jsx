@@ -260,7 +260,7 @@ export function AccountMenu({ user, onOpen }) {
 
           <section
             aria-labelledby="account-appearance-heading"
-            className="border-t border-slate-100 px-3.5 py-3 dark:border-slate-200/60"
+            className="border-t border-[var(--hr-line)] px-3.5 py-3 dark:border-slate-200/60"
           >
             <div className="flex items-center justify-between gap-3">
               <h3
@@ -304,7 +304,7 @@ export function AccountMenu({ user, onOpen }) {
 
           <section
             aria-labelledby="account-settings-heading"
-            className="border-t border-slate-100 px-3.5 py-3 dark:border-slate-200/60"
+            className="border-t border-[var(--hr-line)] px-3.5 py-3 dark:border-slate-200/60"
           >
             <h3
               id="account-settings-heading"
@@ -335,7 +335,7 @@ export function AccountMenu({ user, onOpen }) {
             </nav>
           </section>
 
-          <div className="border-t border-slate-100 p-2 dark:border-slate-200/60">
+          <div className="border-t border-[var(--hr-line)] p-2 dark:border-slate-200/60">
             <button
               type="button"
               onClick={() => {

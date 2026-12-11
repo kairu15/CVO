@@ -33,9 +33,9 @@ export default function TermsPage() {
           otherwise show through and put dark body copy on a dark image in
           light mode. The token flips in dark mode. */}
       <div className="relative z-10 bg-cvo-mist">
-      <div className="mx-auto max-w-3xl px-4 pb-10 pt-28 sm:px-6 lg:pb-14 lg:pt-32">
-        <div className="max-w-3xl">
-          <p className="eyebrow">Terms of use</p>
+      <div className="mx-auto max-w-3xl px-4 pb-14 pt-28 sm:px-6 lg:pb-16 lg:pt-32">
+        <div className="public-card p-6 sm:p-8">
+          <p className="public-eyebrow">Terms of use</p>
           <h1 className="mt-3 font-display text-2xl font-bold text-slate-900 sm:text-3xl">
             Using this website
           </h1>
@@ -48,8 +48,8 @@ export default function TermsPage() {
           </p>
         </div>
 
-        <div className="mt-10 space-y-10">
-          <section aria-label="The programme information published here">
+        <div className="public-card mt-6 divide-y divide-[var(--hr-line)] px-6 sm:px-8">
+          <section aria-label="The programme information published here" className="py-8">
             <h2 className="font-display text-base font-semibold text-slate-900">
               The programme information published here
             </h2>
@@ -64,7 +64,7 @@ export default function TermsPage() {
             </p>
           </section>
 
-          <section aria-label="Staff accounts">
+          <section aria-label="Staff accounts" className="py-8">
             <h2 className="font-display text-base font-semibold text-slate-900">
               Staff accounts
             </h2>
@@ -77,7 +77,7 @@ export default function TermsPage() {
             </p>
           </section>
 
-          <section aria-label="Acceptable use">
+          <section aria-label="Acceptable use" className="py-8">
             <h2 className="font-display text-base font-semibold text-slate-900">
               Acceptable use
             </h2>
@@ -91,7 +91,7 @@ export default function TermsPage() {
             </p>
           </section>
 
-          <section aria-label="Content and intellectual property">
+          <section aria-label="Content and intellectual property" className="py-8">
             <h2 className="font-display text-base font-semibold text-slate-900">
               Content and intellectual property
             </h2>
@@ -105,7 +105,7 @@ export default function TermsPage() {
             </p>
           </section>
 
-          <section aria-label="External links">
+          <section aria-label="External links" className="py-8">
             <h2 className="font-display text-base font-semibold text-slate-900">
               External links
             </h2>
@@ -117,7 +117,7 @@ export default function TermsPage() {
             </p>
           </section>
 
-          <section aria-label="Availability and changes">
+          <section aria-label="Availability and changes" className="py-8">
             <h2 className="font-display text-base font-semibold text-slate-900">
               Availability and changes
             </h2>
@@ -130,7 +130,7 @@ export default function TermsPage() {
             </p>
           </section>
 
-          <section aria-label="Privacy">
+          <section aria-label="Privacy" className="py-8">
             <h2 className="font-display text-base font-semibold text-slate-900">
               Privacy
             </h2>
@@ -139,7 +139,7 @@ export default function TermsPage() {
               is explained in the{" "}
               <Link
                 to="/privacy"
-                className="font-medium text-brand-700 underline-offset-2 hover:underline dark:text-brand-300"
+                className="font-medium text-cvo-teal underline-offset-2 hover:underline"
               >
                 privacy notice
               </Link>
@@ -147,7 +147,7 @@ export default function TermsPage() {
             </p>
           </section>
 
-          <section aria-label="Contact the office">
+          <section aria-label="Contact the office" className="py-8">
             <h2 className="font-display text-base font-semibold text-slate-900">
               Questions about these terms
             </h2>
@@ -155,7 +155,7 @@ export default function TermsPage() {
               Contact the {site.office} at{" "}
               <a
                 href={`mailto:${contact.email}`}
-                className="font-medium text-brand-700 underline-offset-2 hover:underline dark:text-brand-300"
+                className="font-medium text-cvo-teal underline-offset-2 hover:underline"
               >
                 {contact.email}
               </a>{" "}
@@ -164,7 +164,7 @@ export default function TermsPage() {
           </section>
         </div>
 
-        <p className="mt-12 border-t border-slate-200/70 pt-6 text-xs text-slate-500 dark:border-slate-200/70">
+        <p className="mt-6 text-center text-xs text-[var(--hr-muted)]">
           Last updated December 2026. This page covers the public website only.
         </p>
       </div>

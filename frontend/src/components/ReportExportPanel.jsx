@@ -194,7 +194,7 @@ export function ReportExportPanel({
 
   return (
     <>
-      <form onSubmit={handleSubmit} className="mt-5 border-t border-slate-100 pt-4">
+      <form onSubmit={handleSubmit} className="mt-5 border-t border-[var(--hr-line)] pt-4">
         <div className="filter-toolbar">
           {REPORT_TEMPLATES.length > 1 && (
             <div>
@@ -317,7 +317,7 @@ export function ReportExportPanel({
                   <tbody>
                     {preview.rows?.length ? (
                       preview.rows.map((row, index) => (
-                        <tr key={index} className="border-b border-slate-100 align-top">
+                        <tr key={index} className="border-b border-[var(--hr-line)] align-top">
                           {preview.columns?.map((column) => (
                             <td key={column.key} className="px-2 py-1.5">
                               {row[column.key] || "—"}

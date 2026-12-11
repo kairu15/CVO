@@ -412,7 +412,7 @@ export default function BackupPage() {
           </section>
 
           <section className="card overflow-hidden">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-4 py-3 dark:border-slate-200/60">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--hr-line)] px-4 py-3 dark:border-slate-200/60">
               <div>
                 <h2 className="font-display text-base font-semibold text-slate-900">
                   {t("backup.sets")}
@@ -457,7 +457,7 @@ export default function BackupPage() {
             </div>
 
             {uploadProgress !== null ? (
-              <div className="border-b border-slate-100 px-4 py-3 dark:border-slate-200/60">
+              <div className="border-b border-[var(--hr-line)] px-4 py-3 dark:border-slate-200/60">
                 <div className="flex items-center justify-between text-xs font-semibold text-slate-600">
                   <span>{t("backup.uploading")}</span>
                   <span>{uploadProgress}%</span>
@@ -492,7 +492,7 @@ export default function BackupPage() {
                         <th className="px-4 py-2.5 text-right">{t("backup.actions")}</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100 dark:divide-slate-200/40">
+                    <tbody className="divide-y divide-[var(--hr-line)] dark:divide-slate-200/40">
                       {sets.map((set) => (
                         <tr key={set.id} className="align-top">
                           <td className="px-4 py-3">
@@ -541,7 +541,7 @@ export default function BackupPage() {
                   </table>
                 </div>
 
-                <ul className="divide-y divide-slate-100 sm:hidden dark:divide-slate-200/40">
+                <ul className="divide-y divide-[var(--hr-line)] sm:hidden dark:divide-slate-200/40">
                   {sets.map((set) => (
                     <li key={set.id} className="space-y-3 px-4 py-4">
                       <div className="flex items-start justify-between gap-2">

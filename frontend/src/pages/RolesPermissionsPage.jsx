@@ -480,7 +480,7 @@ export default function RolesPermissionsPage({ roleKey = "admin" }) {
 
           {/* One sticky, filterable matrix */}
           <section className="card overflow-hidden">
-            <div className="border-b border-slate-100 px-4 py-3 sm:px-5">
+            <div className="border-b border-[var(--hr-line)] px-4 py-3 sm:px-5">
               <FilterToolbar
                 search={
                   <SearchField
@@ -586,7 +586,7 @@ export default function RolesPermissionsPage({ roleKey = "admin" }) {
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[640px] text-sm">
                   <thead className="sticky top-0 z-20 bg-white">
-                    <tr className="border-b border-slate-100 text-left text-[11px] tracking-wide text-slate-500 uppercase">
+                    <tr className="border-b border-[var(--hr-line)] text-left text-[11px] tracking-wide text-slate-500 uppercase">
                       <th className="sticky left-0 z-30 w-[52%] bg-white px-4 py-2.5 font-semibold">
                         Capability
                       </th>
@@ -603,7 +603,7 @@ export default function RolesPermissionsPage({ roleKey = "admin" }) {
                       ))}
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-[var(--hr-line)]">
                     {filteredGroups.map((group) => {
                       const isCollapsed = collapsed.has(group.group);
                       const fullGroup = group.allPermissions ?? group.permissions;
@@ -742,7 +742,7 @@ export default function RolesPermissionsPage({ roleKey = "admin" }) {
               </div>
             )}
 
-            <p className="border-t border-slate-100 px-4 py-2.5 text-[11px] text-slate-500">
+            <p className="border-t border-[var(--hr-line)] px-4 py-2.5 text-[11px] text-slate-500">
               Changes save immediately and are audited. Write capabilities
               require their read capability; group actions apply in one
               transaction.
@@ -751,7 +751,7 @@ export default function RolesPermissionsPage({ roleKey = "admin" }) {
 
           {/* Read scope — still role-driven, by design */}
           <section className="card overflow-hidden">
-            <div className="border-b border-slate-100 bg-slate-50/60 px-4 py-2.5">
+            <div className="border-b border-[var(--hr-line)] bg-[var(--hr-surface-subtle)] px-4 py-2.5">
               <h3 className="font-display text-xs font-semibold tracking-wide text-slate-700 uppercase">
                 How far each role&apos;s view reaches
               </h3>
@@ -766,7 +766,7 @@ export default function RolesPermissionsPage({ roleKey = "admin" }) {
                   ))}
                 </colgroup>
                 <thead>
-                  <tr className="border-b border-slate-100 text-left text-[11px] tracking-wide text-slate-500 uppercase">
+                  <tr className="border-b border-[var(--hr-line)] text-left text-[11px] tracking-wide text-slate-500 uppercase">
                     <th className="px-4 py-2.5 font-semibold">Record type</th>
                     {ROLE_KEYS.map((key) => (
                       <th key={key} className="px-4 py-2.5 text-center font-semibold">
@@ -775,7 +775,7 @@ export default function RolesPermissionsPage({ roleKey = "admin" }) {
                     ))}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-[var(--hr-line)]">
                   {READ_SCOPE.map((row) => (
                     <tr key={row.label} className="transition hover:bg-brand-50/40">
                       <td className="px-4 py-3 font-semibold text-slate-900">{row.label}</td>
@@ -802,7 +802,7 @@ export default function RolesPermissionsPage({ roleKey = "admin" }) {
               </table>
             </div>
 
-            <div className="flex flex-wrap gap-x-5 gap-y-1 border-t border-slate-100 px-4 py-2.5 text-[11px] text-slate-500">
+            <div className="flex flex-wrap gap-x-5 gap-y-1 border-t border-[var(--hr-line)] px-4 py-2.5 text-[11px] text-slate-500">
               <span>
                 <span className="font-semibold text-slate-700">All</span> — every
                 row city-wide.
@@ -817,7 +817,7 @@ export default function RolesPermissionsPage({ roleKey = "admin" }) {
               </span>
             </div>
 
-            <p className="border-t border-slate-100 px-4 py-2.5 text-[11px] text-slate-500">
+            <p className="border-t border-[var(--hr-line)] px-4 py-2.5 text-[11px] text-slate-500">
               Scope is decided inside the Policies per record type — granting a
               capability above never widens whose rows it reaches. A technician
               granted a clinical capability, for example, would still only ever

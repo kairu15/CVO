@@ -592,7 +592,7 @@ function HealthDetail({ detail, loading, error, onClose, roleKey }) {
                 No clinical examination has been recorded.
               </p>
             ) : (
-              <ol className="mt-2 divide-y divide-slate-100 rounded-xl border border-slate-200">
+              <ol className="mt-2 divide-y divide-[var(--hr-line)] rounded-xl border border-slate-200">
                 {records.map((record) => (
                   <li key={record.id} className="px-4 py-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
@@ -667,7 +667,7 @@ function HealthDetail({ detail, loading, error, onClose, roleKey }) {
                 No case observations are recorded.
               </p>
             ) : (
-              <ol className="mt-2 divide-y divide-slate-100 rounded-xl border border-slate-200">
+              <ol className="mt-2 divide-y divide-[var(--hr-line)] rounded-xl border border-slate-200">
                 {cases.map((note) => (
                   <li key={note.id} className="px-4 py-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
@@ -778,7 +778,7 @@ function HealthDetail({ detail, loading, error, onClose, roleKey }) {
               <h4 className="font-display text-sm font-semibold text-slate-900">
                 Monitoring visits
               </h4>
-              <ul className="mt-2 divide-y divide-slate-100 rounded-xl border border-slate-200">
+              <ul className="mt-2 divide-y divide-[var(--hr-line)] rounded-xl border border-slate-200">
                 {monitoring.map((record) => (
                   <li key={record.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 text-xs">
                     <span className="font-semibold text-slate-800">
@@ -1220,7 +1220,7 @@ export default function AnimalHealthPage({ roleKey = "technician" }) {
       {error && <InlineAlert message={error} onDismiss={() => setError(null)} />}
 
       <section className="card overflow-hidden">
-        <div className="border-b border-slate-100 p-4">
+        <div className="border-b border-[var(--hr-line)] p-4">
           <FilterToolbar
             collapsible
             search={
@@ -1371,7 +1371,7 @@ export default function AnimalHealthPage({ roleKey = "technician" }) {
           />
         ) : (
           <>
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-slate-100 bg-slate-50/60 px-4 py-2.5 text-[11px] text-slate-500">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-[var(--hr-line)] bg-[var(--hr-surface-subtle)] px-4 py-2.5 text-[11px] text-slate-500">
               <span className="font-semibold text-slate-700">
                 {meta?.total ?? rows.length}{" "}
                 {(meta?.total ?? rows.length) === 1 ? "animal" : "animals"}
@@ -1418,7 +1418,7 @@ export default function AnimalHealthPage({ roleKey = "technician" }) {
                     </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-[var(--hr-line)]">
                   {rows.map((row) => (
                     <tr key={row.id} className="align-top transition hover:bg-brand-50/30">
                       <td className="px-4 py-2.5">

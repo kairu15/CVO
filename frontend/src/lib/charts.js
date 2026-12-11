@@ -18,6 +18,7 @@ const LIGHT = {
   accent: "#4e8a6b", // Evergreen — Cedar Leaf
   deep: "#163b2a", // Evergreen — Deep Fir
   sage: "#558167", // Brunswick/Sage 500
+  tint: "#bdd2c7", // pale sage — the idle / secondary stacked series
   olive: "#6c7a3c", // Olive 600 (agriculture)
   earth: "#ac805b", // Frappe 500 (historical / warm)
   sand: "#d1b497", // Frappe 300
@@ -32,6 +33,7 @@ const DARK = {
   accent: "#83c2a1", // Cedar Leaf, lifted
   deep: "#a9d6bc", // Deep Fir becomes the lightest green series
   sage: "#7fa887",
+  tint: "#4b5a52", // muted sage — secondary series on a dark card
   olive: "#b3c072",
   earth: "#d7a67f",
   sand: "#e6cdb0",

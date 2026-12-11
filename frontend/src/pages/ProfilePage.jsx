@@ -152,11 +152,11 @@ export function ProfilePage() {
           onRetry={loadSecurity}
         />
 
-        <div className="mt-6 border-t border-slate-100 pt-6 dark:border-slate-200/60">
+        <div className="mt-6 border-t border-[var(--hr-line)] pt-6 dark:border-slate-200/60">
           <PasswordForm />
         </div>
 
-        <div className="mt-6 border-t border-slate-100 pt-6 dark:border-slate-200/60">
+        <div className="mt-6 border-t border-[var(--hr-line)] pt-6 dark:border-slate-200/60">
           <SessionsSection
             security={security}
             loading={securityLoading}
@@ -523,7 +523,7 @@ function AccountSummary({ account }) {
   ];
 
   return (
-    <div className="mt-6 border-t border-slate-100 pt-5 dark:border-slate-200/60">
+    <div className="mt-6 border-t border-[var(--hr-line)] pt-5 dark:border-slate-200/60">
       <h3 className="text-xs font-semibold tracking-wide text-slate-500 uppercase">
         Account information
       </h3>
@@ -554,7 +554,7 @@ function TechnicianSection({ technician }) {
   const count = technician.assigned_farmers;
 
   return (
-    <div className="mt-6 border-t border-slate-100 pt-5 dark:border-slate-200/60">
+    <div className="mt-6 border-t border-[var(--hr-line)] pt-5 dark:border-slate-200/60">
       <h3 className="text-xs font-semibold tracking-wide text-slate-500 uppercase">Work overview</h3>
       <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-slate-600">
@@ -575,16 +575,16 @@ function TechnicianSection({ technician }) {
 
 function ClinicalSection({ clinical }) {
   return (
-    <div className="mt-6 border-t border-slate-100 pt-5 dark:border-slate-200/60">
+    <div className="mt-6 border-t border-[var(--hr-line)] pt-5 dark:border-slate-200/60">
       <h3 className="text-xs font-semibold tracking-wide text-slate-500 uppercase">Work overview</h3>
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
-        <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-4">
+        <div className="rounded-xl border border-slate-200 bg-[var(--hr-surface-subtle)] p-4">
           <p className="font-display text-2xl font-bold text-slate-900">
             {clinical.health_records_count}
           </p>
           <p className="text-xs text-slate-500">Health records authored</p>
         </div>
-        <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-4">
+        <div className="rounded-xl border border-slate-200 bg-[var(--hr-surface-subtle)] p-4">
           <p className="font-display text-2xl font-bold text-slate-900">
             {clinical.case_notes_count}
           </p>
@@ -640,7 +640,7 @@ function SecuritySummary({ security, loading, error, onRetry }) {
 
 function SecurityFact({ icon, label, value }) {
   return (
-    <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-4 dark:border-slate-200/60 dark:bg-slate-100/40">
+    <div className="rounded-xl border border-slate-200 bg-[var(--hr-surface-subtle)] p-4 dark:border-slate-200/60 dark:bg-slate-100/40">
       <div className="flex items-center gap-2 text-slate-500">
         <Icon name={icon} className="h-4 w-4" />
         <span className="text-[11px] font-semibold tracking-wide uppercase">{label}</span>
@@ -870,12 +870,12 @@ function SessionsSection({ security, loading, error, onRefresh }) {
       {loading ? (
         <SkeletonList rows={2} rowClassName="h-12" className="mt-3" />
       ) : error ? null : sessions.length === 0 ? (
-        <p className="mt-3 rounded-xl border border-slate-100 px-4 py-3 text-xs text-slate-500">
+        <p className="mt-3 rounded-xl border border-[var(--hr-line)] px-4 py-3 text-xs text-slate-500">
           No active sessions were reported. If you are signed in on this device, it may use a session type that is not
           listed here.
         </p>
       ) : (
-        <ul className="mt-3 divide-y divide-slate-100 rounded-xl border border-slate-200 dark:divide-slate-200/60 dark:border-slate-200/60">
+        <ul className="mt-3 divide-y divide-[var(--hr-line)] rounded-xl border border-slate-200 dark:divide-[var(--hr-line)] dark:border-slate-200/60">
           {sessions.map((session) => (
             <li key={session.key} className="flex items-start gap-3 px-4 py-3">
               <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-slate-100 text-slate-600">
@@ -924,7 +924,7 @@ function SessionsSection({ security, loading, error, onRefresh }) {
         />
       )}
 
-      <div className="mt-6 border-t border-slate-100 pt-5 dark:border-slate-200/60">
+      <div className="mt-6 border-t border-[var(--hr-line)] pt-5 dark:border-slate-200/60">
         <h3 className="font-display text-sm font-bold text-slate-900">Recent account activity</h3>
         {activity.length === 0 ? (
           <p className="mt-2 text-xs text-slate-500">No recent security activity recorded.</p>
@@ -985,7 +985,7 @@ function TourSettings() {
   const { resetAll } = tour;
 
   return (
-    <div className="mt-6 border-t border-slate-100 pt-5 dark:border-slate-200/60">
+    <div className="mt-6 border-t border-[var(--hr-line)] pt-5 dark:border-slate-200/60">
       <h3 className="font-display text-sm font-bold text-slate-900">Guided tours</h3>
       <p className="mt-1 max-w-2xl text-xs text-slate-500">
         Page tours are remembered for this account. Restart them to see the help

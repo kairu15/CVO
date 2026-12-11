@@ -385,7 +385,7 @@ export function HealthRecordFormModal({
           </div>
         )}
 
-        <div className="mt-5 border-t border-slate-100 pt-4">
+        <div className="mt-5 border-t border-[var(--hr-line)] pt-4">
           <p className="text-[10px] font-semibold tracking-[0.14em] text-slate-500 uppercase">
             Examination
           </p>
@@ -436,7 +436,7 @@ export function HealthRecordFormModal({
           </div>
         </div>
 
-        <div className="mt-5 border-t border-slate-100 pt-4">
+        <div className="mt-5 border-t border-[var(--hr-line)] pt-4">
           <p className="text-[10px] font-semibold tracking-[0.14em] text-slate-500 uppercase">
             Observations & assessment
           </p>
@@ -479,7 +479,7 @@ export function HealthRecordFormModal({
           animalType={beneficiary?.animal_type}
         />
 
-        <div className="mt-5 border-t border-slate-100 pt-4">
+        <div className="mt-5 border-t border-[var(--hr-line)] pt-4">
           <p className="text-[10px] font-semibold tracking-[0.14em] text-slate-500 uppercase">
             Treatment & recommendations
           </p>
@@ -540,7 +540,7 @@ export function HealthRecordFormModal({
           />
         </div>
 
-        <div className="mt-5 border-t border-slate-100 pt-4">
+        <div className="mt-5 border-t border-[var(--hr-line)] pt-4">
           <p className="text-[10px] font-semibold tracking-[0.14em] text-slate-500 uppercase">
             Follow-up & supporting photo
           </p>

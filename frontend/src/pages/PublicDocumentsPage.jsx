@@ -353,7 +353,7 @@ export default function PublicDocumentsPage() {
             />
           </div>
         ) : (
-          <ul className="divide-y divide-slate-100">
+          <ul className="divide-y divide-[var(--hr-line)]">
             {visible.map((document) => (
               <li
                 key={document.id}
@@ -513,7 +513,7 @@ export default function PublicDocumentsPage() {
             )}
           </div>
 
-          <label className="flex items-center gap-2.5 rounded-xl border border-slate-100 p-4 text-sm text-slate-700 dark:border-slate-200/70 dark:text-slate-600">
+          <label className="flex items-center gap-2.5 rounded-xl border border-[var(--hr-line)] p-4 text-sm text-slate-700 dark:border-slate-200/70 dark:text-slate-600">
             <input
               type="checkbox"
               checked={form.published}
@@ -602,7 +602,7 @@ export default function PublicDocumentsPage() {
               </select>
             </div>
 
-            <label className="flex items-center gap-2.5 rounded-xl border border-slate-100 p-4 text-sm text-slate-700 dark:border-slate-200/70 dark:text-slate-600">
+            <label className="flex items-center gap-2.5 rounded-xl border border-[var(--hr-line)] p-4 text-sm text-slate-700 dark:border-slate-200/70 dark:text-slate-600">
               <input
                 type="checkbox"
                 checked={editForm.published}

@@ -103,7 +103,7 @@ export function FlowMatrix({ barangays = [], flows = [] }) {
               <tr key={origin.barangay_id}>
                 <th
                   scope="row"
-                  className="sticky left-0 z-10 border-b border-slate-100 bg-white px-3 py-1.5 text-left font-medium text-slate-700 dark:border-slate-200/70 dark:bg-slate-100"
+                  className="sticky left-0 z-10 border-b border-[var(--hr-line)] bg-white px-3 py-1.5 text-left font-medium text-slate-700 dark:border-slate-200/70 dark:bg-slate-100"
                 >
                   {origin.name}
                 </th>
@@ -115,7 +115,7 @@ export function FlowMatrix({ barangays = [], flows = [] }) {
                   return (
                     <td
                       key={destination.barangay_id}
-                      className="border-b border-slate-100 px-2 py-1.5 tabular-nums dark:border-slate-200/70"
+                      className="border-b border-[var(--hr-line)] px-2 py-1.5 tabular-nums dark:border-slate-200/70"
                       style={{ backgroundColor: cellShade(count, maxCount) }}
                       title={
                         within
@@ -136,14 +136,14 @@ export function FlowMatrix({ barangays = [], flows = [] }) {
               <tr>
                 <th
                   scope="row"
-                  className="sticky left-0 z-10 border-b border-slate-100 bg-white px-3 py-1.5 text-left font-medium text-slate-700 dark:border-slate-200/70 dark:bg-slate-100"
+                  className="sticky left-0 z-10 border-b border-[var(--hr-line)] bg-white px-3 py-1.5 text-left font-medium text-slate-700 dark:border-slate-200/70 dark:bg-slate-100"
                 >
                   CVO
                 </th>
                 {barangays.map((destination) => (
                   <td
                     key={destination.barangay_id}
-                    className="border-b border-slate-100 px-2 py-1.5 tabular-nums dark:border-slate-200/70"
+                    className="border-b border-[var(--hr-line)] px-2 py-1.5 tabular-nums dark:border-slate-200/70"
                     style={{ backgroundColor: cellShade(cvoCounts.get(destination.barangay_id) ?? 0, maxCount) }}
                     title={`${cvoCounts.get(destination.barangay_id) ?? 0} dispersed from CVO to ${destination.name}`}
                   >
@@ -189,7 +189,7 @@ export function FlowMatrix({ barangays = [], flows = [] }) {
             {sortedFlows.map((flow) => (
               <tr
                 key={`${flow.origin_barangay_id ?? "cvo"}-${flow.destination_barangay_id}`}
-                className="border-b border-slate-100 dark:border-slate-200/70"
+                className="border-b border-[var(--hr-line)] dark:border-slate-200/70"
               >
                 <td className="py-1.5">{flow.origin_name}</td>
                 <td className="py-1.5">

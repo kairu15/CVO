@@ -153,7 +153,7 @@ function RecordDetails({
             </a>
           )}
 
-          <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-4">
+          <div className="rounded-xl border border-slate-200 bg-[var(--hr-surface-subtle)] p-4">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <p className="text-[10px] font-semibold tracking-wider text-slate-500 uppercase">
@@ -231,7 +231,7 @@ function RecordDetails({
           )}
 
           <div className="rounded-xl border border-slate-200">
-            <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
+            <div className="flex items-center justify-between border-b border-[var(--hr-line)] px-4 py-3">
               <div>
                 <h4 className="font-display text-sm font-semibold text-slate-900">
                   Health history
@@ -245,7 +245,7 @@ function RecordDetails({
               </span>
             </div>
 
-            <ol className="space-y-0 divide-y divide-slate-100">
+            <ol className="space-y-0 divide-y divide-[var(--hr-line)]">
               {history.map((item) => (
                 <li key={item.id} className="px-4 py-3">
                   <div className="flex flex-wrap items-start justify-between gap-2">
@@ -295,7 +295,7 @@ function RecordDetails({
             </ol>
           </div>
 
-          <div className="flex flex-wrap justify-end gap-2 border-t border-slate-100 pt-3">
+          <div className="flex flex-wrap justify-end gap-2 border-t border-[var(--hr-line)] pt-3">
             {canModify(detail) && detail.follow_up_on && detail.follow_up_status !== "completed" && (
               <button
                 type="button"
@@ -1007,7 +1007,7 @@ export default function HealthRecordsPage({ roleKey = "technician" }) {
                     </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-[var(--hr-line)]">
                   {records.map((record) => (
                     <tr key={record.id} className="transition hover:bg-brand-50/40">
                       {deletableIds.length > 0 && (

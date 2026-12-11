@@ -17,6 +17,7 @@ import { Link } from "react-router-dom";
 export function ActionMenu({ label = "Actions", items = [], align = "right" }) {
   const [open, setOpen] = useState(false);
   const containerRef = useRef(null);
+  const triggerRef = useRef(null);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -26,7 +27,9 @@ export function ActionMenu({ label = "Actions", items = [], align = "right" }) {
     }
 
     function onKeyDown(event) {
-      if (event.key === "Escape") setOpen(false);
+      if (event.key !== "Escape") return;
+      setOpen(false);
+      triggerRef.current?.focus();
     }
 
     document.addEventListener("mousedown", onPointerDown);
@@ -39,11 +42,12 @@ export function ActionMenu({ label = "Actions", items = [], align = "right" }) {
   }, [open]);
 
   const itemClass =
-    "block w-full px-3 py-2 text-left text-xs font-medium text-slate-700 transition hover:bg-brand-50 hover:text-brand-900 focus-visible:bg-brand-50 focus-visible:outline-none";
+    "block w-full px-3 py-2 text-left text-xs font-medium text-slate-700 transition hover:bg-[var(--hr-surface-subtle)] hover:text-brand-900 focus-visible:bg-[var(--hr-surface-subtle)] focus-visible:outline-none";
 
   return (
     <div className="relative inline-block text-left" ref={containerRef}>
       <button
+        ref={triggerRef}
         type="button"
         aria-label={label}
         aria-haspopup="menu"
@@ -59,8 +63,10 @@ export function ActionMenu({ label = "Actions", items = [], align = "right" }) {
       {open && (
         <div
           role="menu"
-          className={`absolute z-20 mt-1 w-48 overflow-hidden rounded-xl border border-slate-200 bg-white py-1 shadow-lg ${
-            align === "right" ? "right-0" : "left-0"
+          aria-orientation="vertical"
+          data-state="open"
+          className={`action-menu absolute z-20 mt-1.5 w-48 overflow-hidden rounded-[14px] border border-[var(--hr-line)] bg-[var(--hr-surface)] py-1 shadow-card ${
+            align === "right" ? "action-menu--right right-0" : "action-menu--left left-0"
           }`}
         >
           {items.map((item) =>

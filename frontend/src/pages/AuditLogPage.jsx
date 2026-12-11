@@ -603,7 +603,7 @@ export default function AuditLogPage() {
       {error && <InlineAlert message={error} onDismiss={() => setError(null)} />}
 
       <section className="card overflow-hidden">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-4 py-2.5 dark:border-slate-200/60">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--hr-line)] px-4 py-2.5 dark:border-slate-200/60">
           <div className="inline-flex rounded-pill border border-slate-200 bg-slate-50 p-1 dark:border-slate-200 dark:bg-slate-100/70">
             {[
               { key: "table", label: "Table" },
@@ -754,7 +754,7 @@ function AuditTable({ rows, onOpen, selectedId }) {
             </th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+        <tbody className="divide-y divide-[var(--hr-line)] dark:divide-slate-800">
           {rows.map((row) => (
             <tr
               key={row.id}

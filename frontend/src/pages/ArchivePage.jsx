@@ -474,7 +474,7 @@ export default function ArchivePage() {
       </header>
 
       <div className="card overflow-hidden">
-        <div className="border-b border-slate-100 px-4 py-4 sm:px-5 dark:border-slate-200/60">
+        <div className="border-b border-[var(--hr-line)] px-4 py-4 sm:px-5 dark:border-slate-200/60">
           <FilterToolbar
             actions={
               <p className="hidden pb-2.5 text-xs font-medium text-slate-500 sm:block dark:text-slate-400">
@@ -553,7 +553,7 @@ export default function ArchivePage() {
           <div
             role="region"
             aria-label={t("archive.bulkActions")}
-            className="flex flex-wrap items-center gap-2 border-b border-slate-100 bg-brand-50/60 px-4 py-2.5 dark:border-slate-200/60 dark:bg-brand-100/40"
+            className="flex flex-wrap items-center gap-2 border-b border-[var(--hr-line)] bg-brand-50/60 px-4 py-2.5 dark:border-slate-200/60 dark:bg-brand-100/40"
           >
             <span className="text-xs font-semibold text-brand-900">
               {t("archive.selected", { count: selected.size })}
@@ -632,7 +632,7 @@ export default function ArchivePage() {
           <>
             <div className="hidden overflow-x-auto md:block">
               <table className="w-full min-w-[900px] text-left text-sm">
-                <thead className="border-b border-slate-100 bg-slate-50/70 text-[11px] tracking-wide text-slate-500 uppercase dark:border-slate-200/60 dark:bg-slate-200/30 dark:text-slate-400">
+                <thead className="border-b border-[var(--hr-line)] bg-slate-50/70 text-[11px] tracking-wide text-slate-500 uppercase dark:border-slate-200/60 dark:bg-slate-200/30 dark:text-slate-400">
                   <tr>
                     <th className="w-10 px-4 py-3">
                       <SelectAllCheckbox
@@ -652,7 +652,7 @@ export default function ArchivePage() {
                     <th className="px-4 py-3 text-right">{t("archive.actions")}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-200/60">
+                <tbody className="divide-y divide-[var(--hr-line)] dark:divide-[var(--hr-line)]">
                   {rows.map((row) => (
                     <tr
                       key={row.id}
@@ -742,7 +742,7 @@ export default function ArchivePage() {
               </table>
             </div>
 
-            <div className="divide-y divide-slate-100 md:hidden dark:divide-slate-200/60">
+            <div className="divide-y divide-[var(--hr-line)] md:hidden dark:divide-[var(--hr-line)]">
               {rows.map((row) => (
                 <article key={row.id} className="p-4">
                   <div className="flex items-start gap-3">
@@ -835,7 +835,7 @@ export default function ArchivePage() {
             aria-label={t("archive.detailTitle")}
             className="relative flex h-full w-full max-w-lg flex-col overflow-y-auto bg-white shadow-2xl dark:bg-slate-900"
           >
-            <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-slate-100 bg-white px-5 py-4 dark:border-slate-200/60 dark:bg-slate-900">
+            <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-[var(--hr-line)] bg-white px-5 py-4 dark:border-slate-200/60 dark:bg-slate-900">
               <h2 className="font-display text-lg font-semibold text-slate-900 dark:text-white">
                 {t("archive.detailTitle")}
               </h2>
@@ -921,7 +921,7 @@ export default function ArchivePage() {
 
                   <p className="text-xs text-slate-500">{t("archive.ownershipNote")}</p>
 
-                  <div className="flex flex-wrap gap-2 border-t border-slate-100 pt-4 dark:border-slate-200/60">
+                  <div className="flex flex-wrap gap-2 border-t border-[var(--hr-line)] pt-4 dark:border-slate-200/60">
                     {canRestore && (
                       <button
                         type="button"
@@ -1101,7 +1101,7 @@ function CountTable({ counts, t }) {
   if (!counts) return null;
 
   return (
-    <dl className="mt-2 divide-y divide-slate-100 rounded-xl border border-slate-100 dark:divide-slate-200/60 dark:border-slate-200/60">
+    <dl className="mt-2 divide-y divide-[var(--hr-line)] rounded-xl border border-[var(--hr-line)] dark:divide-[var(--hr-line)] dark:border-slate-200/60">
       {COUNT_TYPES.map((key) => (
         <div key={key} className="flex items-center justify-between gap-3 px-3 py-2 text-xs">
           <dt className="text-slate-600 dark:text-slate-400">

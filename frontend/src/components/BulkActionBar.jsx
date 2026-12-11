@@ -32,7 +32,7 @@ export function BulkActionBar({
     <div
       role="region"
       aria-label="Bulk actions"
-      className="flex flex-wrap items-center gap-3 border-b border-slate-100 bg-brand-50/60 px-4 py-2.5 dark:border-slate-200/60 dark:bg-brand-100/40"
+      className="flex flex-wrap items-center gap-3 border-b border-[var(--hr-line)] bg-brand-50/60 px-4 py-2.5 dark:border-slate-200/60 dark:bg-brand-100/40"
     >
       <span className="text-xs font-semibold text-brand-900">
         {count} {count === 1 ? noun : (plural ?? `${noun}s`)} selected

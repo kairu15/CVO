@@ -275,7 +275,7 @@ export function MonitoringTable({
   }
 
   return (
-    <div className="divide-y divide-slate-100 dark:divide-slate-200/60">
+    <div className="divide-y divide-[var(--hr-line)]">
       {groups.map(([barangay, rows]) => {
         const isCollapsed = collapsed.has(barangay);
 
@@ -285,7 +285,7 @@ export function MonitoringTable({
               type="button"
               onClick={() => toggle(barangay)}
               aria-expanded={!isCollapsed}
-              className="flex w-full items-center gap-2.5 bg-slate-50/60 px-4 py-3 text-left transition hover:bg-brand-50 dark:bg-slate-100/40 dark:hover:bg-brand-100/50"
+              className="flex w-full items-center gap-2.5 bg-[var(--hr-surface-subtle)] px-4 py-3 text-left transition hover:bg-brand-50/70 dark:hover:bg-brand-100/40"
             >
               <Icon
                 name="chevron-down"
@@ -298,7 +298,7 @@ export function MonitoringTable({
               <span className="font-display text-sm font-semibold text-slate-900">
                 {barangay}
               </span>
-              <span className="rounded-pill bg-white px-2.5 py-0.5 text-[10px] font-semibold tracking-wide text-slate-500 uppercase ring-1 ring-slate-200 dark:bg-white/70 dark:ring-slate-300/40">
+              <span className="rounded-pill bg-white px-2.5 py-0.5 text-[10px] font-semibold tracking-wide text-[var(--hr-muted)] uppercase ring-1 ring-[var(--hr-line)] dark:bg-white/10">
                 {groupTotals?.[barangay] ?? rows.length}{" "}
                 {(groupTotals?.[barangay] ?? rows.length) === 1 ? "record" : "records"}
               </span>
@@ -329,7 +329,7 @@ export function MonitoringTable({
                     {hasActions && <col />}
                   </colgroup>
                   <thead className="sticky top-0 z-20 bg-white">
-                    <tr className="border-b border-slate-200 text-[10px] tracking-wider text-slate-500 uppercase">
+                    <tr className="border-b border-[var(--hr-line)] text-[10px] tracking-wider text-[var(--hr-muted)] uppercase">
                       {hasSelection && (
                         <th scope="col" className="w-10 bg-white px-4 py-2.5">
                           <span className="sr-only">Select</span>
@@ -375,7 +375,7 @@ export function MonitoringTable({
                       )}
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 dark:divide-slate-200/60">
+                  <tbody className="divide-y divide-[var(--hr-line)]">
                     {rows.map((record) => {
                       // Arrived-from-a-notification flash: a light sky tint
                       // that fades back once the caller clears the id.

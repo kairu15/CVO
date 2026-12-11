@@ -190,7 +190,7 @@ export function SymptomRulesEditor() {
       )}
 
       {form && (
-        <form onSubmit={submit} className="mt-4 rounded-xl border border-slate-200 bg-slate-50/60 p-4">
+        <form onSubmit={submit} className="mt-4 rounded-xl border border-slate-200 bg-[var(--hr-surface-subtle)] p-4">
           <p className="text-xs font-semibold text-slate-700">
             {form.id ? "Edit rule" : "New rule"}
           </p>
@@ -286,7 +286,7 @@ export function SymptomRulesEditor() {
           <SkeletonList rows={3} rowClassName="h-14" />
         </div>
       ) : rules.length === 0 ? (
-        <p className="mt-4 rounded-xl border border-slate-100 px-3 py-4 text-xs text-slate-500">
+        <p className="mt-4 rounded-xl border border-[var(--hr-line)] px-3 py-4 text-xs text-slate-500">
           No hint rules yet. Add one above, or run the seeder for starter rules.
         </p>
       ) : (

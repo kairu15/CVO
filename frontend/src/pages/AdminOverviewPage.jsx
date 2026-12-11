@@ -4,12 +4,9 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
-  Cell,
   Legend,
   Line,
   LineChart,
-  Pie,
-  PieChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -21,6 +18,12 @@ import { useChartColors } from "../lib/charts";
 import { labelForAction, labelForEntity } from "../lib/auditLabels";
 import { StatCard } from "../components/StatCard";
 import { ChartCard } from "../components/ChartCard";
+import { KpiCard } from "../components/KpiCard";
+import { ProgramTrendCard } from "../components/ProgramTrendCard";
+import { LivePulseCard } from "../components/LivePulseCard";
+import { DistributionBarsCard } from "../components/DistributionBarsCard";
+import { DonutCard } from "../components/DonutCard";
+import { useAuthOptional } from "../context/AuthContext";
 import { DashboardOverviewMap } from "../components/DashboardOverviewMap";
 import { VerificationBadge, verificationLabel } from "../components/VerificationBadge";
 import { EmptyState } from "../components/EmptyState";
@@ -84,6 +87,26 @@ function timeAgo(iso) {
 const monthly = (series = []) =>
   series.map((row) => ({ ...row, short: row.label?.replace(/ \d{4}$/, "") ?? row.month }));
 
+/** "Good afternoon" by the reader's local clock, matching the technician page. */
+function greeting() {
+  const hour = new Date().getHours();
+  if (hour < 12) return "Good morning";
+  if (hour < 18) return "Good afternoon";
+  return "Good evening";
+}
+
+function firstName(name) {
+  return String(name ?? "").trim().split(/\s+/)[0] || "there";
+}
+
+function todayLabel() {
+  return new Date().toLocaleDateString(undefined, {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+  });
+}
+
 /** Section shell: heading + quick-access link + consistent spacing. */
 function Section({ title, description, to, linkLabel, children }) {
   return (
@@ -109,8 +132,9 @@ function Section({ title, description, to, linkLabel, children }) {
 }
 
 export default function AdminOverviewPage() {
+  const user = useAuthOptional()?.user;
   const { data, isLoading, error, refetch, isFetching } = useDashboardOverview();
-  const { colors: chartColors, pie: chartPie, axis: chartAxis } = useChartColors();
+  const { colors: chartColors, axis: chartAxis } = useChartColors();
 
   if (isLoading) {
     return (
@@ -152,35 +176,47 @@ export default function AdminOverviewPage() {
   return (
     <div className="space-y-8">
       {/* -------------------------------------------------------- Header */}
-      <section className="card p-6" data-tour="overview-header">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <p className="eyebrow">Administrator</p>
-            <h2 className="mt-2 font-display text-xl font-bold text-slate-900 sm:text-2xl">
+      <section
+        className="cvo-rise rounded-[20px] border border-[var(--hr-line)] bg-[var(--hr-surface)] p-5 sm:p-6"
+        data-tour="overview-header"
+        style={{ "--rise-index": 0 }}
+      >
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="min-w-0">
+            <p className="text-sm font-medium text-[var(--hr-muted)]">
+              {greeting()}, {firstName(user?.name)}.
+            </p>
+            <h2 className="mt-1 font-display text-2xl font-bold tracking-tight text-[var(--hr-text)] sm:text-[1.75rem]">
               System overview
             </h2>
-            <p className="mt-2 max-w-2xl text-sm text-slate-600">
-              The whole program on one screen — coverage, field activity,
-              monitoring load and the newest audit events. Every figure links
-              to the module that owns it.
+            <p className="mt-2 max-w-2xl text-sm text-[var(--hr-muted)]">
+              {todayLabel()} · {num(kpis?.beneficiaries?.total)} beneficiaries ·{" "}
+              {num(kpis?.technicians_active)} field technicians · all barangays
             </p>
           </div>
-          <div className="text-right">
-            <p className="text-[11px] font-semibold tracking-wide text-slate-500 uppercase">
-              Data as of
-            </p>
-            <p className="text-sm font-semibold text-slate-700">{formatStamp(data.generated_at)}</p>
+          <div className="flex flex-wrap items-center gap-2">
+            <Link
+              to="/dashboard/admin/beneficiaries"
+              className="btn-secondary !px-4 !py-2 text-xs"
+            >
+              <Icon name="clipboard" className="h-4 w-4" />
+              Open beneficiaries
+            </Link>
             <button
               type="button"
               onClick={() => refetch()}
               disabled={isFetching}
-              className="btn-secondary mt-2 !px-3.5 !py-1.5 text-xs"
+              className="btn-primary !px-4 !py-2 text-xs"
             >
-              <Icon name="refresh" className="h-3.5 w-3.5" />
+              <Icon name="refresh" className="h-4 w-4" />
               {isFetching ? "Refreshing…" : "Refresh"}
             </button>
           </div>
         </div>
+        <p className="mt-3 text-[11px] text-[var(--hr-muted)]">
+          Data as of {formatStamp(data.generated_at)} — every figure links to
+          the module that owns it.
+        </p>
       </section>
 
       {!hasProgramData && (
@@ -197,43 +233,52 @@ export default function AdminOverviewPage() {
         title="Key performance indicators"
         description="The six numbers that answer “how is the program doing right now?”"
       >
-        <div data-tour="overview-kpis" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
-          <StatCard
+        <div
+          data-tour="overview-kpis"
+          className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
+        >
+          <KpiCard
+            index={0}
             label="Beneficiaries"
-            value={num(kpis?.beneficiaries?.total)}
+            value={kpis?.beneficiaries?.total ?? 0}
             hint={`${num(kpis?.beneficiaries?.geo_tagged)} geo-tagged`}
             icon="clipboard"
             to="/dashboard/admin/beneficiaries"
           />
-          <StatCard
+          <KpiCard
+            index={1}
             label="Active technicians"
-            value={num(kpis?.technicians_active)}
+            value={kpis?.technicians_active ?? 0}
             hint={`${num(technicians?.deactivated)} deactivated`}
             icon="users"
             to="/dashboard/admin/technicians"
           />
-          <StatCard
+          <KpiCard
+            index={2}
             label="Field visits · 30 days"
-            value={num(kpis?.field_visits_last_30_days)}
+            value={kpis?.field_visits_last_30_days ?? 0}
             hint={`${num(kpis?.field_visits_total)} all time`}
             icon="route"
             to="/dashboard/admin/field-visits"
           />
-          <StatCard
+          <KpiCard
+            index={3}
             label="Monitoring records"
-            value={num(kpis?.monitoring_records)}
+            value={kpis?.monitoring_records ?? 0}
             icon="clipboard-check"
             to="/dashboard/admin/monitoring"
           />
-          <StatCard
+          <KpiCard
+            index={4}
             label="Dispersal records"
-            value={num(kpis?.dispersal_records)}
+            value={kpis?.dispersal_records ?? 0}
             icon="truck"
             to="/dashboard/admin/map"
           />
-          <StatCard
+          <KpiCard
+            index={5}
             label="Visits to review"
-            value={num(kpis?.visits_needing_review)}
+            value={kpis?.visits_needing_review ?? 0}
             hint="Off-site or unverifiable"
             icon="alert-circle"
             tone={(kpis?.visits_needing_review ?? 0) > 0 ? "warning" : "default"}
@@ -241,6 +286,44 @@ export default function AdminOverviewPage() {
           />
         </div>
       </Section>
+
+      {/* ------------------------------------------- Activity + live column */}
+      {hasProgramData && (
+        <section className="grid gap-5 xl:grid-cols-12">
+          <div className="min-w-0 xl:col-span-8">
+            <ProgramTrendCard
+              monitoring={monitoring?.records_by_month ?? []}
+              dispersals={dispersal?.trend ?? []}
+              beneficiaries={beneficiaries?.registrations_by_month ?? []}
+            />
+          </div>
+          <div className="min-w-0 space-y-5 xl:col-span-4">
+            <LivePulseCard
+              roleKey="admin"
+              needsReview={kpis?.visits_needing_review ?? 0}
+              visitsLast30Days={kpis?.field_visits_last_30_days ?? 0}
+              activeTechnicians={kpis?.technicians_active ?? 0}
+            />
+            <DistributionBarsCard
+              index={2}
+              title="Households by barangay"
+              description={`${num(per_barangay?.length ?? 0)} barangays reached`}
+              rows={topBarangays.slice(0, 5).map((row) => ({
+                label: row.barangay,
+                value: row.households ?? 0,
+              }))}
+              total={topBarangays.reduce(
+                (sum, row) => sum + (row.households ?? 0),
+                0,
+              )}
+              unit="households"
+              to="/dashboard/admin/reports/barangay-dispersal"
+              linkLabel="Analytics"
+              emptyLabel="No barangay coverage yet."
+            />
+          </div>
+        </section>
+      )}
 
       {/* -------------------------------------------- Monitoring overview */}
       <Section
@@ -345,7 +428,7 @@ export default function AdminOverviewPage() {
             </div>
 
             <div className="card overflow-hidden">
-              <div className="border-b border-slate-200 bg-slate-50/60 px-4 py-3">
+              <div className="border-b border-slate-200 bg-[var(--hr-surface-subtle)] px-4 py-3">
                 <h4 className="font-display text-sm font-semibold text-slate-900">
                   Barangays by coverage
                 </h4>
@@ -362,7 +445,7 @@ export default function AdminOverviewPage() {
                     <th className="px-4 py-2.5 text-right">Dispersals</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-[var(--hr-line)]">
                   {topBarangays.map((row) => (
                     <tr key={row.barangay} className="transition hover:bg-brand-50/40">
                       <td className="px-4 py-2.5 font-semibold text-slate-900">{row.barangay}</td>
@@ -423,7 +506,7 @@ export default function AdminOverviewPage() {
               </ChartCard>
 
               <div className="card overflow-hidden">
-                <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50/60 px-4 py-3">
+                <div className="flex items-center justify-between border-b border-slate-200 bg-[var(--hr-surface-subtle)] px-4 py-3">
                   <h4 className="font-display text-sm font-semibold text-slate-900">
                     Latest technician trips
                   </h4>
@@ -443,7 +526,7 @@ export default function AdminOverviewPage() {
                     />
                   </div>
                 ) : (
-                  <ul className="divide-y divide-slate-100">
+                  <ul className="divide-y divide-[var(--hr-line)]">
                     {field_visits.recent.map((visit) => (
                       <li key={visit.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
                         <div className="min-w-0">
@@ -498,7 +581,7 @@ export default function AdminOverviewPage() {
             ) : (
               <div className="grid gap-6 xl:grid-cols-2">
                 <div className="card overflow-hidden">
-                  <div className="border-b border-slate-200 bg-slate-50/60 px-4 py-3">
+                  <div className="border-b border-slate-200 bg-[var(--hr-surface-subtle)] px-4 py-3">
                     <h4 className="font-display text-sm font-semibold text-slate-900">Roster</h4>
                     {(technicians.active ?? 0) > technicians.roster.length && (
                       <p className="text-xs text-slate-500">
@@ -518,7 +601,7 @@ export default function AdminOverviewPage() {
                         <th className="px-4 py-2.5 text-right">Last visit</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100">
+                    <tbody className="divide-y divide-[var(--hr-line)]">
                       {technicians.roster.map((tech) => (
                         <tr key={tech.id} className="transition hover:bg-brand-50/40">
                           <td className="px-4 py-2.5">
@@ -617,7 +700,7 @@ export default function AdminOverviewPage() {
               />
             </div>
           ) : (
-            <ul className="divide-y divide-slate-100">
+            <ul className="divide-y divide-[var(--hr-line)]">
               {audit.map((entry) => (
                 <li key={entry.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
                   <div className="min-w-0">
@@ -687,33 +770,16 @@ export default function AdminOverviewPage() {
             </ResponsiveContainer>
           </ChartCard>
 
-          <ChartCard
+          <DonutCard
+            index={4}
             title="Animal type distribution"
             caption="Monitoring records by animal type"
-            state={{ loading: false, error: null, refresh: undefined }}
-            isEmpty={(distribution ?? []).every((row) => row.animals === 0)}
-            emptyTitle="No monitoring records yet"
-            emptyDescription="The herd's composition draws from the monitoring workbook."
-          >
-            <ResponsiveContainer width="100%" height="100%">
-              <PieChart>
-                <Pie
-                  data={distribution ?? []}
-                  dataKey="animals"
-                  nameKey="animal_type"
-                  innerRadius="55%"
-                  outerRadius="85%"
-                  paddingAngle={2}
-                >
-                  {(distribution ?? []).map((entry, index) => (
-                    <Cell key={entry.animal_type} fill={chartPie[index % chartPie.length]} />
-                  ))}
-                </Pie>
-                <Tooltip formatter={(value) => [num(value), "Records"]} />
-                <Legend wrapperStyle={{ fontSize: 11 }} />
-              </PieChart>
-            </ResponsiveContainer>
-          </ChartCard>
+            rows={(distribution ?? []).map((row) => ({
+              label: row.animal_type,
+              value: row.animals ?? 0,
+            }))}
+            unit="records"
+          />
         </div>
       </Section>
 

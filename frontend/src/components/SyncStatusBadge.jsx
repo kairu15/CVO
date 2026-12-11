@@ -94,7 +94,7 @@ export function SyncStatusBadge() {
               : "Saved changes waiting to sync. Failed items need a retry; conflicts need your decision."}
           </p>
 
-          <ul className="mt-3 max-h-64 space-y-2 overflow-y-auto border-t border-slate-100 pt-3">
+          <ul className="mt-3 max-h-64 space-y-2 overflow-y-auto border-t border-[var(--hr-line)] pt-3">
             <SyncQueueList />
           </ul>
         </div>

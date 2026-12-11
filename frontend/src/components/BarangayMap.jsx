@@ -5,12 +5,12 @@ import {
   AttributionControl,
   Map as MapLibreMap,
   Marker,
-  NavigationControl,
   Popup,
 } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { OSM_STYLE } from "../config/mapStyle";
 import { Icon } from "./Icons";
+import { MapViewControls } from "./MapViewControls";
 import { BarangaySearch } from "./BarangaySearch";
 import {
   barangayLabelPoint,
@@ -362,7 +362,7 @@ function BarangayMapImpl({
       mapRef.current?.fitBounds(bounds, {
         padding: 64,
         maxZoom: 13,
-        duration: 300,
+        duration: 700,
       });
     }
   }, [withBoundaries, boundaries, clearInternalSelection]);
@@ -383,7 +383,7 @@ function BarangayMapImpl({
       map.fitBounds(boundaryBounds({ features: [feature] }), {
         padding: 56,
         maxZoom: 13,
-        duration: 400,
+        duration: 800,
       });
 
       // The highlight rides the feature's STABLE id (its index in the static
@@ -422,12 +422,6 @@ function BarangayMapImpl({
     // support session inspect what the WebGL canvas is drawing.
     containerRef.current.__cvoMap = map;
 
-    // The +/− controls sit top-left, matching the barangay-profile maps the
-    // LGU already publishes. Pinned display maps opt in through zoomControls:
-    // the buttons still zoom, but no drag/scroll gesture is captured.
-    if (interactive || zoomControls) {
-      map.addControl(new NavigationControl({ showCompass: false }), "top-left");
-    }
     map.addControl(new AttributionControl({ compact: true }), "bottom-right");
     popupRef.current = new Popup({
       closeButton: false,
@@ -1119,14 +1113,14 @@ function BarangayMapImpl({
           map.easeTo({
             center,
             zoom: Math.max(Number(zoom) || map.getZoom() + 1, map.getZoom()),
-            duration: reduced ? 0 : 450,
+            duration: reduced ? 0 : 700,
           });
         })
         .catch(() => {
           map.easeTo({
             center,
             zoom: Math.min(15, map.getZoom() + 2),
-            duration: reduced ? 0 : 450,
+            duration: reduced ? 0 : 700,
           });
         });
     };
@@ -1572,7 +1566,7 @@ function BarangayMapImpl({
         mapRef.current?.fitBounds(boundaryBounds({ features: [feature] }), {
           padding: 48,
           maxZoom: 13,
-          duration: 300,
+          duration: 700,
         });
         return;
       }
@@ -1679,6 +1673,24 @@ function BarangayMapImpl({
           role="application"
           aria-label={ariaLabel}
         />
+
+        {ready && (interactive || zoomControls) && (
+          <MapViewControls map={mapRef.current} />
+        )}
+
+        {selectedName && (
+          <nav aria-label="Map drill-down" className="cvo-map-breadcrumb">
+            <button type="button" onClick={onReset || undefined}>
+              Negros Oriental
+            </button>
+            <span aria-hidden="true">›</span>
+            <button type="button" onClick={onReset || undefined}>
+              Bayawan City
+            </button>
+            <span aria-hidden="true">›</span>
+            <span aria-current="true">{selectedName}</span>
+          </nav>
+        )}
 
         {boundaries?.status === "loading" && (
           <div className="pointer-events-none absolute inset-0 z-10 grid place-items-center rounded-xl bg-slate-50/70">

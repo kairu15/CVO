@@ -284,7 +284,7 @@ export default function AnnouncementsPage() {
             />
           </div>
         ) : (
-          <ul className="divide-y divide-slate-100">
+          <ul className="divide-y divide-[var(--hr-line)]">
             {visible.map((announcement) => (
               <li
                 key={announcement.id}
@@ -386,7 +386,7 @@ export default function AnnouncementsPage() {
             )}
           </div>
 
-          <div className="space-y-2.5 rounded-xl border border-slate-100 p-4 dark:border-slate-200/70">
+          <div className="space-y-2.5 rounded-xl border border-[var(--hr-line)] p-4 dark:border-slate-200/70">
             <label className="flex items-center gap-2.5 text-sm text-slate-700 dark:text-slate-600">
               <input
                 type="checkbox"

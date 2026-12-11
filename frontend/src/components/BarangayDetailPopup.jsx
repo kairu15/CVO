@@ -71,7 +71,7 @@ function HandoverList({ items, total, kind }) {
           return (
             <li
               key={item.event_id}
-              className="flex items-start justify-between gap-3 rounded-lg border border-slate-100 px-2.5 py-2 dark:border-slate-200/70"
+              className="flex items-start justify-between gap-3 rounded-lg border border-[var(--hr-line)] px-2.5 py-2 dark:border-slate-200/70"
             >
               <div className="min-w-0">
                 <p
@@ -217,7 +217,7 @@ export function BarangayDetailPopup({
       aria-labelledby={titleId}
       data-testid="barangay-detail-popup"
     >
-      <header className="flex items-start justify-between gap-3 border-b border-slate-100 px-4 py-3 dark:border-slate-200/70">
+      <header className="flex items-start justify-between gap-3 border-b border-[var(--hr-line)] px-4 py-3 dark:border-slate-200/70">
         <div className="min-w-0">
           <p className="text-[10px] font-semibold tracking-wide text-slate-500 uppercase">Barangay</p>
           <h2 id={titleId} className="truncate font-display text-sm font-bold text-slate-900 dark:text-slate-900">
@@ -309,7 +309,7 @@ export function BarangayDetailPopup({
               <div
                 role="tablist"
                 aria-label="Handovers"
-                className="flex gap-1 border-b border-slate-100 dark:border-slate-200/70"
+                className="flex gap-1 border-b border-[var(--hr-line)] dark:border-slate-200/70"
                 onKeyDown={onTablistKeyDown}
               >
                 {TABS.map((option) => {

@@ -127,7 +127,7 @@ export default function AuthPage() {
 
       <div className="relative z-10 mx-auto flex min-h-screen w-full max-w-[1180px] flex-col justify-center px-4 py-6 sm:px-6 lg:px-8 lg:py-10">
         {/* Desktop: brand panel + form card. Tablet/mobile: one focused card. */}
-        <div className="auth-enter mx-auto grid w-full max-w-[27rem] overflow-hidden rounded-[1.75rem] border border-white/15 shadow-panel lg:max-w-none lg:grid-cols-[minmax(0,1.06fr)_minmax(0,1fr)]">
+        <div className="auth-enter mx-auto grid w-full max-w-[27rem] overflow-hidden rounded-[1.5rem] border border-white/15 shadow-panel lg:max-w-none lg:grid-cols-[minmax(0,1.06fr)_minmax(0,1fr)]">
           <AuthPanel />
 
           <section className="relative flex flex-col bg-white px-5 py-6 sm:px-9 sm:py-9 lg:px-11 lg:py-10">
@@ -142,7 +142,7 @@ export default function AuthPage() {
               <Link
                 to="/"
                 aria-label={t("common.backToHome")}
-                className="ml-auto inline-flex shrink-0 items-center gap-1.5 rounded-pill px-2.5 py-2 text-sm font-semibold text-slate-500 transition hover:bg-cvo-cloud hover:text-cvo-teal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cvo-teal dark:hover:bg-slate-200/60"
+                className="ml-auto inline-flex shrink-0 items-center gap-1.5 rounded-pill px-2.5 py-2 text-sm font-semibold text-slate-500 transition hover:bg-[var(--hr-surface-subtle)] hover:text-cvo-teal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cvo-teal"
               >
                 <Icon name="arrow-left" className="h-4 w-4" />
                 <span className="hidden sm:inline">{t("common.backToHome")}</span>
@@ -155,11 +155,11 @@ export default function AuthPage() {
               </div>
             </main>
 
-            <footer className="border-t border-slate-200/80 pt-4 text-center dark:border-slate-200">
-              <p className="text-[11px] leading-relaxed text-slate-500">
+            <footer className="border-t border-[var(--hr-line)] pt-4 text-center">
+              <p className="text-[11px] leading-relaxed text-[var(--hr-muted)]">
                 © {new Date().getFullYear()} {site.office} · {site.city}
               </p>
-              <p className="mt-1 text-[11px] text-slate-500">
+              <p className="mt-1 text-[11px] text-[var(--hr-muted)]">
                 Need access? Contact the CVO administrator.
               </p>
             </footer>

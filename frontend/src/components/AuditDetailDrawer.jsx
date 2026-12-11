@@ -147,14 +147,14 @@ export function AuditDetailDrawer({
         type="button"
         aria-label="Close details"
         onClick={onClose}
-        className="absolute inset-0 bg-slate-900/35 backdrop-blur-[1px]"
+        className="cvo-scrim modal-backdrop-enter absolute inset-0"
       />
 
       <section
         role="dialog"
         aria-modal="true"
         aria-labelledby="audit-detail-title"
-        className="relative flex h-full w-full max-w-xl flex-col bg-white shadow-2xl dark:bg-slate-100"
+        className="drawer-panel relative flex h-full w-full max-w-xl flex-col bg-white shadow-2xl dark:bg-slate-100"
       >
         <header className="flex items-start justify-between gap-4 border-b border-slate-200 px-5 py-4 dark:border-slate-200/60">
           <div className="min-w-0">
@@ -296,7 +296,7 @@ export function AuditDetailDrawer({
                           <th scope="col" className="px-3 py-2 font-semibold">After</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                      <tbody className="divide-y divide-[var(--hr-line)] dark:divide-slate-800">
                         {fields.map((field) => {
                           const before = displayValue(entry.old_values?.[field]);
                           const after = displayValue(entry.new_values?.[field]);
@@ -347,7 +347,7 @@ export function AuditDetailDrawer({
                 <summary className="cursor-pointer px-4 py-2.5 text-xs font-semibold text-slate-700 dark:text-slate-200">
                   Raw recorded data
                 </summary>
-                <div className="border-t border-slate-100 p-3 dark:border-slate-200/70">
+                <div className="border-t border-[var(--hr-line)] p-3 dark:border-slate-200/70">
                   <div className="mb-2 flex justify-end">
                     <button
                       type="button"

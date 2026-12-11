@@ -915,7 +915,7 @@ export default function UserManagementPage() {
           />
         ) : (
           <>
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-slate-100 bg-slate-50/60 px-4 py-2.5 text-[11px] text-slate-500">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-[var(--hr-line)] bg-[var(--hr-surface-subtle)] px-4 py-2.5 text-[11px] text-slate-500">
               <span className="font-semibold text-slate-700">
                 {meta?.total ?? users.length} {(meta?.total ?? users.length) === 1 ? "account" : "accounts"}
               </span>
@@ -1020,7 +1020,7 @@ export default function UserManagementPage() {
                     </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-[var(--hr-line)]">
                   {users.map((row) => {
                     const isSelf = row.id === currentUser?.id;
                     const deactivated = row.status === "deactivated";
@@ -1815,7 +1815,7 @@ export default function UserManagementPage() {
                   {activity.activity.map((entry) => (
                     <li
                       key={entry.id}
-                      className="flex items-start justify-between gap-3 rounded-xl border border-slate-100 px-3 py-2"
+                      className="flex items-start justify-between gap-3 rounded-xl border border-[var(--hr-line)] px-3 py-2"
                     >
                       <span>
                         <span className="text-xs font-semibold text-slate-800">

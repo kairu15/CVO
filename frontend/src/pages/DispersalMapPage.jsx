@@ -896,6 +896,14 @@ export default function DispersalMapPage({ roleKey }) {
                           <span className="text-slate-500">
                             Fill = animals dispersed per barangay
                           </span>
+                          <span className="text-slate-500">
+                            {mapPins.length} mapped location
+                            {mapPins.length === 1 ? "" : "s"}
+                          </span>
+                          <span className="text-slate-500">
+                            {(barangayCircles?.features?.length ?? 0)} barangay
+                            {(barangayCircles?.features?.length ?? 0) === 1 ? "" : "s"}
+                          </span>
                           {qualityOn && (
                             <span className="text-amber-800">
                               Amber = approximate household pins
@@ -1041,7 +1049,7 @@ export default function DispersalMapPage({ roleKey }) {
             <p className="text-sm text-slate-600">
               These records cannot be pinned until the household or barangay has a valid coordinate.
             </p>
-            <ul className="mt-3 divide-y divide-slate-100">
+            <ul className="mt-3 divide-y divide-[var(--hr-line)]">
               {unlocated.map((row) => (
                 <li key={row.animal_id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
                   <span className="font-semibold text-slate-800">

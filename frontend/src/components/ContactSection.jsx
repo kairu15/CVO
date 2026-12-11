@@ -298,7 +298,7 @@ export function ContactSection() {
                 <OfficeMap coords={officeMap.coords} label="City Veterinary Office" />
               </Suspense>
             </DeferUntilVisible>
-            <div className="flex items-center justify-between gap-3 border-t border-slate-100 px-5 py-3.5 dark:border-slate-200/70">
+            <div className="flex items-center justify-between gap-3 border-t border-[var(--hr-line)] px-5 py-3.5 dark:border-slate-200/70">
               <span className="flex min-w-0 items-center gap-2 text-sm text-slate-600 dark:text-slate-600">
                 <Icon name="map-pin" className="h-4 w-4 shrink-0 text-cvo-teal" />
                 <span className="truncate">{officeMap.label}</span>
@@ -318,7 +318,7 @@ export function ContactSection() {
                 Google Maps hand-off survives only as the error fallback and
                 a small navigation link. */}
             {directions.status !== "idle" && (
-              <div className="border-t border-slate-100 px-5 py-4 dark:border-slate-200/70">
+              <div className="border-t border-[var(--hr-line)] px-5 py-4 dark:border-slate-200/70">
                 {directions.status === "locating" && (
                   <p className="flex items-center gap-2 text-sm text-slate-500" role="status">
                     <Icon name="locate-fixed" className="h-4 w-4 animate-pulse text-cvo-teal" />

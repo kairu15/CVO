@@ -618,7 +618,7 @@ export default function NotificationsPage({ roleKey = "admin" }) {
 
             return (
               <section key={band.key} className="card overflow-hidden">
-                <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50/60 px-4 py-2.5 dark:border-slate-200/60 dark:bg-slate-100/40">
+                <div className="flex items-center justify-between border-b border-[var(--hr-line)] bg-[var(--hr-surface-subtle)] px-4 py-2.5 dark:border-slate-200/60 dark:bg-slate-100/40">
                   <h3 className="font-display text-xs font-semibold tracking-wide text-slate-700 uppercase">
                     {band.title}
                   </h3>
@@ -627,7 +627,7 @@ export default function NotificationsPage({ roleKey = "admin" }) {
                   </span>
                 </div>
 
-                <ul className="divide-y divide-slate-100">
+                <ul className="divide-y divide-[var(--hr-line)]">
                   {rows.map((alert) => {
                     const hint = dueHint(alert.days_until_due);
                     const event = isEvent(alert);
@@ -878,7 +878,7 @@ function NotificationDetail({ alert, onClose, onOpen, onBulk, onMarkRead }) {
 
         <p className="mt-4 text-sm leading-6 text-slate-700">{alert.message}</p>
 
-        <dl className="mt-5 space-y-3 border-y border-slate-100 py-4 text-xs">
+        <dl className="mt-5 space-y-3 border-y border-[var(--hr-line)] py-4 text-xs">
           <div className="flex justify-between gap-4">
             <dt className="text-slate-500">Timestamp</dt>
             <dd className="text-right font-medium text-slate-700">{formatDateTime(alert.created_at ?? alert.date)}</dd>
@@ -1035,7 +1035,7 @@ function PreferencesDialog({ onClose }) {
             {categories.map((category) => (
               <li
                 key={category.key}
-                className="flex items-center justify-between gap-3 rounded-xl border border-slate-100 px-3 py-2.5"
+                className="flex items-center justify-between gap-3 rounded-xl border border-[var(--hr-line)] px-3 py-2.5"
               >
                 <label htmlFor={`notify-category-${category.key}`} className="text-sm font-medium text-slate-700">
                   {category.label}

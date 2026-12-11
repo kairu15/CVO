@@ -115,7 +115,7 @@ function CalendarView({ rows, month, onMonthChange, onOpen }) {
 
   return (
     <section className="card overflow-hidden">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-4 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--hr-line)] px-4 py-3">
         <div>
           <h3 className="font-display text-sm font-semibold text-slate-900">Vaccination calendar</h3>
           <p className="mt-0.5 text-[11px] text-slate-500">
@@ -168,7 +168,7 @@ function CalendarView({ rows, month, onMonthChange, onOpen }) {
                 className={`min-h-20 rounded-lg border p-1.5 ${
                   entries.length > 0
                     ? "border-brand-200 bg-brand-50/30"
-                    : "border-slate-100 bg-white"
+                    : "border-[var(--hr-line)] bg-white"
                 }`}
               >
                 <span className="text-[10px] font-semibold text-slate-500">{day}</span>
@@ -203,7 +203,7 @@ function CalendarView({ rows, month, onMonthChange, onOpen }) {
       </div>
 
       {/* Mobile agenda keeps the same month data usable without a tiny grid. */}
-      <div className="divide-y divide-slate-100 md:hidden">
+      <div className="divide-y divide-[var(--hr-line)] md:hidden">
         {monthRows.length === 0 ? (
           <p className="px-4 py-8 text-center text-xs text-slate-500">
             No scheduled vaccinations in {monthLabel(month)}.
@@ -251,7 +251,7 @@ function HistoryDrawer({ detail, history, loading, error, canRecord, canReschedu
     >
       {detail && (
         <div className="space-y-5 text-sm">
-          <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-4">
+          <div className="rounded-xl border border-slate-200 bg-[var(--hr-surface-subtle)] p-4">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <p className="text-[10px] font-semibold tracking-wider text-slate-500 uppercase">
@@ -297,7 +297,7 @@ function HistoryDrawer({ detail, history, loading, error, canRecord, canReschedu
           {error && <InlineAlert message={error} />}
 
           <div className="rounded-xl border border-slate-200">
-            <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
+            <div className="flex items-center justify-between border-b border-[var(--hr-line)] px-4 py-3">
               <div>
                 <h4 className="font-display text-sm font-semibold text-slate-900">
                   Vaccination history
@@ -318,7 +318,7 @@ function HistoryDrawer({ detail, history, loading, error, canRecord, canReschedu
                 No completed vaccination has been recorded for this household yet.
               </p>
             ) : (
-              <ol className="divide-y divide-slate-100">
+              <ol className="divide-y divide-[var(--hr-line)]">
                 {history.map((item) => (
                   <li key={item.id} className="px-4 py-3">
                     <div className="flex flex-wrap items-start justify-between gap-2">
@@ -360,7 +360,7 @@ function HistoryDrawer({ detail, history, loading, error, canRecord, canReschedu
             )}
           </div>
 
-          <div className="flex flex-wrap justify-end gap-2 border-t border-slate-100 pt-3">
+          <div className="flex flex-wrap justify-end gap-2 border-t border-[var(--hr-line)] pt-3">
             {canReschedule && (
               <button
                 type="button"
@@ -852,7 +852,7 @@ export default function VaccinationSchedulePage({ roleKey = "technician" }) {
             />
           ) : (
             <>
-              <div className="border-b border-slate-100 bg-slate-50/60 px-4 py-2.5 text-[11px] text-slate-500">
+              <div className="border-b border-[var(--hr-line)] bg-[var(--hr-surface-subtle)] px-4 py-2.5 text-[11px] text-slate-500">
                 <span className="font-semibold text-slate-700">
                   {meta?.total ?? rows.length}{" "}
                   {(meta?.total ?? rows.length) === 1 ? "household" : "households"}
@@ -875,7 +875,7 @@ export default function VaccinationSchedulePage({ roleKey = "technician" }) {
                       </th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-[var(--hr-line)]">
                     {rows.map((row) => (
                       <tr key={row.id} className="transition hover:bg-brand-50/40">
                         <td className="px-4 py-2.5">

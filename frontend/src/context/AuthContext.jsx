@@ -294,3 +294,11 @@ export function useAuth() {
   return ctx;
 }
 
+/**
+ * The session when there is one, `null` otherwise — for presentational pieces
+ * (a greeting line, an initials avatar) that must also render in isolation.
+ */
+export function useAuthOptional() {
+  return useContext(AuthContext);
+}
+

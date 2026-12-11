@@ -127,7 +127,7 @@ export function BarangayRecordsPanel({
       className={`flex min-h-0 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-panel dark:border-slate-200 dark:bg-slate-100 ${className}`}
     >
       {/* ------------------------------------------------------- Header */}
-      <div className="flex items-start justify-between gap-3 border-b border-slate-100 bg-gradient-to-r from-brand-600 to-brand-500 px-4 py-3 dark:border-slate-200">
+      <div className="flex items-start justify-between gap-3 border-b border-[var(--hr-line)] bg-gradient-to-r from-brand-600 to-brand-500 px-4 py-3 dark:border-slate-200">
         <div className="min-w-0">
           <p className="eyebrow !text-brand-100">Barangay records</p>
           <h2 className="truncate font-display text-base font-bold text-white sm:text-lg">
@@ -166,7 +166,7 @@ export function BarangayRecordsPanel({
       )}
 
       {/* -------------------------------------------------------- Search */}
-      <div className="border-b border-slate-100 px-4 py-2.5 dark:border-slate-200">
+      <div className="border-b border-[var(--hr-line)] px-4 py-2.5 dark:border-slate-200">
         <SearchField
           id="barangay-records-search"
           value={search}

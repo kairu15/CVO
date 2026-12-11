@@ -118,16 +118,16 @@ export function TechnicianProfileDrawer({
       <div
         aria-hidden="true"
         onClick={onClose}
-        className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm dark:bg-black/60"
+        className="cvo-scrim modal-backdrop-enter absolute inset-0"
       />
 
       <aside
         role="dialog"
         aria-modal="true"
         aria-label="Technician profile"
-        className="absolute inset-y-0 right-0 flex w-full max-w-xl flex-col overflow-y-auto bg-white shadow-2xl dark:bg-slate-100"
+        className="drawer-panel absolute inset-y-0 right-0 flex w-full max-w-xl flex-col overflow-y-auto bg-white shadow-2xl dark:bg-slate-100"
       >
-        <div className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b border-slate-100 bg-white/95 px-5 py-4 backdrop-blur dark:border-slate-200/60 dark:bg-slate-100/95">
+        <div className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b border-[var(--hr-line)] bg-white/95 px-5 py-4 backdrop-blur dark:border-slate-200/60 dark:bg-slate-100/95">
           <div>
             <p className="eyebrow">Technician profile</p>
             <h2 className="mt-0.5 font-display text-lg font-bold text-slate-900 dark:text-slate-900">
@@ -145,7 +145,7 @@ export function TechnicianProfileDrawer({
           </button>
         </div>
 
-        <div className="space-y-6 p-5 sm:p-6">
+        <div className="overlay-rows space-y-6 p-5 sm:p-6">
           {loading && (
             <>
               <SkeletonDetail />
@@ -305,7 +305,7 @@ export function TechnicianProfileDrawer({
                     No households assigned.
                   </p>
                 ) : (
-                  <ul className="mt-2 divide-y divide-slate-100 rounded-xl border border-slate-100 dark:divide-slate-200/60 dark:border-slate-200/60">
+                  <ul className="mt-2 divide-y divide-[var(--hr-line)] rounded-xl border border-[var(--hr-line)] dark:divide-[var(--hr-line)] dark:border-slate-200/60">
                     {technician.assignments.map((beneficiary) => (
                       <li
                         key={beneficiary.id}
@@ -353,7 +353,7 @@ export function TechnicianProfileDrawer({
                     {technician.recent_visits.map((visit) => (
                       <li
                         key={visit.id}
-                        className="flex items-start gap-3 rounded-xl border border-slate-100 px-3.5 py-2.5 dark:border-slate-200/60"
+                        className="flex items-start gap-3 rounded-xl border border-[var(--hr-line)] px-3.5 py-2.5 dark:border-slate-200/60"
                       >
                         <span className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-brand-50 text-brand-700">
                           <Icon name="route" className="h-3.5 w-3.5" />

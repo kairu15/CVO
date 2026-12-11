@@ -32,7 +32,7 @@ export function MonitoringColumnMenu({ columns, visible, onChange, compact }) {
       </summary>
 
       <div className="absolute right-0 z-30 mt-1 w-60 max-w-[min(15rem,calc(100vw-2rem))] rounded-xl border border-slate-200 bg-white p-2 shadow-lg">
-        <div className="flex items-center gap-1 border-b border-slate-100 pb-2">
+        <div className="flex items-center gap-1 border-b border-[var(--hr-line)] pb-2">
           <button
             type="button"
             onClick={() => onChange(compact)}

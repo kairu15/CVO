@@ -529,7 +529,7 @@ export function CaseNoteFormModal({
             )}
           </div>
 
-          <div className="flex flex-wrap justify-end gap-2 border-t border-slate-100 pt-4">
+          <div className="flex flex-wrap justify-end gap-2 border-t border-[var(--hr-line)] pt-4">
             <button type="button" onClick={requestClose} className="btn-secondary">
               Cancel
             </button>

@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { NavLink } from "react-router-dom";
 import { dashboardsFor, getRole, roleLabel, visibleNav } from "../config/roles";
+import { useAuth } from "../context/AuthContext";
 import {
   useUnreadContactMessagesCount,
   useUnreadNotificationsCount,
@@ -10,6 +11,29 @@ import { Brand } from "./Brand";
 import { Icon } from "./Icons";
 import { LogoutConfirmDialog } from "./LogoutConfirmDialog";
 import { SidebarSearch } from "./SidebarSearch";
+
+/** Groups the reader folded away. Presentation preference only. */
+const FOLDED_KEY = "cvo.sidebarFolded";
+
+function readFoldedGroups() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(FOLDED_KEY) ?? "[]");
+    return new Set(Array.isArray(parsed) ? parsed : []);
+  } catch {
+    return new Set();
+  }
+}
+
+/** Up to two initials for the footer avatar. */
+function initialsOf(name) {
+  if (!name) return "CVO";
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0].toUpperCase())
+    .join("");
+}
 
 /**
  * Dashboard sidebar.
@@ -55,8 +79,10 @@ export function DashboardSidebar({
   collapsed = false,
   onToggleCollapse,
 }) {
+  const { user } = useAuth();
   const [confirming, setConfirming] = useState(false);
   const [tip, setTip] = useState(null);
+  const [folded, setFolded] = useState(readFoldedGroups);
   const logoutButtonRef = useRef(null);
 
   const config = getRole(activeRole);
@@ -109,6 +135,24 @@ export function DashboardSidebar({
     onToggleCollapse?.();
   }
 
+  /** Fold/unfold one group; the choice survives a reload. */
+  function toggleGroup(group) {
+    setTip(null);
+    setFolded((previous) => {
+      const next = new Set(previous);
+      if (next.has(group)) next.delete(group);
+      else next.add(group);
+
+      try {
+        localStorage.setItem(FOLDED_KEY, JSON.stringify([...next]));
+      } catch {
+        // Storage blocked — the fold still applies for this session.
+      }
+
+      return next;
+    });
+  }
+
   return (
     <div
       className={`cvo-sidebar flex h-full flex-col${
@@ -120,7 +164,10 @@ export function DashboardSidebar({
           collapsed ? "justify-center px-2" : "justify-between px-4"
         }`}
       >
-        <Brand className="cvo-sidebar__brand" subtitle={roleLabel(userRole)} onBrand />
+        {/* The rail is a near-white card in light mode and a dark card in
+            dark mode, so the wordmark must use the adaptive ink tokens rather
+            than the white-on-brand treatment used by the public hero. */}
+        <Brand className="cvo-sidebar__brand" subtitle={roleLabel(userRole)} />
         {onToggleCollapse && !collapsed && (
           <button
             type="button"
@@ -224,18 +271,47 @@ export function DashboardSidebar({
         )}
 
         <nav aria-label="Dashboard" className="cvo-sidebar__nav" data-tour="sidebar-nav">
-          {nav.map((band, bandIndex) => (
-            <div
-              key={band.group ?? `band-${bandIndex}`}
-              className={`cvo-sidebar__group${
-                !band.group && bandIndex > 0 ? " cvo-sidebar__group--tail" : ""
-              }`}
-            >
-              {/* Named group header; ungrouped bands (Overview, the closing
-                  row) render without one. */}
-              {band.group && <p className="cvo-sidebar__group-label">{band.group}</p>}
+          {nav.map((band, bandIndex) => {
+            const foldable = Boolean(band.group);
+            // The icon rail always shows its items (see index.css), so it is
+            // never inert even when a group was folded while expanded.
+            const open = collapsed || !foldable || !folded.has(band.group);
+            const bodyId = `sidebar-group-${bandIndex}`;
 
-              {band.items.map((item) => {
+            return (
+              <div
+                key={band.group ?? `band-${bandIndex}`}
+                className={`cvo-sidebar__group${
+                  !band.group && bandIndex > 0 ? " cvo-sidebar__group--tail" : ""
+                }`}
+              >
+                {/* Foldable group header; ungrouped bands (Overview, the
+                    closing row) render without one. Every group starts open,
+                    so nothing is hidden by default. */}
+                {foldable && (
+                  <button
+                    type="button"
+                    onClick={() => toggleGroup(band.group)}
+                    aria-expanded={open}
+                    aria-controls={bodyId}
+                    className="cvo-sidebar__fold"
+                  >
+                    <span className="cvo-sidebar__fold-label">{band.group}</span>
+                    <Icon
+                      name="chevron-down"
+                      className="cvo-sidebar__fold-chevron"
+                    />
+                  </button>
+                )}
+
+                <div
+                  id={bodyId}
+                  className="cvo-sidebar__group-body"
+                  data-open={open ? "true" : "false"}
+                  inert={!open ? true : undefined}
+                >
+                  <div className="cvo-sidebar__group-inner">
+                    {band.items.map((item) => {
                 const badgeCount = item.badge ? badgeCounts[item.badge] ?? 0 : 0;
                 const tipLabel =
                   badgeCount > 0 ? `${item.label} (${badgeCount} unread)` : item.label;
@@ -288,13 +364,30 @@ export function DashboardSidebar({
                     <span className="cvo-sidebar__chip">Soon</span>
                   </span>
                 );
-              })}
-            </div>
-          ))}
+                    })}
+                  </div>
+                </div>
+              </div>
+            );
+          })}
         </nav>
       </div>
 
       <div className="cvo-sidebar__footer shrink-0">
+        <div className="cvo-sidebar__user">
+          <span className="cvo-sidebar__avatar" aria-hidden="true">
+            {initialsOf(user?.name)}
+          </span>
+          <span className="cvo-sidebar__user-copy min-w-0">
+            <span className="block truncate text-xs font-semibold text-[var(--sidebar-text-strong)]">
+              {user?.name ?? roleLabel(userRole)}
+            </span>
+            <span className="block truncate text-[11px] text-[var(--sidebar-label)]">
+              {user?.email ?? roleLabel(userRole)}
+            </span>
+          </span>
+        </div>
+
         <button
           ref={logoutButtonRef}
           type="button"

@@ -203,7 +203,7 @@ export function DashboardLayout() {
 
   return (
     <div
-      className={`cvo-shell min-h-screen ${collapsed ? "lg:pl-20" : "lg:pl-72"} ${
+      className={`cvo-shell min-h-screen ${collapsed ? "lg:pl-[6.5rem]" : "lg:pl-[19rem]"} ${
         entering ? "cvo-dash-entering" : ""
       }`}
     >
@@ -236,8 +236,8 @@ export function DashboardLayout() {
       <aside
         id="app-sidebar"
         data-tour="sidebar"
-        className={`fixed inset-y-0 left-0 z-40 hidden border-r border-slate-200/70 lg:block ${
-          collapsed ? "w-20" : "w-72"
+        className={`fixed top-4 bottom-4 left-4 z-40 hidden overflow-hidden rounded-[22px] lg:block ${
+          collapsed ? "w-[4.5rem]" : "w-[17rem]"
         }`}
       >
         <DashboardSidebar
@@ -265,7 +265,7 @@ export function DashboardLayout() {
             role="dialog"
             aria-modal="true"
             aria-label="Navigation"
-            className={`absolute inset-y-0 left-0 w-72 max-w-[85vw] shadow-panel ${
+            className={`absolute inset-y-0 left-0 w-72 max-w-[85vw] overflow-hidden rounded-r-[22px] shadow-panel ${
               drawerClosing ? "cvo-drawer--closing" : "cvo-drawer"
             }`}
           >
@@ -280,7 +280,7 @@ export function DashboardLayout() {
         </div>
       )}
 
-      <div className="flex min-h-screen flex-col">
+      <div className="flex min-h-screen flex-col lg:pr-4">
         <DashboardHeader
           title={title}
           subtitle={subtitle}

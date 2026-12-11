@@ -518,14 +518,19 @@ export default function BeneficiariesPage() {
 
   return (
     <div className="space-y-6">
-      <section className="card p-6">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <p className="eyebrow">Beneficiary Records</p>
-            <h2 className="mt-2 font-display text-xl font-bold text-slate-900 sm:text-2xl">
+      <section
+        className="cvo-rise rounded-[20px] border border-[var(--hr-line)] bg-[var(--hr-surface)] p-5 sm:p-6"
+        style={{ "--rise-index": 0 }}
+      >
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="min-w-0">
+            <p className="text-[11px] font-semibold tracking-[0.14em] text-[var(--hr-muted)] uppercase">
+              Beneficiary Records
+            </p>
+            <h2 className="mt-1 font-display text-2xl font-bold tracking-tight text-[var(--hr-text)] sm:text-[1.75rem]">
               Beneficiaries
             </h2>
-            <p className="mt-2 max-w-2xl text-sm text-slate-600">
+            <p className="mt-2 max-w-2xl text-sm text-[var(--hr-muted)]">
               Every dispersed animal registered with the program. Filter the
               whole directory, assign a technician to one household or a whole
               barangay, and export the current view for field work.
@@ -558,8 +563,8 @@ export default function BeneficiariesPage() {
         </div>
 
         {beneficiaries.length > 0 && (
-          <div className="mt-4 flex flex-wrap items-center gap-3">
-            <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-slate-600">
+          <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-[var(--hr-line)] pt-4">
+            <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-[var(--hr-muted)]">
               <SelectAllCheckbox
                 ids={beneficiaries.map((beneficiary) => beneficiary.id)}
                 selected={selected}
@@ -595,7 +600,7 @@ export default function BeneficiariesPage() {
 
       {/* Oversight at a glance. Each worklist tile is also its own filter. */}
       <section data-tour="beneficiaries-kpis" className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
-        {summaryTiles.map((tile) => {
+        {summaryTiles.map((tile, index) => {
           const clickable = Boolean(tile.attention);
           const active = clickable && tileActive(tile);
           const Wrapper = clickable ? "button" : "div";
@@ -610,18 +615,17 @@ export default function BeneficiariesPage() {
                     "aria-pressed": active,
                   }
                 : {})}
-              className={`card px-4 py-3 text-left transition ${
-                clickable ? "hover:border-brand-400 hover:bg-brand-50/40" : ""
-              } ${active ? "border-brand-500 ring-1 ring-brand-500/30" : ""}`}
+              className={`cvo-kpi cvo-rise text-left ${
+                clickable ? "cursor-pointer" : ""
+              } ${active ? "border-brand-500 ring-2 ring-brand-500/30" : ""}`}
+              style={{ "--rise-index": 1 + index }}
             >
-              <p className="text-[11px] font-semibold tracking-[0.12em] text-slate-500 uppercase">
-                {tile.label}
-              </p>
-              <p className="mt-1 font-display text-2xl font-bold text-slate-900 tabular-nums">
+              <p className="cvo-kpi__label">{tile.label}</p>
+              <p className="cvo-kpi__value mt-1 text-2xl">
                 {tile.value === undefined || tile.value === null ? "—" : tile.value}
               </p>
               {tile.hint && (
-                <p className="mt-0.5 text-[11px] text-slate-500">{tile.hint}</p>
+                <p className="cvo-kpi__hint mt-0.5">{tile.hint}</p>
               )}
               {tile.tone === "amber" && Number(tile.value) > 0 && (
                 <span className="mt-1 inline-block h-1.5 w-1.5 rounded-full bg-amber-500" />
@@ -632,7 +636,11 @@ export default function BeneficiariesPage() {
       </section>
 
       {/* Filters. Every control narrows the WHOLE directory server-side. */}
-      <section data-tour="beneficiaries-filters" className="card px-4 py-3">
+      <section
+        data-tour="beneficiaries-filters"
+        className="card cvo-rise p-4 sm:p-5"
+        style={{ "--rise-index": 7 }}
+      >
         <FilterToolbar
           collapsible
           search={
@@ -842,7 +850,11 @@ export default function BeneficiariesPage() {
         </button>
       </BulkActionBar>
 
-      <section data-tour="beneficiaries-list" className="card overflow-hidden">
+      <section
+        data-tour="beneficiaries-list"
+        className="card cvo-rise overflow-hidden"
+        style={{ "--rise-index": 8 }}
+      >
         {loading ? (
           <SkeletonList rows={4} />
         ) : beneficiaries.length === 0 ? (
@@ -856,13 +868,13 @@ export default function BeneficiariesPage() {
           />
         ) : (
           <>
-            <div className="divide-y divide-slate-100">
+            <div className="divide-y divide-[var(--hr-line)]">
               {grouped.map(([barangay, rows]) => {
                 const total = groupTotals?.[barangay] ?? rows.length;
 
                 return (
                   <div key={barangay}>
-                    <div className="flex flex-wrap items-center gap-3 bg-slate-50/60 px-4 py-2.5">
+                    <div className="flex flex-wrap items-center gap-3 bg-[var(--hr-surface-subtle)] px-4 py-2.5">
                       <input
                         type="checkbox"
                         className="h-4 w-4 rounded accent-brand-700"
@@ -871,10 +883,10 @@ export default function BeneficiariesPage() {
                         onChange={() => toggleBarangay(rows)}
                       />
                       <Icon name="map-pin" className="h-4 w-4 text-brand-700" />
-                      <span className="font-display text-sm font-semibold text-slate-900">
+                      <span className="font-display text-sm font-semibold text-[var(--hr-text)]">
                         {barangay}
                       </span>
-                      <span className="rounded-pill bg-white px-2.5 py-0.5 text-[10px] font-semibold tracking-wide text-slate-500 uppercase ring-1 ring-slate-200">
+                      <span className="rounded-pill bg-white px-2.5 py-0.5 text-[10px] font-semibold tracking-wide text-[var(--hr-muted)] uppercase ring-1 ring-[var(--hr-line)] dark:bg-white/10">
                         {total}
                       </span>
                       {total > rows.length && (
@@ -889,7 +901,7 @@ export default function BeneficiariesPage() {
                     <div className="overflow-x-auto">
                       <table className="w-full min-w-[620px] text-left text-xs">
                         <thead className="sticky top-0 z-10 bg-white">
-                          <tr className="border-b border-slate-200 text-[10px] tracking-wider text-slate-500 uppercase">
+                          <tr className="border-b border-[var(--hr-line)] text-[10px] tracking-wider text-[var(--hr-muted)] uppercase">
                             <th scope="col" className="w-10 px-4 py-2" />
                             <th scope="col" className="px-4 py-2.5 font-semibold">
                               Name of Farmer
@@ -914,7 +926,7 @@ export default function BeneficiariesPage() {
                             </th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-slate-100">
+                        <tbody className="divide-y divide-[var(--hr-line)]">
                           {rows.map((beneficiary) => (
                             <tr
                               key={beneficiary.id}

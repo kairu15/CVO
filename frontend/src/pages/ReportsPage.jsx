@@ -540,7 +540,7 @@ export default function ReportsPage({ roleKey = "admin" }) {
           </FilterToolbar>
         </div>
 
-        <nav aria-label="Report categories" className="mt-5 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-4">
+        <nav aria-label="Report categories" className="mt-5 flex flex-wrap items-center gap-2 border-t border-[var(--hr-line)] pt-4">
           <span className="mr-1 text-[11px] font-semibold tracking-wide text-slate-500 uppercase">
             Report categories
           </span>
@@ -758,7 +758,7 @@ export default function ReportsPage({ roleKey = "admin" }) {
               </div>
 
               {Object.keys(clinical.by_outcome ?? {}).length > 0 && (
-                <div className="mt-4 border-t border-slate-100 pt-4">
+                <div className="mt-4 border-t border-[var(--hr-line)] pt-4">
                   <p className="text-[11px] font-semibold tracking-wide text-slate-500 uppercase">
                     Outcomes
                   </p>
@@ -961,7 +961,7 @@ export default function ReportsPage({ roleKey = "admin" }) {
 
           {/* Per-barangay comparison — the anchor the charts must agree with */}
           <section id="report-barangay" className="card overflow-hidden">
-            <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-slate-100 bg-slate-50/60 px-4 py-2.5">
+            <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[var(--hr-line)] bg-[var(--hr-surface-subtle)] px-4 py-2.5">
               <h3 className="font-display text-xs font-semibold tracking-wide text-slate-700 uppercase">
                 Barangay comparison
               </h3>
@@ -981,7 +981,7 @@ export default function ReportsPage({ roleKey = "admin" }) {
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[860px] text-sm">
                   <thead>
-                    <tr className="border-b border-slate-100 text-left text-[11px] tracking-wide text-slate-500 uppercase">
+                    <tr className="border-b border-[var(--hr-line)] text-left text-[11px] tracking-wide text-slate-500 uppercase">
                       {[
                         { key: "barangay", label: "Barangay" },
                         { key: "households", label: "Beneficiaries" },
@@ -1025,7 +1025,7 @@ export default function ReportsPage({ roleKey = "admin" }) {
                       </th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-[var(--hr-line)]">
                     {sortedRows.map((row) => (
                       <tr key={row.barangay} className="transition hover:bg-brand-50/40">
                         <td className="px-3 py-3 font-semibold text-slate-900">{row.barangay}</td>
@@ -1054,7 +1054,7 @@ export default function ReportsPage({ roleKey = "admin" }) {
 
           {/* Recent exports are read from the audit trail — not a new table. */}
           <section id="report-recent" className="card overflow-hidden">
-            <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-slate-100 bg-slate-50/60 px-4 py-2.5">
+            <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[var(--hr-line)] bg-[var(--hr-surface-subtle)] px-4 py-2.5">
               <h3 className="font-display text-xs font-semibold tracking-wide text-slate-700 uppercase">
                 Recent reports
               </h3>
@@ -1071,7 +1071,7 @@ export default function ReportsPage({ roleKey = "admin" }) {
                 />
               </div>
             ) : (
-              <ul className="divide-y divide-slate-100">
+              <ul className="divide-y divide-[var(--hr-line)]">
                 {recent.map((item) => {
                   const itemFilters = item.filters ?? {};
                   const hasFilters = Object.keys(itemFilters).length > 0;
@@ -1138,7 +1138,7 @@ export default function ReportsPage({ roleKey = "admin" }) {
                 </thead>
                 <tbody>
                   {sortedRows.map((row) => (
-                    <tr key={row.barangay} className="border-b border-slate-100">
+                    <tr key={row.barangay} className="border-b border-[var(--hr-line)]">
                       {CSV_COLUMNS.map((column) => (
                         <td key={column.key} className="px-1 py-1">{row[column.key] ?? 0}</td>
                       ))}

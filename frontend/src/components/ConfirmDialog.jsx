@@ -54,13 +54,13 @@ export function ConfirmDialog({
       <div
         aria-hidden="true"
         onClick={onCancel}
-        className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm dark:bg-black/60"
+        className="cvo-scrim modal-backdrop-enter absolute inset-0"
       />
       <div
         role="alertdialog"
         aria-modal="true"
         aria-label={title}
-        className="card relative z-10 w-full max-w-md p-6"
+        className="modal-dialog card relative z-10 w-full max-w-md p-6"
       >
         <div className="flex items-start gap-3.5">
           <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-amber-50 text-amber-800">

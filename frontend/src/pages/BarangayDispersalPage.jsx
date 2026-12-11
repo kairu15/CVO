@@ -866,7 +866,7 @@ export default function BarangayDispersalPage({ roleKey = "admin" }) {
                           { key: RATE_METRIC, label: "Re-dispersal rate" },
                           { key: "rate_denominator", label: "Rate n (animals)", per1000: false },
                         ].map((row) => (
-                          <tr key={row.key} className="border-b border-slate-100 dark:border-slate-200/70">
+                          <tr key={row.key} className="border-b border-[var(--hr-line)] dark:border-slate-200/70">
                             <th scope="row" className="py-1.5 pr-3 font-medium text-slate-700 dark:text-slate-600">
                               {row.label}
                               {row.key === "rate_denominator" ? "" : per1000 && row.per1000 !== false ? " /1,000" : ""}
@@ -974,7 +974,7 @@ export default function BarangayDispersalPage({ roleKey = "admin" }) {
                       return (
                         <tr
                           key={row.barangay_id}
-                          className={`border-b border-slate-100 dark:border-slate-200/70 ${highlighted ? "font-semibold" : ""}`}
+                          className={`border-b border-[var(--hr-line)] dark:border-slate-200/70 ${highlighted ? "font-semibold" : ""}`}
                         >
                           <td className="sticky left-0 z-10 w-14 bg-white py-1.5 pr-3 tabular-nums dark:bg-slate-100">
                             {rank === undefined ? "—" : `#${rank}`}

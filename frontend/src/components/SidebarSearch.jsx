@@ -456,7 +456,7 @@ export function SidebarSearch({
               </ul>
             )}
 
-            <p className="border-t border-slate-100 px-3 py-1.5 text-[10px] text-slate-400 dark:border-slate-200">
+            <p className="border-t border-[var(--hr-line)] px-3 py-1.5 text-[10px] text-slate-400 dark:border-slate-200">
               ↑ ↓ to move · Enter to open · Esc to close
             </p>
           </div>

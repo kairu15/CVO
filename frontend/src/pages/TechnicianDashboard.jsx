@@ -11,6 +11,7 @@ import { InlineAlert } from "../components/InlineAlert";
 import { SkeletonList } from "../components/Skeleton";
 import { FieldVisitFormModal } from "../components/FieldVisitFormModal";
 import { PlanVisitModal } from "../components/PlanVisitModal";
+import { KpiCard } from "../components/KpiCard";
 
 // MapLibre stays out of the dashboard chunk until the assigned-household map
 // section actually mounts.
@@ -132,71 +133,84 @@ export default function TechnicianDashboard() {
 
   return (
     <div className="space-y-6">
-      <section className="card overflow-hidden" data-tour="technician-header">
-        <div className="border-b border-slate-100 bg-gradient-to-br from-brand-50 via-white to-white p-6 dark:border-slate-200/60 dark:from-brand-100/50 dark:via-slate-950 dark:to-slate-950">
-          <div className="flex flex-wrap items-start justify-between gap-4">
-            <div className="min-w-0">
-              <p className="eyebrow">{greeting()}, {firstName(user?.name)}</p>
-              <h2 className="mt-1 font-display text-xl font-bold text-slate-900 sm:text-2xl">
-                Today’s fieldwork
-              </h2>
-              <p className="mt-1 text-sm text-slate-600">
-                {todayLabel()} · {counts.today_tasks ?? 0} planned or overdue{" "}
-                {(counts.today_tasks ?? 0) === 1 ? "visit" : "visits"} ·{" "}
-                {counts.assigned_beneficiaries ?? 0} assigned{" "}
-                {(counts.assigned_beneficiaries ?? 0) === 1 ? "household" : "households"}
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              <button type="button" onClick={() => openPlan()} className="btn-primary text-xs">
-                <Icon name="calendar" className="h-4 w-4" />
-                Plan a visit
-              </button>
-              <button type="button" onClick={() => openLog()} className="btn-secondary text-xs">
-                <Icon name="route" className="h-4 w-4" />
-                Log a field visit
-              </button>
-            </div>
+      <section
+        className="cvo-rise rounded-[20px] border border-[var(--hr-line)] bg-[var(--hr-surface)] p-5 sm:p-6"
+        data-tour="technician-header"
+        style={{ "--rise-index": 0 }}
+      >
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="min-w-0">
+            <p className="text-sm font-medium text-[var(--hr-muted)]">
+              {greeting()}, {firstName(user?.name)}.
+            </p>
+            <h2 className="mt-1 font-display text-2xl font-bold tracking-tight text-[var(--hr-text)] sm:text-[1.75rem]">
+              Today’s fieldwork
+            </h2>
+            <p className="mt-2 max-w-2xl text-sm text-[var(--hr-muted)]">
+              {todayLabel()} · {counts.today_tasks ?? 0} planned or overdue{" "}
+              {(counts.today_tasks ?? 0) === 1 ? "visit" : "visits"} ·{" "}
+              {counts.assigned_beneficiaries ?? 0} assigned{" "}
+              {(counts.assigned_beneficiaries ?? 0) === 1 ? "household" : "households"}
+            </p>
           </div>
-        </div>
-
-        <div className="grid grid-cols-2 divide-x divide-y divide-slate-100 sm:grid-cols-4 sm:divide-y-0 dark:divide-slate-200/60" data-tour="technician-kpis">
-          <Kpi
-            icon="users"
-            label="My assigned beneficiaries"
-            value={counts.assigned_beneficiaries}
-            tone="brand"
-          />
-          <Kpi
-            icon="clipboard-check"
-            label="Pending field visits"
-            value={counts.pending_field_visits ?? counts.today_tasks}
-            hint={
-              (counts.overdue_tasks ?? 0) > 0
-                ? `${counts.overdue_tasks} overdue`
-                : `${counts.due_households ?? 0} households need a visit`
-            }
-            tone="amber"
-          />
-          <Kpi
-            icon="check"
-            label="Completed field visits"
-            value={counts.completed_field_visits ?? counts.visits_today}
-            hint={`${counts.visits_today ?? 0} recorded today`}
-            tone="slate"
-          />
-          <Kpi
-            icon="route"
-            label="Pending dispersal records"
-            value={counts.pending_dispersals}
-            hint="No delivery event yet"
-            tone="red"
-          />
+          <div className="flex flex-wrap gap-2">
+            <button type="button" onClick={() => openPlan()} className="btn-primary text-xs">
+              <Icon name="calendar" className="h-4 w-4" />
+              Plan a visit
+            </button>
+            <button type="button" onClick={() => openLog()} className="btn-secondary text-xs">
+              <Icon name="route" className="h-4 w-4" />
+              Log a field visit
+            </button>
+          </div>
         </div>
       </section>
 
+      <section
+        className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
+        data-tour="technician-kpis"
+      >
+        <KpiCard
+          index={0}
+          icon="users"
+          label="My assigned beneficiaries"
+          value={counts.assigned_beneficiaries ?? 0}
+        />
+        <KpiCard
+          index={1}
+          icon="clipboard-check"
+          label="Pending field visits"
+          value={counts.pending_field_visits ?? counts.today_tasks ?? 0}
+          hint={
+            (counts.overdue_tasks ?? 0) > 0
+              ? `${counts.overdue_tasks} overdue`
+              : `${counts.due_households ?? 0} households need a visit`
+          }
+          tone={(counts.overdue_tasks ?? 0) > 0 ? "warning" : "default"}
+        />
+        <KpiCard
+          index={2}
+          icon="check"
+          label="Completed field visits"
+          value={counts.completed_field_visits ?? counts.visits_today ?? 0}
+          hint={`${counts.visits_today ?? 0} recorded today`}
+        />
+        <KpiCard
+          index={3}
+          icon="route"
+          label="Pending dispersal records"
+          value={counts.pending_dispersals ?? 0}
+          hint="No delivery event yet"
+          tone={(counts.pending_dispersals ?? 0) > 0 ? "warning" : "default"}
+        />
+      </section>
+
       <div className="grid gap-6 lg:grid-cols-3">
-        <section className="card p-5 lg:col-span-2" data-tour="technician-tasks">
+        <section
+          className="card cvo-rise p-5 lg:col-span-2"
+          style={{ "--rise-index": 1 }}
+          data-tour="technician-tasks"
+        >
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <h3 className="font-display text-base font-bold text-slate-900">My assigned tasks</h3>
@@ -222,7 +236,7 @@ export default function TechnicianDashboard() {
               }
             />
           ) : (
-            <ul className="mt-4 divide-y divide-slate-100 dark:divide-slate-200/60">
+            <ul className="mt-4 divide-y divide-[var(--hr-line)] dark:divide-[var(--hr-line)]">
               {assignedTasks.map((task) => (
                 <TaskRow
                   key={task.key ?? `plan-${task.id}`}
@@ -253,7 +267,11 @@ export default function TechnicianDashboard() {
           )}
         </section>
 
-        <section className="card p-5" data-tour="technician-updates">
+        <section
+          className="card cvo-rise p-5"
+          style={{ "--rise-index": 2 }}
+          data-tour="technician-updates"
+        >
           <div className="flex items-start justify-between gap-2">
             <div>
               <h3 className="font-display text-base font-bold text-slate-900">Important updates</h3>
@@ -276,7 +294,7 @@ export default function TechnicianDashboard() {
                 <li key={alert.id}>
                   <Link
                     to={alert.link}
-                    className="block rounded-xl border border-slate-100 px-3 py-2 transition hover:border-brand-300 hover:bg-brand-50/50 dark:border-slate-200/60"
+                    className="block rounded-xl border border-[var(--hr-line)] px-3 py-2 transition hover:border-brand-300 hover:bg-brand-50/50 dark:border-slate-200/60"
                   >
                     <p className="text-xs font-semibold text-slate-800">{alert.title}</p>
                     <p className="mt-0.5 line-clamp-2 text-[11px] text-slate-500">{alert.message}</p>
@@ -288,7 +306,11 @@ export default function TechnicianDashboard() {
         </section>
       </div>
 
-      <section className="card p-5" data-tour="technician-map">
+      <section
+        className="card cvo-rise p-5"
+        style={{ "--rise-index": 3 }}
+        data-tour="technician-map"
+      >
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h3 className="font-display text-base font-bold text-slate-900">Assigned beneficiaries map</h3>
@@ -335,7 +357,7 @@ export default function TechnicianDashboard() {
         )}
 
         {barangays.length > 0 && (
-          <div className="mt-4 flex flex-wrap gap-2 border-t border-slate-100 pt-4 dark:border-slate-200/60">
+          <div className="mt-4 flex flex-wrap gap-2 border-t border-[var(--hr-line)] pt-4 dark:border-slate-200/60">
             {barangays.map((barangay) => (
               <span
                 key={barangay.name}
@@ -350,7 +372,7 @@ export default function TechnicianDashboard() {
           </div>
         )}
 
-        <div className="mt-4 flex flex-wrap gap-2 border-t border-slate-100 pt-4 dark:border-slate-200/60">
+        <div className="mt-4 flex flex-wrap gap-2 border-t border-[var(--hr-line)] pt-4 dark:border-slate-200/60">
           <QuickLink to="/dashboard/technician/monitoring" icon="clipboard-check" label="Monitoring records" />
           <QuickLink to="/dashboard/technician/health-records" icon="medical-cross" label="Health records" />
           <QuickLink to="/dashboard/technician/field-visits" icon="route" label="Field visit log" />
@@ -359,7 +381,7 @@ export default function TechnicianDashboard() {
       </section>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <section className="card p-5">
+        <section className="card cvo-rise p-5" style={{ "--rise-index": 4 }}>
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div>
               <h3 className="font-display text-base font-bold text-slate-900">My assigned households</h3>
@@ -378,7 +400,7 @@ export default function TechnicianDashboard() {
               No households are assigned to you yet. An administrator can assign them from User Management.
             </p>
           ) : (
-            <ul className="mt-3 divide-y divide-slate-100 dark:divide-slate-200/60">
+            <ul className="mt-3 divide-y divide-[var(--hr-line)] dark:divide-[var(--hr-line)]">
               {assigned.map((household) => (
                 <li key={household.id} className="flex flex-wrap items-center gap-2 py-2.5">
                   <div className="min-w-0 flex-1">
@@ -416,7 +438,7 @@ export default function TechnicianDashboard() {
           )}
         </section>
 
-        <section className="card p-5">
+        <section className="card cvo-rise p-5" style={{ "--rise-index": 5 }}>
           <div>
             <h3 className="font-display text-base font-bold text-slate-900">Needs a visit</h3>
             <p className="mt-1 text-xs text-slate-500">
@@ -429,7 +451,7 @@ export default function TechnicianDashboard() {
               No overdue households. Your assigned list is up to date.
             </p>
           ) : (
-            <ul className="mt-3 divide-y divide-slate-100 dark:divide-slate-200/60">
+            <ul className="mt-3 divide-y divide-[var(--hr-line)] dark:divide-[var(--hr-line)]">
               {overdueHouseholds.map((household) => (
                 <li key={household.id} className="flex flex-wrap items-center gap-2 py-2.5">
                   <div className="min-w-0 flex-1">
@@ -465,7 +487,7 @@ export default function TechnicianDashboard() {
         </section>
       </div>
 
-      <section className="card p-5">
+      <section className="card cvo-rise p-5" style={{ "--rise-index": 6 }}>
         <div className="flex items-start justify-between gap-2">
           <div>
             <h3 className="font-display text-base font-bold text-slate-900">Recent activity</h3>
@@ -479,7 +501,7 @@ export default function TechnicianDashboard() {
         {recentActivity.length === 0 ? (
           <p className="mt-4 text-xs text-slate-500">No completed visits, monitoring reports or dispersal updates yet.</p>
         ) : (
-          <ul className="mt-3 divide-y divide-slate-100 dark:divide-slate-200/60">
+          <ul className="mt-3 divide-y divide-[var(--hr-line)] dark:divide-[var(--hr-line)]">
             {recentActivity.map((activity) => (
               <li key={activity.key} className="flex flex-wrap items-start justify-between gap-3 py-2.5">
                 <div className="flex min-w-0 items-start gap-2">
@@ -539,28 +561,6 @@ export default function TechnicianDashboard() {
         purposes={data?.purposes ?? []}
         onSaved={handleVisitSaved}
       />
-    </div>
-  );
-}
-
-function Kpi({ icon, label, value, tone = "slate", hint = null }) {
-  const tones = {
-    brand: "bg-brand-50 text-brand-700 dark:bg-brand-100 dark:text-brand-800",
-    red: "bg-red-50 text-red-700 dark:bg-red-100 dark:text-red-700",
-    amber: "bg-amber-50 text-amber-800 dark:bg-amber-100 dark:text-amber-800",
-    slate: "bg-slate-100 text-slate-600 dark:bg-slate-200/60 dark:text-slate-600",
-  };
-
-  return (
-    <div className="flex items-center gap-3 px-4 py-4">
-      <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl ${tones[tone]}`}>
-        <Icon name={icon} className="h-4 w-4" />
-      </span>
-      <div className="min-w-0">
-        <p className="font-display text-xl font-bold text-slate-900 tabular-nums">{value ?? 0}</p>
-        <p className="truncate text-[11px] font-medium text-slate-500">{label}</p>
-        {hint && <p className="truncate text-[10px] text-slate-400">{hint}</p>}
-      </div>
     </div>
   );
 }

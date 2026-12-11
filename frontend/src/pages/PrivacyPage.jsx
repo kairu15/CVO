@@ -38,9 +38,9 @@ export default function PrivacyPage() {
           without it dark ink landed on a dark image in light mode. `cvo-mist`
           flips with the theme and the slate tokens invert with it. */}
       <div className="relative z-10 bg-cvo-mist">
-      <div className="mx-auto max-w-3xl px-4 pb-10 pt-28 sm:px-6 lg:pb-14 lg:pt-32">
-        <div className="max-w-3xl">
-          <p className="eyebrow">Privacy notice</p>
+      <div className="mx-auto max-w-3xl px-4 pb-14 pt-28 sm:px-6 lg:pb-16 lg:pt-32">
+        <div className="public-card p-6 sm:p-8">
+          <p className="public-eyebrow">Privacy notice</p>
           <h1 className="mt-3 font-display text-2xl font-bold text-slate-900 sm:text-3xl">
             How this website handles information
           </h1>
@@ -52,8 +52,8 @@ export default function PrivacyPage() {
           </p>
         </div>
 
-        <div className="mt-10 space-y-10">
-          <section aria-label="What the public pages collect">
+        <div className="public-card mt-6 divide-y divide-[var(--hr-line)] px-6 sm:px-8">
+          <section aria-label="What the public pages collect" className="py-8">
             <h2 className="font-display text-base font-semibold text-slate-900">
               What the public pages collect
             </h2>
@@ -62,7 +62,7 @@ export default function PrivacyPage() {
               only place the public site asks for personal information is the{" "}
               <Link
                 to={{ pathname: "/", hash: "#contact" }}
-                className="font-medium text-brand-700 underline-offset-2 hover:underline dark:text-brand-300"
+                className="font-medium text-cvo-teal underline-offset-2 hover:underline"
               >
                 contact form
               </Link>
@@ -105,7 +105,7 @@ export default function PrivacyPage() {
             </p>
           </section>
 
-          <section aria-label="Cookies">
+          <section aria-label="Cookies" className="py-8">
             <h2 className="font-display text-base font-semibold text-slate-900">
               Cookies
             </h2>
@@ -122,7 +122,7 @@ export default function PrivacyPage() {
             </p>
           </section>
 
-          <section aria-label="What the office's records hold">
+          <section aria-label="What the office's records hold" className="py-8">
             <h2 className="font-display text-base font-semibold text-slate-900">
               What the office's records hold
             </h2>
@@ -136,7 +136,7 @@ export default function PrivacyPage() {
             </p>
           </section>
 
-          <section aria-label="What the transparency dashboard shows">
+          <section aria-label="What the transparency dashboard shows" className="py-8">
             <h2 className="font-display text-base font-semibold text-slate-900">
               What the transparency dashboard shows
             </h2>
@@ -151,7 +151,7 @@ export default function PrivacyPage() {
               See the{" "}
               <Link
                 to="/transparency"
-                className="font-medium text-brand-700 underline-offset-2 hover:underline dark:text-brand-300"
+                className="font-medium text-cvo-teal underline-offset-2 hover:underline"
               >
                 transparency dashboard
               </Link>{" "}
@@ -159,7 +159,7 @@ export default function PrivacyPage() {
             </p>
           </section>
 
-          <section aria-label="Your rights and how to reach the office">
+          <section aria-label="Your rights and how to reach the office" className="py-8">
             <h2 className="font-display text-base font-semibold text-slate-900">
               Your rights and how to reach the office
             </h2>
@@ -169,14 +169,14 @@ export default function PrivacyPage() {
               anything about this notice — contact the {site.office} at{" "}
               <a
                 href={`mailto:${contact.email}`}
-                className="font-medium text-brand-700 underline-offset-2 hover:underline dark:text-brand-300"
+                className="font-medium text-cvo-teal underline-offset-2 hover:underline"
               >
                 {contact.email}
               </a>{" "}
               or{" "}
               <a
                 href={`tel:${String(contact.phone).replace(/[^+\d]/g, "")}`}
-                className="font-medium text-brand-700 underline-offset-2 hover:underline dark:text-brand-300"
+                className="font-medium text-cvo-teal underline-offset-2 hover:underline"
               >
                 {contact.phone}
               </a>
@@ -185,7 +185,7 @@ export default function PrivacyPage() {
           </section>
         </div>
 
-        <p className="mt-12 border-t border-slate-200/70 pt-6 text-xs text-slate-500 dark:border-slate-200/70">
+        <p className="mt-6 text-center text-xs text-[var(--hr-muted)]">
           This notice covers the public website only. Last reviewed{" "}
           {new Date().getFullYear()}.
         </p>

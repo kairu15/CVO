@@ -349,7 +349,7 @@ function CaseDetailModal({
           )}
 
           <div className="rounded-xl border border-slate-200">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-4 py-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--hr-line)] px-4 py-3">
               <div>
                 <h4 className="font-display text-sm font-semibold text-slate-900">
                   Case history timeline
@@ -363,7 +363,7 @@ function CaseDetailModal({
               </span>
             </div>
 
-            <ol className="divide-y divide-slate-100">
+            <ol className="divide-y divide-[var(--hr-line)]">
               {timeline.map((event) => (
                 <li key={event.key} className="px-4 py-3">
                   <div className="flex flex-wrap items-start justify-between gap-2">
@@ -478,7 +478,7 @@ function CaseDetailModal({
             </div>
           )}
 
-          <div className="flex flex-wrap justify-end gap-2 border-t border-slate-100 pt-3">
+          <div className="flex flex-wrap justify-end gap-2 border-t border-[var(--hr-line)] pt-3">
             {canAddUpdate && detail.follow_up_on && detail.follow_up_status !== "completed" && (
               <button
                 type="button"
@@ -985,7 +985,7 @@ export default function CaseNotesPage({ roleKey = "technician" }) {
       )}
 
       <section className="card overflow-hidden">
-        <div className="border-b border-slate-100 p-4">
+        <div className="border-b border-[var(--hr-line)] p-4">
           <FilterToolbar
             collapsible
             search={
@@ -1124,7 +1124,7 @@ export default function CaseNotesPage({ roleKey = "technician" }) {
         ) : (
           <>
             {deletableIds.length > 0 && (
-              <div className="flex items-center gap-2 border-b border-slate-100 px-4 py-2.5">
+              <div className="flex items-center gap-2 border-b border-[var(--hr-line)] px-4 py-2.5">
                 <SelectAllCheckbox
                   ids={deletableIds}
                   selected={selected}
@@ -1145,7 +1145,7 @@ export default function CaseNotesPage({ roleKey = "technician" }) {
 
             <div className="overflow-x-auto">
               <table className="w-full min-w-[1050px] text-left text-sm">
-                <thead className="border-b border-slate-100 bg-slate-50/70 text-[10px] font-semibold tracking-wider text-slate-500 uppercase">
+                <thead className="border-b border-[var(--hr-line)] bg-slate-50/70 text-[10px] font-semibold tracking-wider text-slate-500 uppercase">
                   <tr>
                     {deletableIds.length > 0 && <th className="w-10 px-3 py-2.5" />}
                     <th className="px-3 py-2.5">Reference</th>
@@ -1159,7 +1159,7 @@ export default function CaseNotesPage({ roleKey = "technician" }) {
                     <th className="w-12 px-3 py-2.5" />
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-[var(--hr-line)]">
                   {cases.map((caseItem) => (
                     <tr key={caseItem.id} className="align-top transition hover:bg-brand-50/30">
                       {deletableIds.length > 0 && (

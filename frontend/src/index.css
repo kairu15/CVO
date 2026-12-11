@@ -254,12 +254,12 @@
   --color-status-pending: #cda334;
 
   /* Shape */
-  --radius-card: 1rem;
+  --radius-card: 1.25rem;
   --radius-pill: 9999px;
 
   /* Elevation */
-  --shadow-card: 0 1px 2px rgb(12 20 30 / 0.04),
-    0 12px 28px -18px rgb(12 20 30 / 0.28);
+  --shadow-card: 0 1px 2px rgb(12 20 30 / 0.035),
+    0 18px 40px -32px rgb(12 20 30 / 0.32);
   --shadow-panel: 0 24px 64px -28px rgb(12 20 30 / 0.35);
 
   /* Motion — shared easing for the sliding auth panel */
@@ -1922,12 +1922,12 @@
   }
 
   .auth-btn:hover:not(:disabled) {
-    background: #163b2a;
+    background: var(--color-cvo-navy);
     box-shadow: 0 12px 28px -14px rgb(16 42 54 / 0.75);
   }
 
   .auth-btn:active:not(:disabled) {
-    transform: translateY(1px) scale(0.995);
+    transform: scale(0.97);
   }
 
   .auth-btn:focus-visible {
@@ -3834,6 +3834,1051 @@
   }
 
   .cvo-skeleton::after {
+    animation: none;
+  }
+}
+/* ============================================================================
+   HORALO SKIN
+   ----------------------------------------------------------------------------
+   Presentation layer only: a floating rounded shell on a sage page wash,
+   near-white/dark card surfaces, a solid brand active pill, softer cards and
+   the shared motion tokens used by the dashboard cards. No component logic
+   depends on anything below — removing this block restores the previous look.
+   ========================================================================= */
+
+:root {
+  --hr-page: #e4eae3;
+  --hr-surface: #f8fafa;
+  --hr-surface-subtle: #eef2ee;
+  --hr-brand: #164733;
+  --hr-brand-strong: #0f3527;
+  --hr-tint: #bdd2c7;
+  --hr-text: #0f1412;
+  --hr-muted: #6b766f;
+  --hr-line: rgb(15 20 18 / 0.08);
+  --hr-positive: #1c6b47;
+  --hr-ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --hr-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --hr-dur-fast: 120ms;
+  --hr-dur-base: 220ms;
+  --hr-dur-slow: 400ms;
+}
+
+.dark {
+  --hr-page: #060808;
+  --hr-surface: #121515;
+  --hr-surface-subtle: #181d1b;
+  --hr-brand: #7a9185;
+  --hr-brand-strong: #8d9d95;
+  --hr-tint: #464b47;
+  --hr-text: #f2f6f3;
+  --hr-muted: #9aa6a0;
+  --hr-line: rgb(255 255 255 / 0.08);
+  --hr-positive: #8fbfa4;
+}
+
+/* ---------------------------------------------------------------- page wash */
+.cvo-shell {
+  background:
+    radial-gradient(1100px 620px at 88% -12%, rgb(22 71 51 / 0.08), transparent 62%),
+    var(--hr-page);
+}
+
+.dark .cvo-shell {
+  background:
+    radial-gradient(900px 540px at 84% -10%, rgb(122 145 133 / 0.13), transparent 62%),
+    var(--hr-page);
+}
+
+.cvo-shell,
+#app-sidebar {
+  transition-timing-function: var(--hr-ease-out);
+  transition-duration: 300ms;
+}
+
+/* ------------------------------------------------------- floating rail card */
+#app-sidebar {
+  border: 0;
+  background: transparent;
+  padding: 0;
+}
+
+#app-sidebar .cvo-sidebar {
+  overflow: hidden;
+  border: 1px solid var(--sidebar-border);
+  border-radius: 22px;
+  box-shadow:
+    0 1px 2px rgb(12 20 30 / 0.04),
+    0 22px 48px -34px rgb(12 20 30 / 0.5);
+}
+
+/* ------------------------------------------------------- sidebar palette */
+.cvo-sidebar {
+  --sidebar-bg: var(--hr-surface);
+  --sidebar-border: var(--hr-line);
+  --sidebar-text: #33413a;
+  --sidebar-text-strong: #0f1412;
+  --sidebar-icon: #6b766f;
+  --sidebar-label: #7d8981;
+  --sidebar-hover: rgb(22 71 51 / 0.06);
+  --sidebar-active: #164733;
+  --sidebar-active-edge: transparent;
+  --sidebar-accent: #164733;
+  --sidebar-well: #eef2ee;
+
+  background: var(--sidebar-bg);
+  color: var(--sidebar-text);
+}
+
+.dark .cvo-sidebar {
+  --sidebar-bg: #121515;
+  --sidebar-border: rgb(255 255 255 / 0.08);
+  --sidebar-text: #c9d3cd;
+  --sidebar-icon: #8d9d95;
+  --sidebar-label: #7a9185;
+  --sidebar-hover: rgb(255 255 255 / 0.06);
+  --sidebar-active: #7a9185;
+  --sidebar-active-edge: transparent;
+  --sidebar-accent: #0f1412;
+  --sidebar-well: #181d1b;
+}
+
+.cvo-sidebar__header,
+.cvo-sidebar__footer {
+  background: transparent;
+}
+
+.cvo-sidebar__brand > span > span:last-child {
+  color: var(--sidebar-label);
+}
+
+.cvo-sidebar__brand img {
+  border-radius: 0.75rem;
+}
+
+/* Nav rows: full pill, roomier, and a solid brand pill when current. */
+.cvo-sidebar__link {
+  min-height: 2.5rem;
+  border-radius: 9999px;
+  padding: 0.5rem 0.875rem;
+  font-size: 0.8125rem;
+}
+
+.cvo-sidebar__link[aria-current="page"] {
+  background: var(--sidebar-active);
+  box-shadow: none;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.cvo-sidebar__link[aria-current="page"] .cvo-sidebar__icon {
+  color: #ffffff;
+}
+
+.cvo-sidebar__link[aria-current="page"]::before {
+  display: none;
+}
+
+.dark .cvo-sidebar__link[aria-current="page"] {
+  color: #0b1712;
+}
+
+.dark .cvo-sidebar__link[aria-current="page"] .cvo-sidebar__icon {
+  color: #0b1712;
+}
+
+.cvo-sidebar--collapsed .cvo-sidebar__link {
+  border-radius: 0.875rem;
+}
+
+/* --------------------------------------------------- accordion group headers */
+.cvo-sidebar__fold {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 0.75rem;
+  padding: 0.375rem 0.75rem;
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  color: var(--sidebar-label);
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.cvo-sidebar__fold:hover {
+  background: var(--sidebar-hover);
+  color: var(--sidebar-text-strong);
+}
+
+.cvo-sidebar__fold:focus-visible {
+  outline: 2px solid var(--sidebar-accent);
+  outline-offset: 2px;
+}
+
+.cvo-sidebar__fold-label {
+  flex: 1 1 auto;
+  text-align: left;
+}
+
+.cvo-sidebar__fold-chevron {
+  height: 0.875rem;
+  width: 0.875rem;
+  flex: none;
+  transition: transform 200ms var(--hr-ease-out);
+}
+
+.cvo-sidebar__fold[aria-expanded="false"] .cvo-sidebar__fold-chevron {
+  transform: rotate(-90deg);
+}
+
+/* Height + fade accordion; the inner wrapper is what carries the overflow. */
+.cvo-sidebar__group-body {
+  display: grid;
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition:
+    grid-template-rows 220ms var(--hr-ease-out),
+    opacity 160ms ease;
+}
+
+.cvo-sidebar__group-body[data-open="false"] {
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+
+.cvo-sidebar__group-inner {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  gap: 2px;
+  overflow: hidden;
+}
+
+.cvo-sidebar--collapsed .cvo-sidebar__fold {
+  display: none;
+}
+
+.cvo-sidebar--collapsed .cvo-sidebar__group-body {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+/* ------------------------------------------------------------- user card */
+.cvo-sidebar__user {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  margin: 0 0.75rem 0.5rem;
+  border: 1px solid var(--sidebar-border);
+  border-radius: 0.875rem;
+  background: var(--sidebar-well);
+  padding: 0.5rem 0.625rem;
+}
+
+.cvo-sidebar__avatar {
+  display: grid;
+  height: 2rem;
+  width: 2rem;
+  flex: none;
+  place-items: center;
+  border-radius: 9999px;
+  background: var(--sidebar-active);
+  color: #ffffff;
+  font-size: 0.6875rem;
+  font-weight: 700;
+}
+
+.dark .cvo-sidebar__avatar {
+  color: #0b1712;
+}
+
+.cvo-sidebar--collapsed .cvo-sidebar__user {
+  justify-content: center;
+  margin-inline: 0.5rem;
+  padding: 0.375rem;
+}
+
+.cvo-sidebar--collapsed .cvo-sidebar__user-copy {
+  display: none;
+}
+
+/* ----------------------------------------------------------- top bar */
+.cvo-topbar {
+  background: color-mix(in oklab, var(--color-white) 88%, transparent);
+  border-color: var(--hr-line);
+}
+
+.dark .cvo-topbar {
+  background: color-mix(in oklab, var(--hr-surface) 86%, transparent);
+}
+
+.cvo-icon-btn {
+  display: grid;
+  height: 2.5rem;
+  width: 2.5rem;
+  place-items: center;
+  border-radius: 0.875rem;
+  color: var(--color-slate-500);
+  transition:
+    background-color var(--hr-dur-fast) ease,
+    color var(--hr-dur-fast) ease,
+    transform var(--hr-dur-fast) ease;
+}
+
+.cvo-icon-btn:hover {
+  background: var(--color-brand-50);
+  color: var(--color-brand-700);
+}
+
+.cvo-icon-btn:active {
+  transform: scale(0.96);
+}
+
+.cvo-icon-btn:focus-visible {
+  outline: 2px solid var(--color-brand-700);
+  outline-offset: 2px;
+}
+
+.dark .cvo-icon-btn:hover {
+  background: var(--hr-surface-subtle);
+  color: var(--hr-text);
+}
+
+/* ----------------------------------------------------------- KPI cards */
+.cvo-kpi {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--hr-line);
+  border-radius: 20px;
+  background: var(--hr-surface);
+  padding: 1.125rem 1.25rem 1.25rem;
+  transition:
+    transform var(--hr-dur-base) var(--hr-ease-out),
+    box-shadow var(--hr-dur-base) var(--hr-ease-out),
+    border-color var(--hr-dur-base) var(--hr-ease-out);
+}
+
+.cvo-kpi:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in oklab, var(--hr-brand) 34%, transparent);
+  box-shadow: 0 22px 44px -34px rgb(12 20 30 / 0.55);
+}
+
+.dark .cvo-kpi:hover {
+  border-color: color-mix(in oklab, var(--hr-brand) 45%, transparent);
+}
+
+.cvo-kpi:focus-visible {
+  outline: 2px solid var(--hr-brand);
+  outline-offset: 2px;
+}
+
+.cvo-kpi__icon {
+  display: grid;
+  height: 2.75rem;
+  width: 2.75rem;
+  place-items: center;
+  border: 1px solid var(--hr-line);
+  border-radius: 9999px;
+  background: var(--hr-surface-subtle);
+  color: var(--hr-brand);
+}
+
+.cvo-kpi__label {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--hr-muted);
+}
+
+.cvo-kpi__value {
+  display: flex;
+  align-items: baseline;
+  gap: 0.25rem;
+  font-family: var(--font-display);
+  font-size: 1.875rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  color: var(--hr-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.cvo-kpi__hint {
+  font-size: 0.6875rem;
+  color: var(--hr-muted);
+}
+
+.cvo-kpi--warning .cvo-kpi__icon {
+  border-color: color-mix(in oklab, #cda334 55%, transparent);
+  background: color-mix(in oklab, #f0d174 26%, transparent);
+  color: #896408;
+}
+
+.dark .cvo-kpi--warning .cvo-kpi__icon {
+  background: rgb(228 190 82 / 0.14);
+  color: #f0d174;
+}
+
+/* --------------------------------------------------- segmented control */
+.cvo-segmented {
+  --n: 2;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  align-items: center;
+  border-radius: 9999px;
+  background: var(--hr-surface-subtle);
+  padding: 4px;
+}
+
+.cvo-segmented__indicator {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc((100% - 8px) / var(--n));
+  border-radius: 9999px;
+  background: var(--hr-brand);
+  box-shadow: 0 6px 14px -10px rgb(12 20 30 / 0.6);
+  transform: translateX(calc(var(--i) * 100%));
+  transition: transform var(--hr-dur-base) var(--hr-ease-out);
+}
+
+.cvo-segmented__btn {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  min-height: 2rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  border-radius: 9999px;
+  padding: 0 0.875rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--hr-muted);
+  transition: color var(--hr-dur-base) var(--hr-ease-out);
+}
+
+.cvo-segmented__btn:hover {
+  color: var(--hr-text);
+}
+
+.cvo-segmented__btn[aria-selected="true"] {
+  color: #ffffff;
+}
+
+.dark .cvo-segmented__btn[aria-selected="true"] {
+  color: #0b1712;
+}
+
+.cvo-segmented__btn:focus-visible {
+  outline: 2px solid var(--hr-brand);
+  outline-offset: 2px;
+}
+
+/* ------------------------------------------------------------- accent card */
+.cvo-live {
+  position: relative;
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--hr-brand);
+  color: #ffffff;
+  padding: 1.25rem;
+  box-shadow: 0 24px 48px -36px rgb(12 20 30 / 0.7);
+}
+
+.dark .cvo-live {
+  color: #0b1712;
+}
+
+.cvo-live__dot {
+  display: inline-block;
+  height: 0.5rem;
+  width: 0.5rem;
+  border-radius: 9999px;
+  background: currentColor;
+  animation: cvo-live-pulse 2s ease-out infinite;
+}
+
+@keyframes cvo-live-pulse {
+  0% {
+    opacity: 1;
+    box-shadow: 0 0 0 0 currentColor;
+  }
+  70% {
+    opacity: 0.7;
+    box-shadow: 0 0 0 7px transparent;
+  }
+  100% {
+    opacity: 1;
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+.cvo-live__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  border: 1px solid color-mix(in oklab, currentColor 32%, transparent);
+  border-radius: 9999px;
+  padding: 0.4375rem 0.75rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  transition: background-color var(--hr-dur-fast) ease, transform var(--hr-dur-fast) ease;
+}
+
+.cvo-live__chip:hover {
+  background: color-mix(in oklab, currentColor 12%, transparent);
+}
+
+.cvo-live__chip:active {
+  transform: scale(0.96);
+}
+
+.cvo-live__chip:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+/* ------------------------------------------------------- ranked bars */
+.cvo-rank__track {
+  height: 0.5rem;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: var(--hr-surface-subtle);
+}
+
+.cvo-rank__fill {
+  height: 100%;
+  border-radius: 9999px;
+  background: var(--hr-brand);
+  transform-origin: left center;
+  animation: cvo-bar-grow 620ms var(--hr-ease-out) both;
+  animation-delay: calc(var(--i, 0) * 60ms);
+}
+
+@keyframes cvo-bar-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* ------------------------------------------------------------- entrance */
+.cvo-rise {
+  animation: cvo-rise-in 460ms var(--hr-ease-out) both;
+  animation-delay: calc(var(--rise-index, 0) * 55ms);
+}
+
+@keyframes cvo-rise-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ------------------------------------------------- theme circular reveal */
+.cvo-theme-toggle {
+  position: relative;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 2;
+  animation: cvo-theme-reveal 780ms var(--hr-ease-out) both;
+}
+
+@keyframes cvo-theme-reveal {
+  from {
+    clip-path: circle(0% at var(--cvo-reveal-x, 92%) var(--cvo-reveal-y, 6%));
+  }
+  to {
+    clip-path: circle(var(--cvo-reveal-r, 160vmax) at var(--cvo-reveal-x, 92%) var(--cvo-reveal-y, 6%));
+  }
+}
+
+/* --------------------------------------------------------- soft cards */
+.cvo-shell .card {
+  border-radius: 20px;
+}
+
+.cvo-hover-card {
+  transition:
+    transform var(--hr-dur-base) var(--hr-ease-out),
+    box-shadow var(--hr-dur-base) var(--hr-ease-out);
+}
+
+.cvo-hover-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 22px 44px -34px rgb(12 20 30 / 0.5);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cvo-rise,
+  .cvo-rank__fill,
+  .cvo-live__dot {
+    animation: none !important;
+  }
+
+  .cvo-kpi,
+  .cvo-hover-card,
+  .cvo-sidebar__group-body,
+  .cvo-sidebar__fold-chevron,
+  .cvo-segmented__indicator,
+  .cvo-segmented__btn,
+  .cvo-icon-btn {
+    transition: none !important;
+  }
+
+  .cvo-kpi:hover,
+  .cvo-hover-card:hover {
+    transform: none;
+  }
+
+  .cvo-live__dot {
+    opacity: 0.9;
+  }
+
+  ::view-transition-new(root) {
+    animation: none;
+  }
+}
+/* ============================================================================
+   APP-WIDE CARD / TABLE / FILTER LANGUAGE
+   ----------------------------------------------------------------------------
+   One unlayered layer so EVERY authenticated page (admin and technician)
+   inherits the same card hairline, table header typography and mobile rhythm.
+   Pages keep their own utilities for layout; only the shared surface language
+   is set here.
+   ========================================================================= */
+
+.cvo-shell .card {
+  border-color: var(--hr-line);
+  min-width: 0;
+}
+
+/* Data tables: one header treatment everywhere. Cell padding stays per page. */
+.cvo-shell thead th {
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--hr-muted);
+}
+
+.cvo-shell thead tr,
+.cvo-shell tbody tr {
+  border-color: var(--hr-line);
+}
+
+.cvo-shell .filter-label {
+  color: var(--hr-muted);
+}
+
+.cvo-shell .filter-toolbar {
+  min-width: 0;
+}
+
+/* Long unbroken labels inside a card must wrap, never widen the page. */
+.cvo-shell .card,
+.public-card {
+  overflow-wrap: break-word;
+}
+
+/* Public surfaces share the same radius and a press state on their buttons. */
+.public-card {
+  min-width: 0;
+}
+
+.public-btn-primary:active,
+.public-btn-secondary:active,
+.public-btn-light:active {
+  transform: scale(0.97);
+}
+
+/* ------------------------------------------------------------- mobile pass */
+@media (max-width: 639px) {
+  .cvo-shell .card,
+  .public-card {
+    border-radius: 16px;
+  }
+
+  /* Tables breathe horizontally instead of being squeezed: tighten the
+     horizontal padding and step the type down one notch. Each table already
+     lives in its own horizontal scroller. */
+  .cvo-shell thead th,
+  .cvo-shell tbody td {
+    padding-inline: 0.75rem;
+  }
+
+  .cvo-shell table {
+    font-size: 0.6875rem;
+  }
+
+  .cvo-shell thead th {
+    letter-spacing: 0.05em;
+  }
+
+  /* Filter and segmented controls keep a 44px thumb target. */
+  .cvo-shell .segment-group {
+    min-height: 2.75rem;
+  }
+
+  .cvo-shell .segment-button {
+    min-height: 2.25rem;
+  }
+
+  /* The floating shell has less gutter to give on a phone. */
+  .cvo-shell main {
+    padding-inline: 0.875rem;
+  }
+}
+/* ============================================================================
+   OVERLAY MOTION LANGUAGE
+   ----------------------------------------------------------------------------
+   Horalo-style "click → surface appears": popovers grow from their anchor,
+   dialogs rise, drawers slide from the edge, and the scrim fades. Only
+   transform/opacity animate; reduced motion collapses everything to an
+   immediate state. Timing is shared by every overlay in the app.
+   ========================================================================= */
+
+:root {
+  --cvo-scrim: rgba(24, 40, 32, 0.38);
+  --cvo-scrim-dark: rgba(0, 0, 0, 0.55);
+}
+
+/* One soft gray-green scrim, light and dark. */
+.cvo-scrim {
+  background: var(--cvo-scrim);
+}
+
+.dark .cvo-scrim {
+  background: var(--cvo-scrim-dark);
+}
+
+/* The centered dialog (all existing Modal call sites inherit this). */
+.modal-dialog {
+  transform-origin: center;
+  animation: modal-panel-in 320ms var(--ease-panel) both;
+}
+
+.modal-dialog.modal-panel-exit {
+  animation: modal-panel-out 260ms var(--ease-panel) both;
+}
+
+/* Right-edge drawer. */
+@keyframes cvo-drawer-in {
+  from {
+    opacity: 0.6;
+    transform: translateX(100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.drawer-panel {
+  animation: cvo-drawer-in 320ms var(--ease-panel) both;
+}
+
+/* Popover menus (ActionMenu and friends). */
+.action-menu {
+  transform-origin: top right;
+  animation: account-menu-in 150ms var(--ease-panel) both;
+}
+
+.action-menu--left {
+  transform-origin: top left;
+}
+
+/* Staggered rows inside a drawer. */
+@keyframes cvo-row-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.overlay-rows > * {
+  animation: cvo-row-in 260ms var(--ease-panel) both;
+}
+
+.overlay-rows > *:nth-child(2) {
+  animation-delay: 40ms;
+}
+
+.overlay-rows > *:nth-child(3) {
+  animation-delay: 80ms;
+}
+
+.overlay-rows > *:nth-child(4) {
+  animation-delay: 120ms;
+}
+
+.overlay-rows > *:nth-child(5) {
+  animation-delay: 160ms;
+}
+
+.overlay-rows > *:nth-child(n + 6) {
+  animation-delay: 200ms;
+}
+
+/* Phones: a centered dialog becomes a bottom sheet. */
+@media (max-width: 767px) {
+  .modal-root {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .modal-dialog {
+    max-height: 92vh;
+    border-radius: 20px 20px 0 0;
+    animation: cvo-sheet-in 320ms var(--ease-panel) both;
+  }
+
+  @keyframes cvo-sheet-in {
+    from {
+      opacity: 0.7;
+      transform: translateY(100%);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .drawer-panel {
+    max-width: none;
+    width: 100%;
+  }
+}
+
+/* Map popups keep their own positioning; only the card styling changes. */
+.maplibregl-popup-content,
+.leaflet-popup-content-wrapper {
+  border-radius: 14px;
+  border: 1px solid var(--hr-line, var(--color-slate-200));
+  background: var(--color-white);
+  box-shadow: 0 18px 40px -32px rgb(12 20 30 / 0.32);
+}
+
+.maplibregl-popup-close-button {
+  border-radius: 9999px;
+  color: var(--color-slate-500);
+}
+
+/* ------------------------------------------------------------------ reduced */
+@media (prefers-reduced-motion: reduce) {
+  .modal-dialog,
+  .modal-dialog.modal-panel-exit,
+  .drawer-panel,
+  .action-menu,
+  .overlay-rows > * {
+    animation: none !important;
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ============================================================================
+   MAP SURFACE + GLASS CONTROLS
+   ----------------------------------------------------------------------------
+   The dashboard map is a rounded card like every other panel; its chrome is a
+   compact dark-green glass pill (zoom, basemap) rather than library controls.
+   ========================================================================= */
+
+.cvo-map-shell {
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.cvo-map-shell.fixed {
+  border-radius: 0;
+}
+
+.cvo-map-controls__group {
+  position: absolute;
+  z-index: 600;
+  display: flex;
+  overflow: hidden;
+  border-radius: 9999px;
+  border: 1px solid rgb(255 255 255 / 0.14);
+  background: rgb(14 26 18 / 0.82);
+  color: #ffffff;
+  box-shadow: 0 12px 28px -18px rgb(0 0 0 / 0.55);
+  backdrop-filter: blur(8px);
+}
+
+.cvo-map-controls--zoom {
+  right: 0.75rem;
+  bottom: 2.75rem;
+  flex-direction: column;
+}
+
+.cvo-map-controls--basemap {
+  left: 0.75rem;
+  bottom: 0.75rem;
+  flex-direction: row;
+}
+
+.cvo-map-controls__button {
+  display: grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  place-items: center;
+  transition:
+    background-color 140ms ease,
+    opacity 140ms ease;
+}
+
+.cvo-map-controls__button:hover:not(:disabled) {
+  background: rgb(255 255 255 / 0.12);
+}
+
+.cvo-map-controls__button[aria-pressed="true"] {
+  background: rgb(255 255 255 / 0.18);
+}
+
+.cvo-map-controls__button:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+.cvo-map-controls__button:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: -2px;
+}
+
+.cvo-map-controls--zoom .cvo-map-controls__button + .cvo-map-controls__button {
+  border-top: 1px solid rgb(255 255 255 / 0.12);
+}
+
+@media (max-width: 639px) {
+  .cvo-map-controls--zoom {
+    bottom: 2.5rem;
+  }
+
+  .cvo-map-controls__button {
+    width: 2.375rem;
+    height: 2.375rem;
+  }
+}
+
+/* Map guide button, drill-down breadcrumb and glass popups. */
+.cvo-map-controls--info {
+  right: 0.75rem;
+  top: 0.75rem;
+  flex-direction: row;
+}
+
+.cvo-map-breadcrumb {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 600;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  max-width: calc(100% - 5.5rem);
+  overflow: hidden;
+  border-radius: 9999px;
+  border: 1px solid rgb(255 255 255 / 0.14);
+  background: rgb(14 26 18 / 0.82);
+  padding: 0.4rem 0.8rem;
+  color: rgb(255 255 255 / 0.72);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  white-space: nowrap;
+  backdrop-filter: blur(8px);
+}
+
+.cvo-map-breadcrumb button {
+  color: rgb(255 255 255 / 0.72);
+  transition: color 140ms ease;
+}
+
+.cvo-map-breadcrumb button:hover {
+  color: #ffffff;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.cvo-map-breadcrumb [aria-current="true"] {
+  overflow: hidden;
+  color: #ffffff;
+  text-overflow: ellipsis;
+}
+
+@keyframes cvo-map-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.cvo-map-popup .maplibregl-popup-content {
+  border-radius: 14px;
+  border-color: rgb(12 20 30 / 0.1);
+  background: rgb(255 255 255 / 0.94);
+  backdrop-filter: blur(10px);
+  animation: cvo-map-pop-in 150ms var(--ease-panel) both;
+}
+
+.cvo-map-popup .maplibregl-popup-close-button {
+  border-radius: 9999px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cvo-map-popup .maplibregl-popup-content {
+    animation: none;
+  }
+}
+
+/* The map canvas fades in over the card instead of appearing as a hard tile. */
+@keyframes cvo-map-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.cvo-map-shell .maplibregl-canvas {
+  animation: cvo-map-fade-in 300ms ease both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cvo-map-shell .maplibregl-canvas {
     animation: none;
   }
 }

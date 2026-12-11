@@ -232,7 +232,7 @@ function ReachChart({ series, loading }) {
               <th scope="col" className="px-3 py-2 text-right">Animals dispersed</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y divide-[var(--hr-line)]">
             {series.map((month) => (
               <tr key={month.month}>
                 <td className="px-3 py-2 text-slate-700">{monthLabel(month.month)}</td>
@@ -371,7 +371,7 @@ function PublicDocuments() {
       aria-label="Downloadable public documents"
       data-testid="public-documents"
     >
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-6 py-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--hr-line)] px-6 py-4">
         <div className="flex items-center gap-2">
           <Icon name="file-text" className="h-5 w-5 text-cvo-teal" />
           <h2 className="font-display text-base font-semibold text-slate-900">
@@ -416,7 +416,7 @@ function PublicDocuments() {
           No documents match that search or filter.
         </p>
       ) : (
-        <ul className="divide-y divide-slate-100">
+        <ul className="divide-y divide-[var(--hr-line)]">
           {visible.map((document) => (
             <li
               key={document.id}
@@ -510,7 +510,7 @@ function PerBarangay({ rows, loading }) {
 
   return (
     <section className="public-card overflow-hidden" aria-label="Dispersals per barangay" data-testid="per-barangay">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-6 py-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--hr-line)] px-6 py-4">
         <div className="flex items-center gap-2">
           <Icon name="map" className="h-5 w-5 text-cvo-teal" />
           <h2 className="font-display text-base font-semibold text-slate-900">
@@ -580,7 +580,7 @@ function PerBarangay({ rows, loading }) {
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-[var(--hr-line)]">
               {visibleRows.map((row) => (
                 <tr key={row.name}>
                   <td className="px-6 py-3 font-medium text-slate-800">{row.name}</td>

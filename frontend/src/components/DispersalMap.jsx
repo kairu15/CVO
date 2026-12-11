@@ -9,11 +9,11 @@ import {
   AttributionControl,
   Map as MapLibreMap,
   Marker,
-  NavigationControl,
   Popup,
 } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { Icon } from "./Icons";
+import { MapViewControls } from "./MapViewControls";
 import { InlineAlert } from "./InlineAlert";
 import { OSM_STYLE } from "../config/mapStyle";
 import { fetchOwnershipTrail } from "../lib/ownershipPath";
@@ -244,6 +244,8 @@ const PIN_LAYERS = {
   clusterCount: "cvo-date-pins-cluster-count",
   points: "cvo-date-pins-point",
   selected: "cvo-date-pins-selected",
+  clusterHalo: "cvo-date-pins-cluster-halo",
+  selectedHalo: "cvo-date-pins-selected-halo",
   spider: "cvo-date-pins-spider-point",
 };
 
@@ -277,7 +279,13 @@ function ensurePinLayers(map) {
       "circle-stroke-color": "#ffffff",
       "circle-stroke-width": 2,
       "circle-opacity": 0.9,
-      "circle-radius": ["step", ["get", "animals"], 13, 5, 17, 15, 22],
+      "circle-radius": [
+        "case",
+        ["boolean", ["feature-state", "hover"], false],
+        ["step", ["get", "animals"], 15, 5, 19, 15, 24],
+        ["step", ["get", "animals"], 13, 5, 17, 15, 22],
+      ],
+      "circle-radius-transition": { duration: 150, delay: 0 },
     },
   });
   map.addLayer({
@@ -298,7 +306,13 @@ function ensurePinLayers(map) {
     source: PIN_SOURCE,
     filter: ["!", ["has", "point_count"]],
     paint: {
-      "circle-radius": 7,
+      "circle-radius": [
+        "case",
+        ["boolean", ["feature-state", "hover"], false],
+        9,
+        7,
+      ],
+      "circle-radius-transition": { duration: 140, delay: 0 },
       // Approximate pins (barangay-centroid fallbacks) are HOLLOW — a shape
       // cue that survives colour blindness and the printout alike.
       "circle-color": ["case", ["get", "approximate"], "#ffffff", ["get", "color"]],
@@ -324,13 +338,62 @@ function ensurePinLayers(map) {
     type: "circle",
     source: SPIDER_SOURCE,
     paint: {
-      "circle-radius": 7,
+      "circle-radius": [
+        "case",
+        ["boolean", ["feature-state", "hover"], false],
+        9,
+        7,
+      ],
+      "circle-radius-transition": { duration: 140, delay: 0 },
       "circle-color": ["get", "color"],
       "circle-opacity": 0.95,
       "circle-stroke-color": "#ffffff",
       "circle-stroke-width": 2,
     },
   });
+}
+
+/**
+ * Soft halos under clusters and the selected pin. They reuse the existing
+ * filters and sources, so no click target or coordinate moves.
+ */
+function ensurePinHaloLayers(map) {
+  if (!map.getLayer(PIN_LAYERS.clusters)) return;
+
+  if (!map.getLayer(PIN_LAYERS.clusterHalo)) {
+    map.addLayer(
+      {
+        id: PIN_LAYERS.clusterHalo,
+        type: "circle",
+        source: PIN_SOURCE,
+        filter: ["has", "point_count"],
+        paint: {
+          "circle-radius": ["step", ["get", "animals"], 17, 5, 21, 15, 26],
+          "circle-color": "#20523b",
+          "circle-opacity": 0.16,
+          "circle-radius-transition": { duration: 150, delay: 0 },
+        },
+      },
+      PIN_LAYERS.clusters,
+    );
+  }
+
+  if (!map.getLayer(PIN_LAYERS.selectedHalo)) {
+    map.addLayer(
+      {
+        id: PIN_LAYERS.selectedHalo,
+        type: "circle",
+        source: PIN_SOURCE,
+        filter: ["==", ["get", "animal_id"], -1],
+        paint: {
+          "circle-radius": 18,
+          "circle-color": "#163b2a",
+          "circle-opacity": 0.16,
+        },
+      },
+      PIN_LAYERS.selected,
+    );
+  }
 }
 
 /** Popup for one animal pin — the same card language as the household pins. */
@@ -822,7 +885,6 @@ export function DispersalMap({
     // container's __cvoMap, exactly like any devtools inspection.
     containerRef.current.__cvoMap = map;
 
-    map.addControl(new NavigationControl({ showCompass: false }), "top-right");
     map.addControl(
       new AttributionControl({ compact: true }),
       "bottom-right",
@@ -1643,6 +1705,7 @@ export function DispersalMap({
     if (!map || !mapReady || onPick || !hasPins || flightPathsOnly || !showPins) return;
 
     ensurePinLayers(map);
+    ensurePinHaloLayers(map);
 
     // Spiderfy state dies when the ANIMAL SET changes (a date or filter
     // switch collapses any open cluster back to the source of truth) — but
@@ -1663,6 +1726,9 @@ export function DispersalMap({
     const selected = selectedAnimalIdRef.current;
     if (map.getLayer(PIN_LAYERS.selected)) {
       map.setFilter(PIN_LAYERS.selected, ["==", ["get", "animal_id"], selected ?? -1]);
+      if (map.getLayer(PIN_LAYERS.selectedHalo)) {
+        map.setFilter(PIN_LAYERS.selectedHalo, ["==", ["get", "animal_id"], selected ?? -1]);
+      }
     }
   }, [mapReady, onPick, hasPins, drawnPins, pins, flightPathsOnly, showPins]);
 
@@ -1672,6 +1738,9 @@ export function DispersalMap({
     if (!map || !mapReady || onPick || !hasPins || flightPathsOnly || !showPins) return;
     if (map.getLayer(PIN_LAYERS.selected)) {
       map.setFilter(PIN_LAYERS.selected, ["==", ["get", "animal_id"], selectedAnimalId ?? -1]);
+      if (map.getLayer(PIN_LAYERS.selectedHalo)) {
+        map.setFilter(PIN_LAYERS.selectedHalo, ["==", ["get", "animal_id"], selectedAnimalId ?? -1]);
+      }
     }
   }, [mapReady, onPick, hasPins, selectedAnimalId, flightPathsOnly, showPins]);
 
@@ -1723,6 +1792,7 @@ export function DispersalMap({
     if (!map || !mapReady || onPick || !hasPins || flightPathsOnly || !showPins) return undefined;
 
     ensurePinLayers(map);
+    ensurePinHaloLayers(map);
     let popupOpen = false;
 
     const popup = new Popup({ offset: 12, className: "cvo-map-popup" }).addTo(map);
@@ -1833,11 +1903,25 @@ export function DispersalMap({
       map.getSource(SPIDER_SOURCE)?.setData({ type: "FeatureCollection", features: [] });
     };
 
-    const onEnter = () => {
+    const onEnter = (event) => {
       map.getCanvas().style.cursor = "pointer";
+      const id = event?.features?.[0]?.id;
+      if (id === undefined || id === null) return;
+      try {
+        map.setFeatureState?.({ source: PIN_SOURCE, id }, { hover: true });
+      } catch {
+        // Source already torn down.
+      }
     };
-    const onLeave = () => {
+    const onLeave = (event) => {
       map.getCanvas().style.cursor = "";
+      const id = event?.features?.[0]?.id;
+      if (id === undefined || id === null) return;
+      try {
+        map.setFeatureState?.({ source: PIN_SOURCE, id }, { hover: false });
+      } catch {
+        // Source already torn down.
+      }
     };
 
     map.on("click", PIN_LAYERS.clusters, onClusterClick);
@@ -2154,6 +2238,10 @@ export function DispersalMap({
           {/* With the shared choropleth, its own toolbar owns fullscreen,
               reset and layer controls. This button remains for the bare map
               (picker/fallback) that has no shared chrome. */}
+          {!renderChoropleth && mapReady && (
+            <MapViewControls map={mapRef.current} />
+          )}
+
           {!renderChoropleth && (
             <button
               type="button"
@@ -2199,7 +2287,7 @@ export function DispersalMap({
           view renders its own side list beside the map instead. */}
       {showTable && (
       <div className="card overflow-hidden">
-        <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
+        <div className="flex items-center justify-between border-b border-[var(--hr-line)] px-4 py-3">
           <h3 className="font-display text-sm font-semibold text-slate-900">
             {isDateView
               ? `Animals on this view (${visible.length})`
@@ -2211,7 +2299,7 @@ export function DispersalMap({
           </span>
         </div>
         {unpinned > 0 && (
-          <p className="border-b border-slate-100 bg-amber-50/60 px-4 py-2 text-xs text-amber-800">
+          <p className="border-b border-[var(--hr-line)] bg-amber-50/60 px-4 py-2 text-xs text-amber-800">
             {isDateView
               ? `${unpinned} of ${pinRows.length} animals have no location recorded for this view, so they have no pin. They are listed here rather than invented on the map.`
               : `${unpinned} of ${hasPins ? pinRows.length : beneficiaries.length} households have no coordinates yet, so they have no pin. A covered barangay address places them on the map.`}
@@ -2242,7 +2330,7 @@ export function DispersalMap({
                 <th scope="col" className="px-4 py-2.5 font-semibold">Animal</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-[var(--hr-line)]">
               {[...visible]
                 .sort((a, b) => a.name_of_farmer.localeCompare(b.name_of_farmer))
                 .map((row) => (

@@ -7,6 +7,7 @@ import './tour/tour.css'
 import './i18n'
 import { queryClient } from './api/queries.js'
 import { ThemeProvider } from './context/ThemeContext.jsx'
+import { SoundProvider } from './context/SoundContext.jsx'
 import { ToastProvider } from './context/ToastContext.jsx'
 import { OfflineQueueProvider } from './context/OfflineQueueContext.jsx'
 import AppRoutes from './routes/index.jsx'
@@ -27,12 +28,15 @@ createRoot(document.getElementById('root')).render(
     <QueryClientProvider client={queryClient}>
       {/* Theme above Toast: a flip restyles live toasts in the same tick. */}
       <ThemeProvider>
-        <ToastProvider>
-          {/* Flushes queued offline submissions on reconnect, app-wide. */}
-          <OfflineQueueProvider>
-            <AppRoutes />
-          </OfflineQueueProvider>
-        </ToastProvider>
+        {/* Above Toast: alerts can use the saved sound preference immediately. */}
+        <SoundProvider>
+          <ToastProvider>
+            {/* Flushes queued offline submissions on reconnect, app-wide. */}
+            <OfflineQueueProvider>
+              <AppRoutes />
+            </OfflineQueueProvider>
+          </ToastProvider>
+        </SoundProvider>
       </ThemeProvider>
     </QueryClientProvider>
   </StrictMode>,

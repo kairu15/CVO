@@ -681,7 +681,7 @@ export default function DispersalMapPage({ roleKey }) {
 
           <FilterField label="Pin view">
             <div
-              className="segment-group w-fit"
+              className="segment-group w-full sm:w-fit [&>button]:flex-1"
               role="group"
               aria-label="Pin view"
             >
@@ -747,7 +747,7 @@ export default function DispersalMapPage({ roleKey }) {
             <button
               type="button"
               onClick={copyViewLink}
-              className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              className="inline-flex h-10 flex-1 basis-32 items-center justify-center sm:flex-none gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50"
             >
               <Icon name="map" className="h-3.5 w-3.5" />
               {clipboardNotice ? "Link copied" : "Copy view"}
@@ -755,7 +755,7 @@ export default function DispersalMapPage({ roleKey }) {
             <button
               type="button"
               onClick={exportMapPng}
-              className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              className="inline-flex h-10 flex-1 basis-32 items-center justify-center sm:flex-none gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50"
             >
               <Icon name="printer" className="h-3.5 w-3.5" />
               Map PNG
@@ -763,7 +763,7 @@ export default function DispersalMapPage({ roleKey }) {
             <button
               type="button"
               onClick={exportCsv}
-              className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              className="inline-flex h-10 flex-1 basis-32 items-center justify-center sm:flex-none gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50"
             >
               <Icon name="clipboard" className="h-3.5 w-3.5" />
               Export CSV
@@ -979,6 +979,7 @@ export default function DispersalMapPage({ roleKey }) {
                       }
                       showLabels
                       labelShowCounts
+                      hideControls={Boolean(barangayFilter)}
                     />
                   )}
                 />

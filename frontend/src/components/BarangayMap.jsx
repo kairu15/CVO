@@ -331,6 +331,7 @@ function BarangayMapImpl({
   overlay = null,
   chips = null,
   showBasemap = true,
+  hideControls = false,
   showLegend = true,
   clusterCircles = true,
   circleMetricLabel = "records",
@@ -1745,7 +1746,7 @@ function BarangayMapImpl({
           aria-label={ariaLabel}
         />
 
-        {ready && (interactive || zoomControls) && (
+        {ready && (interactive || zoomControls) && !hideControls && (
           <MapViewControls map={mapRef.current} showBasemap={showBasemap} />
         )}
 
@@ -1813,7 +1814,7 @@ function BarangayMapImpl({
       </div>
 
       {showLegend && (legend || showCredit || legendNotes || sizeLegend) && (
-        <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-slate-600">
+        <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-2 px-1 text-xs text-slate-600">
           {legend && (
             <div className="flex items-center gap-2">
               <span>{legend.minLabel}</span>

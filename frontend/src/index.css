@@ -4968,3 +4968,84 @@
 .cvo-map-shell .maplibregl-ctrl-attrib.maplibregl-compact:not(.maplibregl-compact-show) .maplibregl-ctrl-attrib-inner {
   display: none;
 }
+
+/* ============================================================================
+   Phone layout corrections
+   ----------------------------------------------------------------------------
+   Fixes found in the mobile screenshots: translucent header bleed, map controls
+   and sheets fighting for the same edge, overflowing native date fields, and
+   cards that wasted vertical space on a phone.
+   ============================================================================ */
+
+.map-panel__stat {
+  display: flex;
+  flex-direction: column;
+}
+
+.map-panel__stat-value {
+  margin-top: auto;
+  padding-top: 0.15rem;
+}
+
+@media (max-width: 1023px) {
+  /* A solid header stops page cards showing through while the page scrolls. */
+  .cvo-topbar {
+    background: var(--color-white);
+  }
+
+  .dark .cvo-topbar {
+    background: var(--hr-surface);
+  }
+}
+
+@media (max-width: 639px) {
+  /* The detail sheet owns the bottom edge; nothing may sit on top of it. */
+  .map-panel {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    max-height: 78%;
+    border-radius: 1.1rem 1.1rem 0 0;
+  }
+
+  .map-panel__foot {
+    padding-bottom: calc(0.55rem + env(safe-area-inset-bottom));
+  }
+
+  /* Lift the guide clear of the mode switch, and keep the switch narrower so
+     the basemap control never touches it. */
+  .cvo-map-controls--info {
+    bottom: 4.75rem;
+  }
+
+  .cvo-mode-switch {
+    max-width: calc(100% - 7rem);
+  }
+
+  .cvo-mode-switch__button {
+    padding-inline: 0.55rem;
+    font-size: 0.72rem;
+  }
+
+  /* Smaller labels keep names off neighbouring boundaries and screen edges. */
+  .cvo-barangay-label-name {
+    font-size: 9.5px;
+    letter-spacing: 0.02em;
+  }
+
+  .cvo-barangay-label-count {
+    font-size: 8.5px;
+  }
+
+  .cvo-kpi {
+    padding: 0.9rem 1rem 1rem;
+  }
+
+  /* Native date controls have an intrinsic width that ignores the grid. */
+  .filter-field input[type="date"] {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+}

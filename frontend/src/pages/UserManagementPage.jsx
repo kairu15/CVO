@@ -16,7 +16,9 @@ import { BulkActionBar } from "../components/BulkActionBar";
 import { Icon } from "../components/Icons";
 import { SearchField } from "../components/SearchField";
 import { useDebouncedValue } from "../hooks/useDebouncedValue";
+import { useIsMobile } from "../hooks/useMediaQuery";
 import { useRowSelection } from "../hooks/useRowSelection";
+import { ActionMenu } from "../components/ActionMenu";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
 import { ROLE_KEYS, STAFF_ROLE_KEYS, roleLabel } from "../config/roles";
@@ -193,6 +195,7 @@ export default function UserManagementPage() {
   const [sort, setSort] = useState({ key: "name", dir: "asc" });
   const [perPage, setPerPage] = useState(50);
   const debouncedSearch = useDebouncedValue(search, 300);
+  const isMobile = useIsMobile();
 
   // Account being edited / created, plus the field errors the server returned.
   const [editing, setEditing] = useState(null);
@@ -713,8 +716,32 @@ export default function UserManagementPage() {
     setPage(1);
   }
 
+  /** Compact row actions for phones. Desktop keeps the inline buttons. */
+  function mobileRowActions(row) {
+    const own = row.id === currentUser?.id;
+    const disabled = row.status === "deactivated";
+    const verified = (row.verification_status ?? "verified") === "verified";
+
+    return [
+      { label: "Activity", onClick: () => openActivity(row) },
+      { label: "Edit", onClick: () => openEditor(row) },
+      ...(!own && !disabled && !verified
+        ? [{ label: "Resend verification", onClick: () => resendVerification(row) }]
+        : []),
+      ...(!own && !disabled && verified && !row.last_login_at
+        ? [{ label: "Send setup link", onClick: () => sendSetupLink(row) }]
+        : []),
+      ...(disabled
+        ? [{ label: "Reactivate", onClick: () => reactivate(row) }]
+        : own
+          ? []
+          : [{ label: "Deactivate", onClick: () => setConfirming(row) }]),
+      ...(!own ? [{ label: "Delete", onClick: () => openDelete(row) }] : []),
+    ];
+  }
+
   return (
-    <div className="space-y-6">
+    <div className="w-full min-w-0 space-y-6">
       <section className="card p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
@@ -752,7 +779,7 @@ export default function UserManagementPage() {
                 sort: sort.key,
                 dir: sort.dir,
               })}
-              className="btn-secondary inline-flex items-center gap-1.5 rounded-pill px-4 py-2 text-sm font-semibold"
+              className="btn-secondary inline-flex items-center justify-center gap-1.5 rounded-pill px-4 py-2 text-sm font-semibold max-sm:flex-1"
             >
               <Icon name="clipboard" className="h-4 w-4" />
               Export CSV
@@ -761,7 +788,7 @@ export default function UserManagementPage() {
             <button
               type="button"
               data-tour="users-create" onClick={openCreate}
-              className="btn-primary inline-flex items-center gap-1.5 rounded-pill px-4 py-2 text-sm font-semibold"
+              className="btn-primary inline-flex items-center justify-center gap-1.5 rounded-pill px-4 py-2 text-sm font-semibold max-sm:flex-1"
             >
               <Icon name="plus" className="h-4 w-4" />
               New staff account
@@ -771,7 +798,7 @@ export default function UserManagementPage() {
 
         {/* Role filter — mirrors the `role` query parameter the API accepts. */}
         <div data-tour="users-filters" className="mt-5 flex flex-wrap items-center gap-2">
-          <span className="text-[11px] font-semibold tracking-wide text-slate-500 uppercase">
+          <span className="w-full text-[11px] font-semibold tracking-wide text-slate-500 uppercase sm:w-auto">
             Role
           </span>
           <button
@@ -812,7 +839,7 @@ export default function UserManagementPage() {
 
         {/* Status filter — needed to find a deactivated account again. */}
         <div className="mt-2.5 flex flex-wrap items-center gap-2">
-          <span className="text-[11px] font-semibold tracking-wide text-slate-500 uppercase">
+          <span className="w-full text-[11px] font-semibold tracking-wide text-slate-500 uppercase sm:w-auto">
             Status
           </span>
           {STATUS_FILTERS.map(({ key, label }) => (
@@ -856,7 +883,7 @@ export default function UserManagementPage() {
             from Status (whether the account is enabled), kept in the URL like
             the role filter so the view survives a reload. */}
         <div className="mt-2.5 flex flex-wrap items-center gap-2">
-          <span className="text-[11px] font-semibold tracking-wide text-slate-500 uppercase">
+          <span className="w-full text-[11px] font-semibold tracking-wide text-slate-500 uppercase sm:w-auto">
             {t("userManagement.presence.label")}
           </span>
           {["all", "online", "offline"].map((key) => (
@@ -970,17 +997,17 @@ export default function UserManagementPage() {
               </button>
             </BulkActionBar>
 
-            <div className="overflow-x-auto">
+            <div className="overflow-visible md:overflow-x-auto">
               <table data-tour="users-list" className="w-full text-left text-xs">
                 <colgroup>
-                  <col className="w-[4%]" />
-                  <col className="w-[23%]" />
-                  <col className="w-[20%]" />
-                  <col className="w-[10%]" />
-                  <col className="w-[14%]" />
-                  <col className="w-[12%]" />
-                  <col className="w-[9%]" />
-                  <col />
+                  <col className="w-[8%] md:w-[4%]" />
+                  <col className="w-[34%] md:w-[23%]" />
+                  <col className="hidden md:table-column" />
+                  <col className="w-[22%] md:w-[10%]" />
+                  <col className="w-[24%] md:w-[14%]" />
+                  <col className="hidden lg:table-column" />
+                  <col className="hidden lg:table-column" />
+                  <col className="w-[12%] md:w-auto" />
                 </colgroup>
                 <thead>
                   <tr className="border-b border-slate-200 text-[10px] tracking-wider text-slate-500 uppercase">
@@ -1007,6 +1034,7 @@ export default function UserManagementPage() {
                       sortKey="last_login_at"
                       sort={sort}
                       onSort={toggleSort}
+                      className="hidden lg:table-cell"
                     />
                     <SortableHeader
                       label="Added"
@@ -1067,16 +1095,16 @@ export default function UserManagementPage() {
                         <td className="hidden truncate px-4 py-2.5 text-slate-600 md:table-cell">
                           {row.email}
                         </td>
-                        <td className="px-4 py-2.5 whitespace-nowrap">
+                        <td className="px-4 py-2.5 align-top">
                           <span
-                            className={`rounded-pill px-2.5 py-1 text-[10px] font-semibold tracking-wide uppercase ${
+                            className={`inline-flex rounded-pill px-2.5 py-1 text-[10px] font-semibold tracking-wide uppercase ${
                               ROLE_TONES[row.role] ?? ROLE_TONES.farmer
                             }`}
                           >
                             {roleLabel(row.role)}
                           </span>
                         </td>
-                        <td className="px-4 py-2.5 whitespace-nowrap">
+                        <td className="px-4 py-2.5 align-top">
                           {deactivated ? (
                             <span
                               aria-label={t("userManagement.presence.deactivatedAria")}
@@ -1091,7 +1119,8 @@ export default function UserManagementPage() {
                               className="inline-flex items-center gap-1.5 rounded-pill bg-emerald-50 px-2.5 py-1 text-[10px] font-semibold tracking-wide text-emerald-700 uppercase"
                             >
                               <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                              Active / Verified
+                              <span className="sm:hidden">Active</span>
+                              <span className="hidden sm:inline">Active / Verified</span>
                             </span>
                           ) : verification === "pending" ? (
                             <span
@@ -1145,7 +1174,7 @@ export default function UserManagementPage() {
                             </span>
                           )}
                         </td>
-                        <td className="px-4 py-2.5 whitespace-nowrap">
+                        <td className="hidden px-4 py-2.5 whitespace-nowrap lg:table-cell">
                           {row.last_login_at ? (
                             <span
                               className="text-slate-600"
@@ -1161,6 +1190,13 @@ export default function UserManagementPage() {
                           {formatDate(row.created_at)}
                         </td>
                         <td className="px-4 py-2.5 text-right whitespace-nowrap">
+                          {isMobile ? (
+                            <ActionMenu
+                              label={`Actions for ${row.name}`}
+                              items={mobileRowActions(row)}
+                            />
+                          ) : (
+                            <>
                           {!isSelf && !deactivated && !verified && (
                             <button
                               type="button"
@@ -1237,6 +1273,8 @@ export default function UserManagementPage() {
                             >
                               Delete
                             </button>
+                          )}
+                            </>
                           )}
                         </td>
                       </tr>

@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
+import { playSound } from "../lib/sound";
 import { Icon } from "./Icons";
 
 const FOCUSABLE =
@@ -58,6 +59,10 @@ export function Modal({
   });
 
   useEffect(() => {
+    if (open) playSound("modalOpen");
+  }, [open]);
+
+  useEffect(() => {
     if (!open) return undefined;
 
     previousFocusRef.current = document.activeElement;
@@ -69,6 +74,7 @@ export function Modal({
       if (event.key === "Escape") {
         if (closeDisabledRef.current) return;
         event.preventDefault();
+        playSound("modalClose");
         onCloseRef.current();
         return;
       }
@@ -137,6 +143,13 @@ export function Modal({
 
   if (!open) return null;
 
+  /** Backdrop and X share the close cue; Escape uses the ref-safe path above. */
+  function closeModal() {
+    if (closeDisabled) return;
+    playSound("modalClose");
+    onClose();
+  }
+
   // Every dialog now enters with the shared motion. The exit still requires a
   // caller-managed presence (`animated` + `closing`) so existing unmount timing
   // and tests are unchanged.
@@ -147,7 +160,7 @@ export function Modal({
     <div className="modal-root fixed inset-0 z-50 flex items-center justify-center p-4">
       <div
         aria-hidden="true"
-        onClick={closeDisabled ? undefined : onClose}
+        onClick={closeDisabled ? undefined : closeModal}
         className={`cvo-scrim absolute inset-0 ${backdropAnimation}`}
       />
       <div
@@ -165,7 +178,7 @@ export function Modal({
           </h3>
           <button
             type="button"
-            onClick={onClose}
+            onClick={closeModal}
             disabled={closeDisabled}
             aria-label="Close dialog"
             className="grid h-9 w-9 shrink-0 place-items-center rounded-xl text-slate-500 transition hover:bg-brand-50 hover:text-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700 disabled:cursor-not-allowed disabled:opacity-40 dark:hover:bg-brand-100 dark:hover:text-brand-700"

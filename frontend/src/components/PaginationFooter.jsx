@@ -42,12 +42,12 @@ export function PaginationFooter({
   const label = total === 1 ? noun : (plural ?? `${noun}s`);
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--hr-line)] px-4 py-3 text-xs text-[var(--hr-muted)]">
+    <div className="flex flex-col gap-3 border-t border-[var(--hr-line)] px-4 py-3 text-xs text-[var(--hr-muted)] sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
       <span className="min-w-0">
         Showing {shown} of {total} {label}
       </span>
 
-      <div className="flex min-w-0 flex-wrap items-center gap-2 sm:gap-3">
+      <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 sm:justify-start sm:gap-3">
         {pageSizeOptions?.length > 0 && onPageSizeChange && (
           <label className="flex items-center gap-1.5">
             <span className="sr-only">Rows per page</span>
@@ -71,7 +71,7 @@ export function PaginationFooter({
           disabled={page <= 1}
           className="inline-flex min-h-9 items-center gap-1 rounded-pill border border-[var(--hr-line)] bg-white px-3.5 py-1.5 font-medium text-[var(--hr-muted)] transition hover:bg-[var(--hr-surface-subtle)] disabled:cursor-not-allowed disabled:opacity-40 dark:bg-transparent"
         >
-          <Icon name="chevron-down" className="h-3.5 w-3.5 -rotate-90" />
+          <Icon name="chevron-down" className="h-3.5 w-3.5 rotate-90" />
           Prev
         </button>
 
@@ -86,7 +86,7 @@ export function PaginationFooter({
           className="inline-flex min-h-9 items-center gap-1 rounded-pill border border-[var(--hr-line)] bg-white px-3.5 py-1.5 font-semibold text-slate-800 transition hover:bg-[var(--hr-surface-subtle)] disabled:cursor-not-allowed disabled:opacity-40 dark:bg-transparent dark:text-slate-900"
         >
           Next
-          <Icon name="chevron-down" className="h-3.5 w-3.5 rotate-90" />
+          <Icon name="chevron-down" className="h-3.5 w-3.5 -rotate-90" />
         </button>
       </div>
     </div>

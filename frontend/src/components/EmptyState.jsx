@@ -7,9 +7,14 @@
 export function EmptyState({ title, description, action, className = "" }) {
   return (
     <div
-      className={`flex flex-col items-center justify-center px-6 py-14 text-center ${className}`}
+      className={`flex flex-col items-center justify-center px-6 py-9 text-center sm:py-14 ${className}`}
     >
-      <svg viewBox="0 0 160 120" fill="none" className="h-28 w-36" aria-hidden="true">
+      <svg
+        viewBox="0 0 160 120"
+        fill="none"
+        className="h-24 w-32 sm:h-28 sm:w-36"
+        aria-hidden="true"
+      >
         <circle cx="80" cy="54" r="44" fill="var(--color-brand-100)" />
         <circle
           cx="80"

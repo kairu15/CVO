@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { ToastViewport } from "../components/Toast";
+import { playSound } from "../lib/sound";
 
 /**
  * Global toast notifications.
@@ -97,6 +98,12 @@ export function ToastProvider({ children }) {
     (variant, message, options) => {
       const text = String(message ?? "").trim();
       if (!text) return null;
+
+      // One cue per variant: success and error are distinct; info and warning
+      // share the quieter notification tone.
+      playSound(
+        variant === "success" ? "success" : variant === "error" ? "error" : "notification",
+      );
 
       const id = ++nextId.current;
       const duration = resolveDuration(variant, options);

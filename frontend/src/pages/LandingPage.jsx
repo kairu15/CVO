@@ -239,7 +239,7 @@ export default function LandingPage() {
 
       {/* ------------------------------------------------------------- About */}
       <section id="about" className="scroll-mt-24 bg-white/85">
-        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-24">
+        <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:py-24">
           <PublicReveal className="grid gap-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-start">
             <div>
               <p className="public-eyebrow">About the office</p>

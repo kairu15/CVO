@@ -522,6 +522,7 @@ export default function BarangayDispersalPage({ roleKey = "admin" }) {
               onChange={(event) => updateParams({ from: event.target.value })}
               className="field"
             />
+            <span className="text-[11px] text-slate-500">Format: YYYY-MM-DD</span>
           </FilterField>
           <FilterField label="To" htmlFor="bd-to">
             <input
@@ -531,6 +532,7 @@ export default function BarangayDispersalPage({ roleKey = "admin" }) {
               onChange={(event) => updateParams({ to: event.target.value })}
               className="field"
             />
+            <span className="text-[11px] text-slate-500">Format: YYYY-MM-DD</span>
           </FilterField>
           <FilterField label="Animal type" htmlFor="bd-type">
             <select
@@ -541,7 +543,7 @@ export default function BarangayDispersalPage({ roleKey = "admin" }) {
               }}
               className="field"
             >
-              <option value="">Filter by type</option>
+              <option value="">Filter by animal type</option>
               {typeOptions.map((type) => (
                 <option key={type.id} value={type.id}>
                   {type.name}
@@ -569,11 +571,12 @@ export default function BarangayDispersalPage({ roleKey = "admin" }) {
 
           <fieldset className="filter-field filter-field--full">
             <legend className="filter-label">Event types</legend>
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-2 pt-0.5">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-0.5">
               {EVENT_TYPES.map((type) => (
-                <label key={type.key} className="flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-600">
+                <label key={type.key} className="flex min-h-10 items-center gap-2 text-xs text-slate-600 dark:text-slate-600">
                   <input
                     type="checkbox"
+                    className="h-4 w-4 shrink-0 accent-brand-700"
                     checked={eventTypes.includes(type.key)}
                     onChange={(event) => {
                       const next = event.target.checked

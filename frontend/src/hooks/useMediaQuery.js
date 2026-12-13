@@ -27,3 +27,6 @@ export function useMediaQuery(query) {
 
 /** The `lg` breakpoint from Tailwind, used to switch the auth layout. */
 export const useIsDesktop = () => useMediaQuery("(min-width: 1024px)");
+
+/** True below the `md` breakpoint, where tables use compact row menus. */
+export const useIsMobile = () => useMediaQuery("(max-width: 767px)");

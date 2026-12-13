@@ -285,6 +285,7 @@ export function DashboardOverviewMap({ roleKey }) {
                     // cursor-side label to cover the controls.
                     showLabels
                     labelShowCounts
+                    hideControls={Boolean(focusedBarangay)}
                   />
                 </Suspense>
               )}

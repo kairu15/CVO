@@ -11,6 +11,7 @@ import { InlineAlert } from "../components/InlineAlert";
 import { ButtonSpinner } from "../components/LoadingSpinner";
 import { Skeleton, SkeletonDetail, SkeletonList } from "../components/Skeleton";
 import { PasswordToggle, TextField } from "../components/TextField";
+import { SoundPreferences } from "../components/SoundPreferences";
 import { useOptionalTour } from "../tour/TourProvider";
 
 /**
@@ -172,6 +173,7 @@ export function ProfilePage() {
           title="Preferences"
           description="Choose which notification categories you receive. These preferences apply to your account only."
         />
+        <SoundPreferences />
         <NotificationPreferences />
         <TourSettings />
       </section>

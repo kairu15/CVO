@@ -627,9 +627,6 @@ export default function BeneficiariesPage() {
               {tile.hint && (
                 <p className="cvo-kpi__hint mt-0.5">{tile.hint}</p>
               )}
-              {tile.tone === "amber" && Number(tile.value) > 0 && (
-                <span className="mt-1 inline-block h-1.5 w-1.5 rounded-full bg-amber-500" />
-              )}
             </Wrapper>
           );
         })}
@@ -877,7 +874,7 @@ export default function BeneficiariesPage() {
                     <div className="flex flex-wrap items-center gap-3 bg-[var(--hr-surface-subtle)] px-4 py-2.5">
                       <input
                         type="checkbox"
-                        className="h-4 w-4 rounded accent-brand-700"
+                        className="h-5 w-5 rounded accent-brand-700"
                         aria-label={`Select all in ${barangay}`}
                         checked={rows.every((row) => selected.has(row.id))}
                         onChange={() => toggleBarangay(rows)}
@@ -898,8 +895,8 @@ export default function BeneficiariesPage() {
 
                     {/* Horizontal scroll keeps every column readable on a
                         tablet; the page itself never scrolls sideways. */}
-                    <div className="overflow-x-auto">
-                      <table className="w-full min-w-[620px] text-left text-xs">
+                    <div className="overflow-visible md:overflow-x-auto">
+                      <table className="w-full min-w-full text-left text-xs md:min-w-[620px]">
                         <thead className="sticky top-0 z-10 bg-white">
                           <tr className="border-b border-[var(--hr-line)] text-[10px] tracking-wider text-[var(--hr-muted)] uppercase">
                             <th scope="col" className="w-10 px-4 py-2" />
@@ -935,7 +932,7 @@ export default function BeneficiariesPage() {
                               <td className="px-4 py-2.5">
                                 <input
                                   type="checkbox"
-                                  className="h-4 w-4 rounded accent-brand-700"
+                                  className="h-5 w-5 rounded accent-brand-700"
                                   aria-label={`Select ${beneficiary.name_of_farmer}`}
                                   checked={selected.has(beneficiary.id)}
                                   onChange={() => toggle(beneficiary.id)}

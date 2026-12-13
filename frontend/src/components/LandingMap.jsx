@@ -195,11 +195,12 @@ export function LandingMap({
       // The visual key lives in the guide drawer on the public page; the
       // row of text under the map is hidden here.
       showLegend={false}
+      hideControls={Boolean(selectedRow)}
       showLabels
       tooltipHtml={tooltipHtml}
       overlay={
         <>
-          <div className="absolute bottom-3 left-1/2 z-[600] -translate-x-1/2">
+          <div className="absolute bottom-3 left-1/2 z-10 -translate-x-1/2">
             <MapModeSwitch value={mode} onChange={setMode} />
           </div>
         <MapInfoPanel

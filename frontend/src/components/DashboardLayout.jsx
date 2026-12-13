@@ -286,7 +286,10 @@ export function DashboardLayout() {
           subtitle={subtitle}
           onOpenSidebar={openDrawer}
         />
-        <main className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8" data-tour="page-content">
+        <main
+          className="min-w-0 flex-1 px-4 pt-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:px-6 lg:px-8"
+          data-tour="page-content"
+        >
           <OfflineBanner />
           {/* Signs the user out after a quiet period, with a countdown first
               (see IdleSessionGuard). Mounted in the authenticated shell only. */}

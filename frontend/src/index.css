@@ -589,6 +589,143 @@
     grid-column: 1 / -1;
   }
 
+  /* -------------------------------------------------------------------------
+     Shared dropdown (components/Select.jsx)
+     -------------------------------------------------------------------------
+     A plain <select> popup is drawn by the browser and cannot be styled: it
+     shows the operating system's cramped rows and blue highlight. The visible
+     trigger wears the caller's `.field` classes; the real <select> sits over
+     it, transparent, so labels, forms and screen readers still use it. The
+     list itself is a panel at the end of <body>. */
+  .cvo-select {
+    position: relative;
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+
+  /* Narrow controls (a pager, a small inline filter) keep their width. */
+  .cvo-select--auto {
+    display: inline-block;
+    width: auto;
+  }
+
+  .cvo-select__native {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .cvo-select__trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .cvo-select:focus-within .cvo-select__trigger {
+    border-color: var(--color-brand-400);
+    outline: 2px solid color-mix(in srgb, var(--color-brand-400) 45%, transparent);
+    outline-offset: 1px;
+  }
+
+  .cvo-select[data-disabled="true"] .cvo-select__trigger {
+    cursor: not-allowed;
+    background: var(--hr-surface-subtle);
+    color: var(--hr-muted);
+  }
+
+  /* The current choice. Painted in CSS so the page text holds each option
+     once: the option elements above already carry the same words. */
+  .cvo-select__trigger::before {
+    content: attr(data-value);
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .cvo-select__chevron {
+    width: 1rem;
+    height: 1rem;
+    flex: none;
+    color: var(--hr-muted);
+    transition: transform 150ms ease;
+  }
+
+  .cvo-select__chevron--open {
+    transform: rotate(180deg);
+  }
+
+  .cvo-select__panel {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0.25rem;
+    border: 1px solid var(--hr-line);
+    border-radius: 0.9rem;
+    background: #fff;
+    color: #0f172a;
+    font-size: 0.875rem;
+    line-height: 1.35;
+    box-shadow: 0 18px 44px -14px rgb(15 23 42 / 0.4);
+  }
+
+  .dark .cvo-select__panel {
+    border-color: rgb(148 163 184 / 0.25);
+    background: #0f1614;
+    color: #f2f6f3;
+  }
+
+  .cvo-select__group {
+    padding: 0.4rem 0.6rem 0.2rem;
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--hr-muted);
+  }
+
+  .cvo-select__group:not(:first-child) {
+    margin-top: 0.2rem;
+    border-top: 1px solid var(--hr-line);
+  }
+
+  .cvo-select__option {
+    padding: 0.45rem 0.6rem;
+    border-radius: 0.5rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .cvo-select__option:hover,
+  .cvo-select__option--active {
+    background: var(--color-brand-50);
+    color: var(--color-brand-800);
+  }
+
+  .dark .cvo-select__option:hover,
+  .dark .cvo-select__option--active {
+    background: rgb(163 198 179 / 0.16);
+    color: #f2f6f3;
+  }
+
+  .cvo-select__option--selected {
+    font-weight: 600;
+  }
+
+  .cvo-select__option--disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
   /* Search + module actions share the first row on desktop and become two
      full-width rows on a phone. The search keeps a readable minimum width
      instead of being squeezed by the action group. */
@@ -4093,6 +4230,23 @@
 
 .dark .cvo-sidebar__avatar {
   color: #0b1712;
+}
+
+/* A photo fills the same round well the initials used. The wrapper crops the
+   image so it can never be stretched out of shape. */
+.cvo-sidebar__avatar--photo {
+  overflow: hidden;
+  outline: 1px solid var(--sidebar-border);
+  outline-offset: -1px;
+}
+
+.cvo-sidebar__avatar-img {
+  display: block;
+  height: 100%;
+  width: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: center;
 }
 
 .cvo-sidebar--collapsed .cvo-sidebar__user {

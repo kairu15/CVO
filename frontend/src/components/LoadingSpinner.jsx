@@ -1,14 +1,13 @@
-/** Full-page loading state, used while the session is being restored. */
-export function LoadingSpinner() {
-  return (
-    <div className="flex min-h-screen items-center justify-center">
-      <div
-        className="h-9 w-9 animate-spin rounded-full border-4 border-brand-200 border-t-brand-700"
-        role="status"
-        aria-label="Loading"
-      />
-    </div>
-  );
+import { SessionLoader } from "./SessionLoader";
+
+/**
+ * Full-page loading state for route guards.
+ *
+ * Uses the same branded card as the session check so a guarded page never
+ * flashes a bare spinner on a blank background.
+ */
+export function LoadingSpinner({ message = "Preparing your workspace" }) {
+  return <SessionLoader message={message} />;
 }
 
 /** Compact spinner for use inside a submit button. */

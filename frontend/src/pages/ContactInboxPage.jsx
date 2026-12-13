@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { Select } from "../components/Select";
 import { contactInboxApi } from "../api/contactInboxApi";
 import { getErrorMessage, getFieldErrors } from "../api/client";
 import { ConfirmDialog } from "../components/ConfirmDialog";
@@ -346,7 +347,7 @@ export default function ContactInboxPage() {
             <label htmlFor="contact-inbox-delivery" className="filter-label">
               Delivery
             </label>
-            <select
+            <Select
               id="contact-inbox-delivery"
               className="field"
               value={delivery}
@@ -354,7 +355,7 @@ export default function ContactInboxPage() {
             >
               <option value="">Filter by delivery</option>
               <option value="failed">Needs retry</option>
-            </select>
+            </Select>
           </div>
           <button
             type="button"

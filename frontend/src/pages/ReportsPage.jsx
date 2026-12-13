@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { Select } from "../components/Select";
 import { Link, useNavigate } from "react-router-dom";
 import {
   Bar,
@@ -455,7 +456,7 @@ export default function ReportsPage({ roleKey = "admin" }) {
             }}
           >
             <FilterField label="Barangay" htmlFor="reports-barangay">
-              <select
+              <Select
                 data-tour="reports-filters" id="reports-barangay"
                 value={barangay}
                 onChange={(event) => setBarangay(event.target.value)}
@@ -467,11 +468,11 @@ export default function ReportsPage({ roleKey = "admin" }) {
                     {b}
                   </option>
                 ))}
-              </select>
+              </Select>
             </FilterField>
 
             <FilterField label="Animal category" htmlFor="reports-category">
-              <select
+              <Select
                 id="reports-category"
                 value={category}
                 onChange={(event) => setCategory(event.target.value)}
@@ -482,11 +483,11 @@ export default function ReportsPage({ roleKey = "admin" }) {
                     {option.label}
                   </option>
                 ))}
-              </select>
+              </Select>
             </FilterField>
 
             <FilterField label="Dispersal status" htmlFor="reports-status">
-              <select
+              <Select
                 id="reports-status"
                 value={dispersalType}
                 onChange={(event) => setDispersalType(event.target.value)}
@@ -497,7 +498,7 @@ export default function ReportsPage({ roleKey = "admin" }) {
                     {option.label}
                   </option>
                 ))}
-              </select>
+              </Select>
             </FilterField>
 
             <FilterField label="Dispersals from" htmlFor="reports-from">

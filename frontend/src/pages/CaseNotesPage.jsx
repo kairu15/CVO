@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { Select } from "../components/Select";
 import { createPortal } from "react-dom";
 import { Link, useSearchParams } from "react-router-dom";
 import { caseNotesApi } from "../api/caseNotesApi";
@@ -1042,7 +1043,7 @@ export default function CaseNotesPage({ roleKey = "technician" }) {
             onReset={clearFilters}
           >
             <FilterField label="Status" htmlFor="case-status-filter">
-              <select
+              <Select
                 id="case-status-filter"
                 className="field"
                 value={statusFilter}
@@ -1052,11 +1053,11 @@ export default function CaseNotesPage({ roleKey = "technician" }) {
                 <option value="open">Open</option>
                 <option value="observation">Under observation</option>
                 <option value="resolved">Resolved</option>
-              </select>
+              </Select>
             </FilterField>
 
             <FilterField label="Category" htmlFor="case-category-filter">
-              <select
+              <Select
                 id="case-category-filter"
                 className="field"
                 value={categoryFilter}
@@ -1068,11 +1069,11 @@ export default function CaseNotesPage({ roleKey = "technician" }) {
                     {caseCategoryLabel(category)}
                   </option>
                 ))}
-              </select>
+              </Select>
             </FilterField>
 
             <FilterField label="Barangay" htmlFor="case-barangay-filter">
-              <select
+              <Select
                 id="case-barangay-filter"
                 className="field"
                 value={barangayFilter}
@@ -1084,11 +1085,11 @@ export default function CaseNotesPage({ roleKey = "technician" }) {
                     {barangay.name}
                   </option>
                 ))}
-              </select>
+              </Select>
             </FilterField>
 
             <FilterField label="Sort" htmlFor="case-sort">
-              <select
+              <Select
                 id="case-sort"
                 className="field"
                 value={`${sort}:${direction}`}
@@ -1102,7 +1103,7 @@ export default function CaseNotesPage({ roleKey = "technician" }) {
                 <option value="reference:asc">Reference A–Z</option>
                 <option value="farmer:asc">Farmer A–Z</option>
                 <option value="status:asc">Status</option>
-              </select>
+              </Select>
             </FilterField>
 
           </FilterToolbar>

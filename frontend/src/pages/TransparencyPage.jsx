@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { Select } from "../components/Select";
 import { Link } from "react-router-dom";
 import { Icon } from "../components/Icons";
 import { PageMeta } from "../components/PageMeta";
@@ -395,7 +396,7 @@ function PublicDocuments() {
           />
           <label className="flex items-center gap-2 text-xs text-slate-500">
             <span className="sr-only">Filter by category</span>
-            <select
+            <Select
               value={category}
               onChange={(event) => setCategory(event.target.value)}
               className="field w-full sm:w-auto"
@@ -406,7 +407,7 @@ function PublicDocuments() {
                   {item.label}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
         </div>
       </div>

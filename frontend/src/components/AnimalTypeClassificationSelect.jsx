@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { Select } from "./Select";
 
 /**
  * The shared Animal Type → Classification cascade.
@@ -107,7 +108,7 @@ export function AnimalTypeClassificationSelect({
           <label htmlFor={typeId} className="filter-label">
             {typeLabel}
           </label>
-          <select
+          <Select
             id={typeId}
             className="field"
             value={typeValue}
@@ -138,7 +139,7 @@ export function AnimalTypeClassificationSelect({
                 ))}
               </optgroup>
             )}
-          </select>
+          </Select>
           {typeError && (
             <p className="mt-1.5 text-xs font-medium text-red-600">{typeError}</p>
           )}
@@ -148,7 +149,7 @@ export function AnimalTypeClassificationSelect({
           <label htmlFor={classificationId} className="filter-label">
             {classificationLabel}
           </label>
-          <select
+          <Select
             id={classificationId}
             className="field"
             value={classificationValue}
@@ -170,7 +171,7 @@ export function AnimalTypeClassificationSelect({
                 {classification.name}
               </option>
             ))}
-          </select>
+          </Select>
           {classificationError && (
             <p className="mt-1.5 text-xs font-medium text-red-600">
               {classificationError}

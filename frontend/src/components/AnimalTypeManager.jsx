@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Select } from "./Select";
 import { animalTypesApi } from "../api/animalTypesApi";
 import { useAnimalTypeGroups } from "../hooks/useAnimalTypes";
 import { getErrorMessage } from "../api/client";
@@ -480,7 +481,7 @@ export function AnimalTypeManager() {
                 >
                   Category
                 </label>
-                <select
+                <Select
                   id="new-animal-type-category"
                   value={draft.main_category}
                   onChange={(event) =>
@@ -493,7 +494,7 @@ export function AnimalTypeManager() {
                       {category.label}
                     </option>
                   ))}
-                </select>
+                </Select>
               </div>
 
               <div>

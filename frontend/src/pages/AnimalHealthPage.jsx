@@ -7,6 +7,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { Select } from "../components/Select";
 import { createPortal } from "react-dom";
 import { Link, useSearchParams } from "react-router-dom";
 import { animalHealthApi } from "../api/animalHealthApi";
@@ -1277,7 +1278,7 @@ export default function AnimalHealthPage({ roleKey = "technician" }) {
             onReset={clearFilters}
           >
             <FilterField label="Health status" htmlFor="animal-health-status">
-              <select
+              <Select
                 id="animal-health-status"
                 className="field"
                 value={statusFilter}
@@ -1292,11 +1293,11 @@ export default function AnimalHealthPage({ roleKey = "technician" }) {
                 <option value="observation">Under observation</option>
                 <option value="healthy">Healthy</option>
                 <option value="unrecorded">No examination</option>
-              </select>
+              </Select>
             </FilterField>
 
             <FilterField label="Barangay" htmlFor="animal-health-barangay">
-              <select
+              <Select
                 id="animal-health-barangay"
                 className="field"
                 value={barangayFilter}
@@ -1308,7 +1309,7 @@ export default function AnimalHealthPage({ roleKey = "technician" }) {
                     {barangay.name}
                   </option>
                 ))}
-              </select>
+              </Select>
             </FilterField>
 
             <FilterField label="Examination from" htmlFor="animal-health-from">
@@ -1337,7 +1338,7 @@ export default function AnimalHealthPage({ roleKey = "technician" }) {
             </FilterField>
 
             <FilterField label="Sort" htmlFor="animal-health-sort">
-              <select
+              <Select
                 id="animal-health-sort"
                 className="field"
                 value={`${sort}:${direction}`}
@@ -1352,7 +1353,7 @@ export default function AnimalHealthPage({ roleKey = "technician" }) {
                 <option value="examination:desc">Newest examination</option>
                 <option value="examination:asc">Oldest examination</option>
                 <option value="status:asc">Health status</option>
-              </select>
+              </Select>
             </FilterField>
 
           </FilterToolbar>

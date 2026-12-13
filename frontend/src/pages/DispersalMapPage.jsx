@@ -1,4 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Select } from "../components/Select";
 import { useSearchParams } from "react-router-dom";
 import { mapApi } from "../api/mapApi";
 import { useAutoRefresh } from "../api/queries";
@@ -663,7 +664,7 @@ export default function DispersalMapPage({ roleKey }) {
         <div data-tour="map-filters">
         <FilterToolbar className="mt-4">
           <FilterField label="Animal type" htmlFor="map-animal-type">
-            <select
+            <Select
               id="map-animal-type"
               className="field"
               value={animalType}
@@ -676,7 +677,7 @@ export default function DispersalMapPage({ roleKey }) {
                   {type}
                 </option>
               ))}
-            </select>
+            </Select>
           </FilterField>
 
           <FilterField label="Pin view">

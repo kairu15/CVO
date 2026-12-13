@@ -28,6 +28,11 @@ const PACKAGE_SOUNDS = {
   toggleOn: { name: "guitar-toggle-on", gain: 0.85, rate: 1 },
   toggleOff: { name: "guitar-toggle-off", gain: 0.78, rate: 1 },
   submit: { name: "ps5-dull", gain: 0.85, rate: 1 },
+  // A search bar is entered, not pressed: a medium sample at a low gain.
+  search: { name: "hi75-medium", gain: 0.5, rate: 1.1 },
+  // Lighter and quieter: a hint that the pointer is over a control, not a
+  // press. Runs on the same soft sample a step up in pitch.
+  hover: { name: "hi75-soft", gain: 0.3, rate: 1.14 },
   modalOpen: { name: "lock-open", gain: 0.65, rate: 1 },
   modalClose: { name: "lock-closed", gain: 0.6, rate: 0.98 },
 };
@@ -80,6 +85,8 @@ const COOLDOWN_MS = {
   toggleOn: 120,
   toggleOff: 120,
   submit: 500,
+  search: 200,
+  hover: 130,
   modalOpen: 220,
   modalClose: 220,
   success: 450,
@@ -200,26 +207,33 @@ export function playSound(kind, { force = false } = {}) {
   if (settings.volume <= 0) return false;
 
   const now = Date.now();
-  const elapsed = now - lastPlayedAt;
-
-  if (elapsed < GLOBAL_GAP_MS) {
-    if (QUEUED_KINDS.has(kind) && !pendingTimer) {
-      // Give a modal or alert cue enough room to start after the click it
-      // belongs to, rather than layering two samples on one another.
-      const targetGap = Math.max(GLOBAL_GAP_MS, QUEUE_GAP_MS[kind] ?? 0);
-      pendingTimer = window.setTimeout(() => {
-        pendingTimer = null;
-        playSound(kind, { force });
-      }, targetGap - elapsed + 8);
-    }
-    return false;
-  }
+  // A hover tick must never swallow the click that follows it, so it skips
+  // the shared gap and only has to respect its own cooldown.
+  const quiet = kind === "hover";
 
   if (now - (lastPlayedByKind.get(kind) ?? 0) < (COOLDOWN_MS[kind] ?? 80)) {
     return false;
   }
 
-  lastPlayedAt = now;
+  if (!quiet) {
+    const elapsed = now - lastPlayedAt;
+
+    if (elapsed < GLOBAL_GAP_MS) {
+      if (QUEUED_KINDS.has(kind) && !pendingTimer) {
+        // Give a modal or alert cue enough room to start after the click it
+        // belongs to, rather than layering two samples on one another.
+        const targetGap = Math.max(GLOBAL_GAP_MS, QUEUE_GAP_MS[kind] ?? 0);
+        pendingTimer = window.setTimeout(() => {
+          pendingTimer = null;
+          playSound(kind, { force });
+        }, targetGap - elapsed + 8);
+      }
+      return false;
+    }
+
+    lastPlayedAt = now;
+  }
+
   lastPlayedByKind.set(kind, now);
 
   if (packageCue) playPackageCue(packageCue);
@@ -242,7 +256,21 @@ const INTERACTIVE_SELECTOR = [
   "input[type='radio']",
   "input[type='submit']",
   "input[type='button']",
+  // Every search bar in the app is an input[type=search], the shared
+  // SearchField and the header and sidebar boxes alike.
+  "input[type='search']",
+  "[role='searchbox']",
 ].join(",");
+
+const SEARCH_SELECTOR = "input[type='search'], [role='searchbox']";
+
+/**
+ * What gets the hover tick: the sidebar rail, and only the three Account
+ * settings links in the account menu (not its theme buttons, profile card or
+ * Log out).
+ */
+const HOVER_SCOPE =
+  ".cvo-sidebar, #account-menu-panel nav[aria-label='Account settings'] a";
 
 function interactiveFrom(target) {
   if (typeof Element === "undefined" || !(target instanceof Element)) return null;
@@ -263,6 +291,8 @@ function interactionFor(element) {
   if (element.tagName === "INPUT" && (type === "checkbox" || type === "radio")) {
     return null; // the change event knows the new state
   }
+
+  if (element.matches(SEARCH_SELECTOR)) return "search";
 
   if (element.tagName === "SELECT") return "menuOpen";
 
@@ -334,6 +364,54 @@ function onKeyDown(event) {
   if (kind) playSound(kind);
 }
 
+/**
+ * A soft tick when the pointer lands on a navigation control in the sidebar,
+ * in the account menu's settings list, or on a name in a records table.
+ *
+ * Mouse only (a finger has no hover), sidebar only (a tick on every card and
+ * chip in the app would be noise), and silent until the page has had a real
+ * gesture — browsers block audio before that anyway.
+ */
+function onPointerOver(event) {
+  if (event.pointerType !== "mouse") return;
+  if (!unlocked || !settings.enabled) return;
+  if (!(event.target instanceof Element)) return;
+
+  // Names in the Monitoring Records and Beneficiaries tables mark themselves.
+  const named = event.target.closest("[data-sound-hover]");
+  if (named) {
+    if (event.relatedTarget instanceof Node && named.contains(event.relatedTarget)) return;
+    playSound("hover");
+    return;
+  }
+
+  const element = interactiveFrom(event.target);
+  if (!element) return;
+  // Sidebar controls, the account settings links, and any search bar.
+  if (!element.closest(HOVER_SCOPE) && !element.matches(SEARCH_SELECTOR)) return;
+
+  // Moving between a link's own icon and label is still one hover.
+  if (event.relatedTarget instanceof Node && element.contains(event.relatedTarget)) return;
+
+  playSound("hover");
+}
+
+/**
+ * A search bar reached by keyboard (Tab) or by the Ctrl+K hotkey gets the
+ * same tick a click gives it. Typing letters stays silent: no input or
+ * keypress listener plays anything.
+ */
+function onFocusIn(event) {
+  if (!unlocked || !settings.enabled) return;
+  if (!(event.target instanceof Element)) return;
+  if (event.target.closest("[data-sound='off']")) return;
+
+  const element = event.target.closest(SEARCH_SELECTOR);
+  if (!element || element.matches(":disabled")) return;
+
+  playSound("search");
+}
+
 function onChange(event) {
   unlockAudio();
   if (!settings.enabled) return;
@@ -377,6 +455,8 @@ export function installGlobalSoundEffects() {
   if (typeof document === "undefined") return () => {};
 
   document.addEventListener("pointerdown", onPointerDown, true);
+  document.addEventListener("pointerover", onPointerOver, true);
+  document.addEventListener("focusin", onFocusIn, true);
   document.addEventListener("keydown", onKeyDown, true);
   document.addEventListener("change", onChange, true);
   document.addEventListener("submit", onSubmit, true);
@@ -384,6 +464,8 @@ export function installGlobalSoundEffects() {
 
   return () => {
     document.removeEventListener("pointerdown", onPointerDown, true);
+    document.removeEventListener("pointerover", onPointerOver, true);
+    document.removeEventListener("focusin", onFocusIn, true);
     document.removeEventListener("keydown", onKeyDown, true);
     document.removeEventListener("change", onChange, true);
     document.removeEventListener("submit", onSubmit, true);

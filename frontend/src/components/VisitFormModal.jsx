@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Select } from "./Select";
 import { monitoringApi } from "../api/monitoringApi";
 import { getErrorMessage, getFieldErrors } from "../api/client";
 import { useToast } from "../context/ToastContext";
@@ -360,7 +361,7 @@ export function VisitFormModal({ open, onClose, beneficiaries = [], record = nul
               <label htmlFor="visit-beneficiary" className="block text-sm font-medium text-slate-700">
                 Beneficiary visited
               </label>
-              <select
+              <Select
                 id="visit-beneficiary"
                 className="field mt-1.5"
                 value={beneficiaryId}
@@ -376,7 +377,7 @@ export function VisitFormModal({ open, onClose, beneficiaries = [], record = nul
                     {b.name_of_farmer} — {b.animal_type} ({b.sex}) · {b.address}
                   </option>
                 ))}
-              </select>
+              </Select>
               {errors.beneficiary_id && (
                 <p className="mt-1.5 text-xs font-medium text-red-600">{errors.beneficiary_id}</p>
               )}

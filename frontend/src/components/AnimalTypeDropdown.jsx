@@ -1,3 +1,4 @@
+import { Select } from "./Select";
 /**
  * The animal-type filter for the monitoring table.
  *
@@ -24,7 +25,7 @@ export function AnimalTypeDropdown({
   id = "animal-type-filter",
 }) {
   return (
-    <select
+    <Select
       id={id}
       className="field"
       value={selected ?? ""}
@@ -38,6 +39,6 @@ export function AnimalTypeDropdown({
           {type}
         </option>
       ))}
-    </select>
+    </Select>
   );
 }

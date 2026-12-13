@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Select } from "./Select";
 import { Icon } from "./Icons";
 
 const MONTH_NAMES = [
@@ -184,7 +185,7 @@ export function MonthYearDropdown({
         setOpen(false);
         break;
       case "Tab":
-        // Close without choosing, matching native <select> behavior.
+        // Close without choosing, matching native <Select> behavior.
         setOpen(false);
         break;
       default:

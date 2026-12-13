@@ -40,6 +40,7 @@ import { PaginationFooter } from "../components/PaginationFooter";
 import { useDebouncedValue } from "../hooks/useDebouncedValue";
 import { useFlashHighlight } from "../hooks/useFlashHighlight";
 import { useRowSelection } from "../hooks/useRowSelection";
+import { Select } from "../components/Select";
 
 /** Where each administrator's column choice is remembered (per browser). */
 const COLUMNS_STORAGE_KEY = "cvo.monitoring.columns.v1";
@@ -660,7 +661,7 @@ export default function MonitoringPage({ roleKey }) {
             />
 
             <FilterField label="Barangay" htmlFor="monitoring-barangay">
-              <select
+              <Select
                 id="monitoring-barangay"
                 className="field"
                 value={barangay ?? ""}
@@ -675,12 +676,12 @@ export default function MonitoringPage({ roleKey }) {
                     {entry.name}
                   </option>
                 ))}
-              </select>
+              </Select>
             </FilterField>
 
             <AdvancedFilters count={attention ? 1 : 0}>
               <FilterField label="Needs attention" htmlFor="monitoring-attention">
-                <select
+                <Select
                   id="monitoring-attention"
                   className="field"
                   value={attention}
@@ -694,7 +695,7 @@ export default function MonitoringPage({ roleKey }) {
                       {option.label}
                     </option>
                   ))}
-                </select>
+                </Select>
               </FilterField>
             </AdvancedFilters>
 

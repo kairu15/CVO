@@ -387,6 +387,7 @@ export function MonitoringTable({
                       return (
                       <tr
                         key={record.id}
+                        data-sound-hover="record-row"
                         className={`transition-colors duration-700 hover:bg-brand-50/60 dark:hover:bg-brand-100/40 ${
                           isHighlighted ? "bg-sky-50 dark:bg-sky-100/60" : ""
                         }`}

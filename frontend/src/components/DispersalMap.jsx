@@ -5,6 +5,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { Select } from "./Select";
 import {
   AttributionControl,
   Map as MapLibreMap,
@@ -2102,7 +2103,7 @@ export function DispersalMap({
             {showPins && showPinFilters && !householdView && (
               <label className="flex items-center gap-2">
                 <span className="sr-only">Filter by animal type</span>
-                <select
+                <Select
                   className="field !w-auto text-xs"
                   value={animalFilter}
                   onChange={(event) => {
@@ -2119,7 +2120,7 @@ export function DispersalMap({
                       {type}
                     </option>
                   ))}
-                </select>
+                </Select>
               </label>
             )}
           </div>

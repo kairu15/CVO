@@ -1,4 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import { Select } from "../components/Select";
 import { useSearchParams } from "react-router-dom";
 import { analyticsApi } from "../api/analyticsApi";
 import { animalTypesApi } from "../api/animalTypesApi";
@@ -535,7 +536,7 @@ export default function BarangayDispersalPage({ roleKey = "admin" }) {
             <span className="text-[11px] text-slate-500">Format: YYYY-MM-DD</span>
           </FilterField>
           <FilterField label="Animal type" htmlFor="bd-type">
-            <select
+            <Select
               id="bd-type"
               value={animalTypeId}
               onChange={(event) => {
@@ -549,11 +550,11 @@ export default function BarangayDispersalPage({ roleKey = "admin" }) {
                   {type.name}
                 </option>
               ))}
-            </select>
+            </Select>
           </FilterField>
           {classificationOptions.length > 0 && (
             <FilterField label="Classification" htmlFor="bd-classification">
-              <select
+              <Select
                 id="bd-classification"
                 value={classificationId}
                 onChange={(event) => updateParams({ classification: event.target.value })}
@@ -565,7 +566,7 @@ export default function BarangayDispersalPage({ roleKey = "admin" }) {
                     {classification.name}
                   </option>
                 ))}
-              </select>
+              </Select>
             </FilterField>
           )}
 
@@ -770,7 +771,7 @@ export default function BarangayDispersalPage({ roleKey = "admin" }) {
                 <div className="flex flex-wrap items-center gap-3">
                   <label className="flex items-center gap-1.5 text-xs text-slate-500">
                     Top flows drawn
-                    <select
+                    <Select
                       value={topFlows}
                       onChange={(event) => updateParams({ top: event.target.value })}
                       className="field !w-auto !px-2 !py-1 text-xs"
@@ -781,7 +782,7 @@ export default function BarangayDispersalPage({ roleKey = "admin" }) {
                           {n}
                         </option>
                       ))}
-                    </select>
+                    </Select>
                   </label>
                   <label className="flex items-center gap-1.5 text-xs text-slate-500">
                     <input
@@ -825,7 +826,7 @@ export default function BarangayDispersalPage({ roleKey = "admin" }) {
                       >
                         Barangay {index + 1}
                       </label>
-                      <select
+                      <Select
                         id={`bd-compare-${index}`}
                         value={compareIds[index]}
                         onChange={(event) => setCompareAt(index, event.target.value)}
@@ -837,7 +838,7 @@ export default function BarangayDispersalPage({ roleKey = "admin" }) {
                             {row.name}
                           </option>
                         ))}
-                      </select>
+                      </Select>
                     </div>
                   ))}
                 </div>

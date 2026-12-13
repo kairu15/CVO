@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { Select } from "./Select";
 import { emailSettingsApi } from "../api/emailSettingsApi";
 import { getErrorMessage, getFieldErrors } from "../api/client";
 import { Icon } from "./Icons";
@@ -292,7 +293,7 @@ export function EmailConfigurationSection({ onSaved }) {
               hint="587 = TLS, 465 = SSL."
               error={fieldErrors.smtp_encryption}
             >
-              <select
+              <Select
                 id="email-smtp-encryption"
                 className="field mt-1.5"
                 value={form.smtp_encryption}
@@ -301,7 +302,7 @@ export function EmailConfigurationSection({ onSaved }) {
                 <option value="tls">STARTTLS (TLS)</option>
                 <option value="ssl">SSL / implicit TLS</option>
                 <option value="none">None (internal relay)</option>
-              </select>
+              </Select>
             </Field>
 
             <Field

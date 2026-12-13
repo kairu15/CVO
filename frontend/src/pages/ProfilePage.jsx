@@ -109,7 +109,16 @@ export function ProfilePage() {
 
   return (
     <div className="space-y-6">
-      <ProfileHeader account={account} onChange={setProfile} />
+      {/* A new photo must reach every avatar in the shell (header chip and
+          account menu) the moment it is saved, so the session user is
+          re-read instead of waiting for a reload. */}
+      <ProfileHeader
+        account={account}
+        onChange={(data) => {
+          setProfile(data);
+          refreshUser();
+        }}
+      />
 
       <nav
         aria-label="Profile sections"

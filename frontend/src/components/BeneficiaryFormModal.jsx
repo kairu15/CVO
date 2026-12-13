@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { Select } from "./Select";
 import { beneficiariesApi, fetchPuroks } from "../api/beneficiariesApi";
 import { getErrorMessage, getFieldErrors } from "../api/client";
 import { useToast } from "../context/ToastContext";
@@ -350,7 +351,7 @@ export function BeneficiaryFormModal({ open, beneficiary = null, onClose, onSave
             <label htmlFor="beneficiary-barangay" className="block text-sm font-medium text-slate-700">
               Barangay
             </label>
-            <select
+            <Select
               id="beneficiary-barangay"
               className="field mt-1.5"
               value={form.address}
@@ -362,7 +363,7 @@ export function BeneficiaryFormModal({ open, beneficiary = null, onClose, onSave
                   {barangay.name}
                 </option>
               ))}
-            </select>
+            </Select>
             {errors.address && (
               <p className="mt-1.5 text-xs font-medium text-red-600">{errors.address}</p>
             )}
@@ -372,7 +373,7 @@ export function BeneficiaryFormModal({ open, beneficiary = null, onClose, onSave
             <label htmlFor="beneficiary-purok" className="block text-sm font-medium text-slate-700">
               Purok / Sitio (optional)
             </label>
-            <select
+            <Select
               id="beneficiary-purok"
               className="field mt-1.5"
               value={form.purok_id}
@@ -387,7 +388,7 @@ export function BeneficiaryFormModal({ open, beneficiary = null, onClose, onSave
                   {purok.name}
                 </option>
               ))}
-            </select>
+            </Select>
             {errors.purok_id && (
               <p className="mt-1.5 text-xs font-medium text-red-600">{errors.purok_id}</p>
             )}
@@ -428,7 +429,7 @@ export function BeneficiaryFormModal({ open, beneficiary = null, onClose, onSave
             <label htmlFor="beneficiary-sex" className="block text-sm font-medium text-slate-700">
               Sex
             </label>
-            <select
+            <Select
               id="beneficiary-sex"
               className="field mt-1.5"
               value={form.sex}
@@ -436,7 +437,7 @@ export function BeneficiaryFormModal({ open, beneficiary = null, onClose, onSave
             >
               <option value="F">Female</option>
               <option value="M">Male</option>
-            </select>
+            </Select>
             {errors.sex && (
               <p className="mt-1.5 text-xs font-medium text-red-600">{errors.sex}</p>
             )}
@@ -457,7 +458,7 @@ export function BeneficiaryFormModal({ open, beneficiary = null, onClose, onSave
             <label htmlFor="beneficiary-moa" className="block text-sm font-medium text-slate-700">
               MOA status
             </label>
-            <select
+            <Select
               id="beneficiary-moa"
               className="field mt-1.5"
               value={form.moa_signed}
@@ -466,7 +467,7 @@ export function BeneficiaryFormModal({ open, beneficiary = null, onClose, onSave
               <option value="">Select MOA status (optional)</option>
               <option value="true">Signed</option>
               <option value="false">Not signed</option>
-            </select>
+            </Select>
             {errors.moa_signed && (
               <p className="mt-1.5 text-xs font-medium text-red-600">{errors.moa_signed}</p>
             )}

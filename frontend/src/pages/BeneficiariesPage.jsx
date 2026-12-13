@@ -31,6 +31,7 @@ import { useAnimalTypeGroups } from "../hooks/useAnimalTypes";
 import { useTechnicianOptions } from "../hooks/useTechnicianOptions";
 import { useToast } from "../context/ToastContext";
 import { useAuth } from "../context/AuthContext";
+import { Select } from "../components/Select";
 
 /**
  * Admin "Beneficiaries" screen — the directory administrators enrol and
@@ -729,7 +730,7 @@ export default function BeneficiariesPage() {
           onReset={clearFilters}
         >
           <FilterField label="Barangay" htmlFor="directory-barangay">
-            <select
+            <Select
               id="directory-barangay"
               className="field"
               value={barangayFilter}
@@ -744,7 +745,7 @@ export default function BeneficiariesPage() {
                   {barangay.name}
                 </option>
               ))}
-            </select>
+            </Select>
           </FilterField>
 
           <AnimalTypeClassificationSelect
@@ -771,7 +772,7 @@ export default function BeneficiariesPage() {
             }
           >
           <FilterField label="Technician" htmlFor="directory-assignment">
-            <select
+            <Select
               id="directory-assignment"
               className="field"
               value={assignmentFilter}
@@ -787,11 +788,11 @@ export default function BeneficiariesPage() {
                   {technician.name}
                 </option>
               ))}
-            </select>
+            </Select>
           </FilterField>
 
           <FilterField label="Monitoring" htmlFor="directory-monitoring">
-            <select
+            <Select
               id="directory-monitoring"
               className="field"
               value={monitoringFilter}
@@ -805,11 +806,11 @@ export default function BeneficiariesPage() {
               <option value="overdue">
                 Overdue ({summary?.overdue_days ?? 60}+ days)
               </option>
-            </select>
+            </Select>
           </FilterField>
 
           <FilterField label="Data gaps" htmlFor="directory-missing">
-            <select
+            <Select
               id="directory-missing"
               className="field"
               value={missingFilter}
@@ -822,7 +823,7 @@ export default function BeneficiariesPage() {
               <option value="rsbsa">No RSBSA number</option>
               <option value="ear_tag">No ear tag</option>
               <option value="location">No map pin</option>
-            </select>
+            </Select>
           </FilterField>
 
           </AdvancedFilters>
@@ -927,6 +928,7 @@ export default function BeneficiariesPage() {
                           {rows.map((beneficiary) => (
                             <tr
                               key={beneficiary.id}
+                              data-sound-hover="record-row"
                               className="transition hover:bg-brand-50/40"
                             >
                               <td className="px-4 py-2.5">
@@ -1054,7 +1056,7 @@ export default function BeneficiariesPage() {
         <label htmlFor="row-technician" className="block text-sm font-medium text-slate-700">
           Technician
         </label>
-        <select
+        <Select
           id="row-technician"
           className="field mt-1.5"
           value={assignId}
@@ -1067,7 +1069,7 @@ export default function BeneficiariesPage() {
               {technician.name}
             </option>
           ))}
-        </select>
+        </Select>
 
         <div className="mt-5 flex justify-end gap-2">
           <button
@@ -1105,7 +1107,7 @@ export default function BeneficiariesPage() {
         <label htmlFor="bulk-technician" className="block text-sm font-medium text-slate-700">
           Technician
         </label>
-        <select
+        <Select
           id="bulk-technician"
           className="field mt-1.5"
           value={bulkTechnician}
@@ -1117,7 +1119,7 @@ export default function BeneficiariesPage() {
               {technician.name}
             </option>
           ))}
-        </select>
+        </Select>
 
         <div className="mt-5 flex justify-end gap-2">
           <button type="button" className="btn-secondary" onClick={() => setBulkOpen(false)}>

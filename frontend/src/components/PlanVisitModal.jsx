@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { Select } from "./Select";
 import { beneficiariesApi } from "../api/beneficiariesApi";
 import { technicianApi } from "../api/technicianApi";
 import { getErrorMessage, getFieldErrors } from "../api/client";
@@ -137,7 +138,7 @@ export function PlanVisitModal({ open, onClose, onSaved, purposes = NO_PURPOSES,
           <label htmlFor="plan-beneficiary" className="mt-3 block text-sm font-medium text-slate-700">
             Household
           </label>
-          <select
+          <Select
             id="plan-beneficiary"
             value={form.beneficiary_id}
             onChange={update("beneficiary_id")}
@@ -151,7 +152,7 @@ export function PlanVisitModal({ open, onClose, onSaved, purposes = NO_PURPOSES,
                   .join(" · ")}
               </option>
             ))}
-          </select>
+          </Select>
           {errors.beneficiary_id && (
             <p className="mt-1.5 text-xs font-medium text-red-600">{errors.beneficiary_id}</p>
           )}
@@ -176,7 +177,7 @@ export function PlanVisitModal({ open, onClose, onSaved, purposes = NO_PURPOSES,
             <label htmlFor="plan-purpose" className="block text-sm font-medium text-slate-700">
               Purpose
             </label>
-            <select
+            <Select
               id="plan-purpose"
               value={form.purpose}
               onChange={update("purpose")}
@@ -188,7 +189,7 @@ export function PlanVisitModal({ open, onClose, onSaved, purposes = NO_PURPOSES,
                   {purpose.charAt(0).toUpperCase() + purpose.slice(1).replace(/-/g, " ")}
                 </option>
               ))}
-            </select>
+            </Select>
             {errors.purpose && (
               <p className="mt-1.5 text-xs font-medium text-red-600">{errors.purpose}</p>
             )}

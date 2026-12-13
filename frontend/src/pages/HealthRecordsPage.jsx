@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { Select } from "../components/Select";
 import { Link, useSearchParams } from "react-router-dom";
 import { healthRecordsApi } from "../api/healthRecordsApi";
 import { useAutoRefresh } from "../api/queries";
@@ -847,7 +848,7 @@ export default function HealthRecordsPage({ roleKey = "technician" }) {
           onReset={clearFilters}
         >
           <FilterField label="Health status" htmlFor="health-status">
-            <select
+            <Select
               id="health-status"
               className="field"
               value={statusFilter}
@@ -862,11 +863,11 @@ export default function HealthRecordsPage({ roleKey = "technician" }) {
               <option value="overdue">Follow-up overdue</option>
               <option value="upcoming">Follow-up upcoming</option>
               <option value="completed">Follow-up completed</option>
-            </select>
+            </Select>
           </FilterField>
 
           <FilterField label="Barangay" htmlFor="health-barangay">
-            <select
+            <Select
               id="health-barangay"
               className="field"
               value={barangayFilter}
@@ -878,7 +879,7 @@ export default function HealthRecordsPage({ roleKey = "technician" }) {
                   {barangay.name}
                 </option>
               ))}
-            </select>
+            </Select>
           </FilterField>
 
           <FilterField label="From" htmlFor="health-from">
@@ -902,7 +903,7 @@ export default function HealthRecordsPage({ roleKey = "technician" }) {
           </FilterField>
 
           <FilterField label="Sort" htmlFor="health-sort">
-            <select
+            <Select
               id="health-sort"
               className="field"
               value={`${sort}:${direction}`}
@@ -915,7 +916,7 @@ export default function HealthRecordsPage({ roleKey = "technician" }) {
               <option value="date:asc">Oldest examination</option>
               <option value="farmer:asc">Farmer A–Z</option>
               <option value="farmer:desc">Farmer Z–A</option>
-            </select>
+            </Select>
           </FilterField>
 
         </FilterToolbar>

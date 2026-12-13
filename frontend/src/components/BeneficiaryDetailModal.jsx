@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Select } from "./Select";
 import { Link } from "react-router-dom";
 import { Modal } from "./Modal";
 import { Icon } from "./Icons";
@@ -113,7 +114,7 @@ export function BeneficiaryDetailModal({
               >
                 Assign technician
               </label>
-              <select
+              <Select
                 id="detail-technician"
                 className="field mt-1.5"
                 value={assignId}
@@ -126,7 +127,7 @@ export function BeneficiaryDetailModal({
                     {technician.name}
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
             <button
               type="button"

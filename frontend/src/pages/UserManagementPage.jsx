@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { Select } from "../components/Select";
 import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { adminApi } from "../api/adminApi";
@@ -907,7 +908,7 @@ export default function UserManagementPage() {
 
           <label className="ml-auto flex items-center gap-1.5 text-[11px] text-slate-500">
             Rows
-            <select
+            <Select
               value={perPage}
               onChange={(event) => {
                 setPerPage(Number(event.target.value));
@@ -921,7 +922,7 @@ export default function UserManagementPage() {
                   {size}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
         </div>
       </section>
@@ -1368,7 +1369,7 @@ export default function UserManagementPage() {
             <label htmlFor="create-role" className="block text-xs font-semibold text-slate-600">
               Role
             </label>
-            <select
+            <Select
               id="create-role"
               className="field mt-1 w-full text-sm"
               value={createForm.role}
@@ -1379,7 +1380,7 @@ export default function UserManagementPage() {
                   {roleLabel(key)}
                 </option>
               ))}
-            </select>
+            </Select>
             {createErrors.role && (
               <p className="mt-1 text-[11px] text-rose-600">{createErrors.role}</p>
             )}
@@ -1925,7 +1926,7 @@ export default function UserManagementPage() {
             <label htmlFor="edit-role" className="block text-xs font-semibold text-slate-600">
               Role
             </label>
-            <select
+            <Select
               id="edit-role"
               className="field mt-1 w-full text-sm"
               value={editForm.role}
@@ -1937,7 +1938,7 @@ export default function UserManagementPage() {
                   {roleLabel(key)}
                 </option>
               ))}
-            </select>
+            </Select>
             {editErrors.role && (
               <p className="mt-1 text-[11px] text-rose-600">{editErrors.role}</p>
             )}

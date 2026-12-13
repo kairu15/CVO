@@ -375,9 +375,15 @@ export function DashboardSidebar({
 
       <div className="cvo-sidebar__footer shrink-0">
         <div className="cvo-sidebar__user">
-          <span className="cvo-sidebar__avatar" aria-hidden="true">
-            {initialsOf(user?.name)}
-          </span>
+          {user?.avatar_url ? (
+            <span className="cvo-sidebar__avatar cvo-sidebar__avatar--photo">
+              <img src={user.avatar_url} alt="" className="cvo-sidebar__avatar-img" />
+            </span>
+          ) : (
+            <span className="cvo-sidebar__avatar" aria-hidden="true">
+              {initialsOf(user?.name)}
+            </span>
+          )}
           <span className="cvo-sidebar__user-copy min-w-0">
             <span className="block truncate text-xs font-semibold text-[var(--sidebar-text-strong)]">
               {user?.name ?? roleLabel(userRole)}

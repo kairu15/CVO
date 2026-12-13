@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { Select } from "../components/Select";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { fieldVisitsApi } from "../api/fieldVisitsApi";
 import { beneficiariesApi } from "../api/beneficiariesApi";
@@ -631,7 +632,7 @@ export default function FieldVisitsPage({ roleKey = "technician" }) {
           onReset={clearFilters}
         >
           <FilterField label="Verification" htmlFor="visit-verification-filter">
-            <select
+            <Select
               id="visit-verification-filter"
               className="field"
               value={verificationFilter}
@@ -645,11 +646,11 @@ export default function FieldVisitsPage({ roleKey = "technician" }) {
               <option value="low_accuracy">Low accuracy</option>
               <option value="no_reference_location">No registered pin</option>
               <option value="no_gps">No GPS</option>
-            </select>
+            </Select>
           </FilterField>
 
           <FilterField label="Visit purpose" htmlFor="visit-purpose-filter">
-            <select
+            <Select
               id="visit-purpose-filter"
               className="field"
               value={purposeFilter}
@@ -662,7 +663,7 @@ export default function FieldVisitsPage({ roleKey = "technician" }) {
                   {purposeLabel(value)}
                 </option>
               ))}
-            </select>
+            </Select>
           </FilterField>
 
           <AdvancedFilters
@@ -695,7 +696,7 @@ export default function FieldVisitsPage({ roleKey = "technician" }) {
           {user?.role === "admin" && (
             <>
               <FilterField label="Technician" htmlFor="visit-technician-filter">
-                <select
+                <Select
                   id="visit-technician-filter"
                   className="field"
                   value={technicianFilter}
@@ -708,11 +709,11 @@ export default function FieldVisitsPage({ roleKey = "technician" }) {
                       {technician.name}
                     </option>
                   ))}
-                </select>
+                </Select>
               </FilterField>
 
               <FilterField label="Barangay" htmlFor="visit-barangay-filter">
-                <select
+                <Select
                   id="visit-barangay-filter"
                   className="field"
                   value={barangayFilter}
@@ -725,7 +726,7 @@ export default function FieldVisitsPage({ roleKey = "technician" }) {
                       {barangay.name}
                     </option>
                   ))}
-                </select>
+                </Select>
               </FilterField>
             </>
           )}

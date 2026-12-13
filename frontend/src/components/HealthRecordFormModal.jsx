@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Select } from "./Select";
 import { healthRecordsApi } from "../api/healthRecordsApi";
 import { getErrorMessage, getFieldErrors } from "../api/client";
 import { enqueue, isNetworkError } from "../lib/offlineQueue";
@@ -362,7 +363,7 @@ export function HealthRecordFormModal({
             >
               Beneficiary
             </label>
-            <select
+            <Select
               id="health-beneficiary"
               className="field mt-1.5"
               value={beneficiaryId}
@@ -378,7 +379,7 @@ export function HealthRecordFormModal({
                   {b.name_of_farmer} — {b.animal_type} ({b.sex}) · {b.address}
                 </option>
               ))}
-            </select>
+            </Select>
             {errors.beneficiary_id && (
               <p className="mt-1.5 text-xs font-medium text-red-600">{errors.beneficiary_id}</p>
             )}
@@ -416,7 +417,7 @@ export function HealthRecordFormModal({
             <label htmlFor="health-outcome" className="block text-sm font-medium text-slate-700">
               Outcome
             </label>
-            <select
+            <Select
               id="health-outcome"
               className="field mt-1.5"
               value={form.outcome}
@@ -429,7 +430,7 @@ export function HealthRecordFormModal({
                   {outcomeLabel(value)}
                 </option>
               ))}
-            </select>
+            </Select>
             <p id="health-outcome-hint" className="mt-1.5 text-xs text-slate-500">
               Leave blank while the case is still open.
             </p>

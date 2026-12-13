@@ -546,6 +546,7 @@ function NotificationPanel({ onNavigate }) {
                 <Link
                   to={alert.link}
                   onClick={(event) => openAlert(event, alert)}
+                  data-sound-hover="notification"
                   className={`flex items-start gap-2.5 rounded-xl px-2 py-2 transition-colors duration-700 ${
                     flashId === alert.id
                       ? "bg-sky-50 dark:bg-sky-100/50"

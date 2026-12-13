@@ -1,11 +1,12 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { Select } from "./Select";
 import { normalizeBarangayName } from "../lib/barangayBoundaries";
 import { Icon } from "./Icons";
 
 /**
  * The shared map's "Find a barangay" control — a type-ahead combobox.
  *
- * Replaces the long native <select>: typing filters the 28 barangays
+ * Replaces the long native <Select>: typing filters the 28 barangays
  * immediately (diacritics-insensitive, so "suba" matches "Suba (Pob.)"),
  * the full keyboard pattern works (↑/↓ move, Enter picks, Home/End jump,
  * Escape closes — and stops there instead of also closing a records panel

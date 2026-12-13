@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Select } from "../components/Select";
 import { Link } from "react-router-dom";
 import { adminApi } from "../api/adminApi";
 import { useAutoRefresh } from "../api/queries";
@@ -408,7 +409,7 @@ export default function TechnicianAssignmentsPage() {
           onReset={clearFilters}
         >
           <FilterField label="Status" htmlFor="technician-status">
-            <select
+            <Select
               id="technician-status"
               className="field"
               value={status}
@@ -423,11 +424,11 @@ export default function TechnicianAssignmentsPage() {
                   {option.label}
                 </option>
               ))}
-            </select>
+            </Select>
           </FilterField>
 
           <FilterField label="Barangay" htmlFor="technician-barangay">
-            <select
+            <Select
               id="technician-barangay"
               className="field"
               value={barangay}
@@ -443,11 +444,11 @@ export default function TechnicianAssignmentsPage() {
                   {name}
                 </option>
               ))}
-            </select>
+            </Select>
           </FilterField>
 
           <FilterField label="Workload" htmlFor="technician-workload">
-            <select
+            <Select
               id="technician-workload"
               className="field"
               value={workload}
@@ -462,7 +463,7 @@ export default function TechnicianAssignmentsPage() {
                   {option.label}
                 </option>
               ))}
-            </select>
+            </Select>
           </FilterField>
 
         </FilterToolbar>
@@ -700,7 +701,7 @@ export default function TechnicianAssignmentsPage() {
         >
           Responsible technician
         </label>
-        <select
+        <Select
           id="assign-technician"
           className="field mt-1.5"
           value={pick}
@@ -712,7 +713,7 @@ export default function TechnicianAssignmentsPage() {
               {technician.name}
             </option>
           ))}
-        </select>
+        </Select>
 
         <div className="mt-5 flex justify-end gap-2">
           <button type="button" className="btn-secondary" onClick={() => setAssignFor(null)}>

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Select } from "./Select";
 import { caseNotesApi } from "../api/caseNotesApi";
 import { getErrorMessage, getFieldErrors } from "../api/client";
 import { enqueue, isNetworkError } from "../lib/offlineQueue";
@@ -340,7 +341,7 @@ export function CaseNoteFormModal({
                   <label htmlFor="case-beneficiary" className="block text-sm font-medium text-slate-700">
                     Beneficiary
                   </label>
-                  <select
+                  <Select
                     id="case-beneficiary"
                     className="field mt-1.5"
                     value={beneficiaryId}
@@ -352,7 +353,7 @@ export function CaseNoteFormModal({
                         {item.name_of_farmer} — {item.animal_type} ({item.sex}) · {item.address}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                   {errors.beneficiary_id && (
                     <p className="mt-1.5 text-xs font-medium text-red-600">
                       {errors.beneficiary_id}
@@ -365,7 +366,7 @@ export function CaseNoteFormModal({
                 <label htmlFor="case-category" className="block text-sm font-medium text-slate-700">
                   Case category
                 </label>
-                <select
+                <Select
                   id="case-category"
                   className="field mt-1.5"
                   value={form.category}
@@ -376,7 +377,7 @@ export function CaseNoteFormModal({
                       {CASE_CATEGORY_LABELS[category] ?? caseCategoryLabel(category)}
                     </option>
                   ))}
-                </select>
+                </Select>
                 {errors.category && (
                   <p className="mt-1.5 text-xs font-medium text-red-600">{errors.category}</p>
                 )}
@@ -386,7 +387,7 @@ export function CaseNoteFormModal({
                 <label htmlFor="case-status" className="block text-sm font-medium text-slate-700">
                   Case status
                 </label>
-                <select
+                <Select
                   id="case-status"
                   className="field mt-1.5"
                   value={form.status}
@@ -397,7 +398,7 @@ export function CaseNoteFormModal({
                       {CASE_STATUS_LABELS[status] ?? caseStatusLabel(status)}
                     </option>
                   ))}
-                </select>
+                </Select>
               </div>
 
               <TextField

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { Select } from "./Select";
 import { Link } from "react-router-dom";
 import { analyticsApi } from "../api/analyticsApi";
 import { getErrorMessage } from "../api/client";
@@ -74,7 +75,7 @@ export function BarangayDispersalWidget({ roleKey }) {
 
       <label className="mt-2 flex items-center gap-1.5 text-xs text-slate-500">
         Metric
-        <select
+        <Select
           value={metric}
           onChange={(event) => setMetric(event.target.value)}
           className="field !w-auto text-xs"
@@ -85,7 +86,7 @@ export function BarangayDispersalWidget({ roleKey }) {
               {option.label}
             </option>
           ))}
-        </select>
+        </Select>
       </label>
 
       <div className="mt-3">

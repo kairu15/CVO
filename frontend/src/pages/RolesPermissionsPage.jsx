@@ -1,4 +1,5 @@
 import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
+import { Select } from "../components/Select";
 import { Link } from "react-router-dom";
 import { adminApi } from "../api/adminApi";
 import { getErrorMessage } from "../api/client";
@@ -543,7 +544,7 @@ export default function RolesPermissionsPage({ roleKey = "admin" }) {
                 }}
               >
                 <FilterField label="Permission group" htmlFor="capability-group">
-                  <select
+                  <Select
                     id="capability-group"
                     className="field"
                     value={groupFilter}
@@ -556,11 +557,11 @@ export default function RolesPermissionsPage({ roleKey = "admin" }) {
                         {group.group}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 </FilterField>
 
                 <FilterField label="Grant state" htmlFor="capability-grant">
-                  <select
+                  <Select
                     id="capability-grant"
                     className="field"
                     value={grantFilter}
@@ -571,7 +572,7 @@ export default function RolesPermissionsPage({ roleKey = "admin" }) {
                     <option value="granted">Granted somewhere</option>
                     <option value="missing">Missing somewhere</option>
                     <option value="different">Role differences</option>
-                  </select>
+                  </Select>
                 </FilterField>
 
               </FilterToolbar>
@@ -644,7 +645,7 @@ export default function RolesPermissionsPage({ roleKey = "admin" }) {
                                 </span>
 
                                 <div className="ml-auto flex flex-wrap items-center gap-1.5">
-                                  <select
+                                  <Select
                                     value={groupActionRole}
                                     onChange={(event) => setGroupActionRole(event.target.value)}
                                     aria-label={`Role for ${group.group} group actions`}
@@ -655,7 +656,7 @@ export default function RolesPermissionsPage({ roleKey = "admin" }) {
                                         {role.short_label ?? role.label}
                                       </option>
                                     ))}
-                                  </select>
+                                  </Select>
                                   <button
                                     type="button"
                                     disabled={saving}

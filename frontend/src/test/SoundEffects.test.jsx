@@ -134,6 +134,70 @@ describe("sound effects", () => {
     expect(soundPackage.press).toHaveBeenCalledTimes(2);
   });
 
+  it("ticks softly when the pointer enters a sidebar control", () => {
+    const sidebar = append('<div class="cvo-sidebar"><a href="#">Monitoring</a></div>');
+    const link = sidebar.querySelector("a");
+
+    // Audio is already unlocked by the earlier tests in this file.
+    pointer(link);
+    soundPackage.press.mockClear();
+    advance();
+
+    fireEvent.pointerOver(link, { pointerType: "mouse", relatedTarget: sidebar });
+    expect(lastPress()[0]).toBe("hi75-soft");
+    expect(lastPress()[1]).toMatchObject({ playbackRate: 1.14 });
+
+    // The account menu's three settings links tick.
+    soundPackage.press.mockClear();
+    advance();
+    const panel = append(
+      '<div id="account-menu-panel"><nav aria-label="Account settings">' +
+        '<a href="#security">Password &amp; security</a></nav>' +
+        '<button type="button">Log out</button></div>',
+    );
+    fireEvent.pointerOver(panel.querySelector("a"), { pointerType: "mouse" });
+    expect(lastPress()[0]).toBe("hi75-soft");
+
+    // The rest of that menu stays quiet.
+    soundPackage.press.mockClear();
+    advance();
+    fireEvent.pointerOver(panel.querySelector("button"), { pointerType: "mouse" });
+    expect(soundPackage.press).not.toHaveBeenCalled();
+
+    // A name in the records tables ticks (Monitoring Records, Beneficiaries).
+    soundPackage.press.mockClear();
+    advance();
+    const table = append(
+      '<table><tbody><tr><td><span data-sound-hover="farmer-name">Maria Santos</span></td></tr></tbody></table>',
+    );
+    fireEvent.pointerOver(table.querySelector("span"), { pointerType: "mouse" });
+    expect(lastPress()[0]).toBe("hi75-soft");
+
+    // Outside those panels there is no hover cue.
+    soundPackage.press.mockClear();
+    advance();
+    const pageButton = append('<button type="button">Save</button>');
+    fireEvent.pointerOver(pageButton, { pointerType: "mouse" });
+    expect(soundPackage.press).not.toHaveBeenCalled();
+  });
+
+  it("gives a search bar a cue but stays silent while typing", () => {
+    const field = append('<input type="search" aria-label="Search records" />');
+
+    pointer(field);
+    expect(lastPress()[0]).toBe("hi75-medium");
+    expect(lastPress()[1]).toMatchObject({ playbackRate: 1.1 });
+
+    advance();
+    soundPackage.press.mockClear();
+
+    // Typing must not tick: no per-keystroke feedback.
+    fireEvent.change(field, { target: { value: "maria" } });
+    fireEvent.keyDown(field, { key: "a" });
+    fireEvent.keyDown(field, { key: "Backspace" });
+    expect(soundPackage.press).not.toHaveBeenCalled();
+  });
+
   it("persists the sound switch and volume", () => {
     render(
       <SoundProvider>

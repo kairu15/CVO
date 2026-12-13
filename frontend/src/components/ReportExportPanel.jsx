@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { Select } from "./Select";
 import { REPORT_TEMPLATES, reportsApi } from "../api/reportsApi";
 import { getErrorMessage } from "../api/client";
 import { useToast } from "../context/ToastContext";
@@ -201,7 +202,7 @@ export function ReportExportPanel({
               <label htmlFor="report-template" className="block text-xs font-semibold text-slate-600">
                 Template
               </label>
-              <select
+              <Select
                 id="report-template"
                 value={template}
                 onChange={(event) => setTemplate(event.target.value)}
@@ -212,7 +213,7 @@ export function ReportExportPanel({
                     {option.label}
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
           )}
 

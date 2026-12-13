@@ -1,4 +1,5 @@
 import { Icon } from "./Icons";
+import { Select } from "./Select";
 
 /**
  * The shared list footer: "Showing X of Y <noun>" on the left, and
@@ -51,7 +52,8 @@ export function PaginationFooter({
         {pageSizeOptions?.length > 0 && onPageSizeChange && (
           <label className="flex items-center gap-1.5">
             <span className="sr-only">Rows per page</span>
-            <select
+            <Select
+              wrapperClassName="cvo-select--auto"
               className="min-h-9 rounded-pill border border-[var(--hr-line)] bg-white px-2.5 py-1.5 text-xs font-medium text-[var(--hr-muted)] dark:bg-transparent"
               value={pageSize ?? pageSizeOptions[0]}
               onChange={(event) => onPageSizeChange(Number(event.target.value))}
@@ -62,7 +64,7 @@ export function PaginationFooter({
                   {size} / page
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
         )}
         <button

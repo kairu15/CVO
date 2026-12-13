@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Modal } from "./Modal";
+import { Select } from "./Select";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { InlineAlert } from "./InlineAlert";
 import { TextField } from "./TextField";
@@ -705,7 +706,7 @@ export function DispersalDialog({
                 />
 
                 <div className="mt-2 flex flex-wrap items-center gap-2">
-                  <select
+                  <Select
                     id="dispersal-target"
                     className={`field w-full sm:w-80 ${formErrors.to_beneficiary_id ? "field-invalid" : ""}`}
                     value={targetId}
@@ -718,7 +719,7 @@ export function DispersalDialog({
                         {row.name_of_farmer} — {row.address}
                       </option>
                     ))}
-                  </select>
+                  </Select>
 
                   <button
                     type="button"
@@ -766,7 +767,7 @@ export function DispersalDialog({
                       <label htmlFor="new-beneficiary-address" className="block text-sm font-medium text-slate-700">
                         Barangay
                       </label>
-                      <select
+                      <Select
                         id="new-beneficiary-address"
                         className="field mt-1.5"
                         value={newBeneficiary.address}
@@ -780,7 +781,7 @@ export function DispersalDialog({
                             {barangay.name}
                           </option>
                         ))}
-                      </select>
+                      </Select>
                       {newBeneficiaryErrors.address && (
                         <p className="mt-1.5 text-xs font-medium text-red-600">
                           {newBeneficiaryErrors.address}
@@ -810,7 +811,7 @@ export function DispersalDialog({
                         <label htmlFor="new-beneficiary-sex" className="text-sm font-medium text-slate-700">
                           Sex
                         </label>
-                        <select
+                        <Select
                           id="new-beneficiary-sex"
                           className="field w-24"
                           value={newBeneficiary.sex}
@@ -820,7 +821,7 @@ export function DispersalDialog({
                         >
                           <option value="F">Female</option>
                           <option value="M">Male</option>
-                        </select>
+                        </Select>
                       </div>
 
                       <button
@@ -900,7 +901,7 @@ export function DispersalDialog({
                   <label htmlFor="dispersal-sex" className="block text-sm font-medium text-slate-700">
                     Sex
                   </label>
-                  <select
+                  <Select
                     id="dispersal-sex"
                     className="field mt-1.5"
                     value={form.sex}
@@ -908,7 +909,7 @@ export function DispersalDialog({
                   >
                     <option value="F">Female</option>
                     <option value="M">Male</option>
-                  </select>
+                  </Select>
                 </div>
               </div>
             )}

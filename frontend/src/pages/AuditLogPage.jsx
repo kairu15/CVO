@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { Select } from "../components/Select";
 import { useSearchParams } from "react-router-dom";
 import { auditApi } from "../api/auditApi";
 import { getErrorMessage } from "../api/client";
@@ -447,7 +448,7 @@ export default function AuditLogPage() {
         {/* Server-side filters — each control maps to one query parameter. */}
         <FilterToolbar className="mt-3" collapsible onReset={clearAll} title="Filters">
           <Filter label="User">
-            <select
+            <Select
               className="field w-full"
               value={filters.actor_id}
               onChange={(event) => setFilter("actor_id", event.target.value)}
@@ -458,11 +459,11 @@ export default function AuditLogPage() {
                   {actor.name}
                 </option>
               ))}
-            </select>
+            </Select>
           </Filter>
 
           <Filter label="Role at the time">
-            <select
+            <Select
               className="field w-full"
               value={filters.actor_role}
               onChange={(event) => setFilter("actor_role", event.target.value)}
@@ -479,11 +480,11 @@ export default function AuditLogPage() {
                   {role.label}
                 </option>
               ))}
-            </select>
+            </Select>
           </Filter>
 
           <Filter label="Status">
-            <select
+            <Select
               className="field w-full"
               value={filters.status}
               onChange={(event) => setFilter("status", event.target.value)}
@@ -501,11 +502,11 @@ export default function AuditLogPage() {
                   {status.label}
                 </option>
               ))}
-            </select>
+            </Select>
           </Filter>
 
           <Filter label="Module">
-            <select
+            <Select
               className="field w-full"
               value={filters.module}
               onChange={(event) => setFilter("module", event.target.value)}
@@ -516,11 +517,11 @@ export default function AuditLogPage() {
                   {module.label}
                 </option>
               ))}
-            </select>
+            </Select>
           </Filter>
 
           <Filter label="Action">
-            <select
+            <Select
               className="field w-full"
               value={filters.action}
               onChange={(event) => setFilter("action", event.target.value)}
@@ -531,11 +532,11 @@ export default function AuditLogPage() {
                   {labelForAction(action)}
                 </option>
               ))}
-            </select>
+            </Select>
           </Filter>
 
           <Filter label="Entity type">
-            <select
+            <Select
               className="field w-full"
               value={filters.target_type}
               onChange={(event) => setFilter("target_type", event.target.value)}
@@ -546,7 +547,7 @@ export default function AuditLogPage() {
                   {labelForEntity(type)}
                 </option>
               ))}
-            </select>
+            </Select>
           </Filter>
 
           <Filter label="IP address">

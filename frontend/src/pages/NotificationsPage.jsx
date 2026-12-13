@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Select } from "../components/Select";
 import { Link, useNavigate } from "react-router-dom";
 import { notificationsApi } from "../api/notificationsApi";
 import { useInvalidate, useNotificationsFeed } from "../api/queries";
@@ -469,7 +470,7 @@ export default function NotificationsPage({ roleKey = "admin" }) {
           onReset={clearFilters}
         >
           <FilterField label="Status" htmlFor="notification-status">
-            <select
+            <Select
               id="notification-status"
               value={status}
               onChange={(event) => setStatus(event.target.value)}
@@ -483,11 +484,11 @@ export default function NotificationsPage({ roleKey = "admin" }) {
                     : option.label}
                 </option>
               ))}
-            </select>
+            </Select>
           </FilterField>
 
           <FilterField label="Priority" htmlFor="notification-priority">
-            <select
+            <Select
               id="notification-priority"
               value={priority}
               onChange={(event) => setPriority(event.target.value)}
@@ -500,7 +501,7 @@ export default function NotificationsPage({ roleKey = "admin" }) {
                   {label}
                 </option>
               ))}
-            </select>
+            </Select>
           </FilterField>
 
           <FilterField label="From" htmlFor="notification-from">
@@ -636,6 +637,7 @@ export default function NotificationsPage({ roleKey = "admin" }) {
                     return (
                       <li
                         key={alert.id}
+                        data-sound-hover="notification"
                         className={`flex flex-wrap items-start gap-3 px-4 py-3.5 transition-colors duration-700 ${
                           flashId === alert.id
                             ? "bg-sky-50 dark:bg-sky-100/50"

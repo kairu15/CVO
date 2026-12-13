@@ -74,9 +74,14 @@
 .session-loader__logo {
   position: relative;
   z-index: 1;
-  width: 46px;
-  height: 46px;
+  width: 52px;
+  height: 52px;
+  padding: 3px;
   border-radius: 9999px;
+  background: #fff;
+  box-shadow:
+    0 4px 14px rgb(0 0 0 / 0.28),
+    0 0 0 1px rgb(0 0 0 / 0.06);
   object-fit: contain;
   animation: session-logo-pulse 2s ease-in-out infinite;
 }

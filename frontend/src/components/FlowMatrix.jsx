@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { Select } from "./Select";
 
 /**
  * The flow matrix: a barangay × barangay heat table with exact counts —
@@ -162,7 +163,7 @@ export function FlowMatrix({ barangays = [], flows = [] }) {
           <h4 className="font-display text-sm font-semibold text-slate-900">Top flows</h4>
           <label className="flex items-center gap-1.5 text-xs text-slate-500">
             Sort by
-            <select
+            <Select
               value={sort}
               onChange={(event) => setSort(event.target.value)}
               className="field !w-auto text-xs"
@@ -173,7 +174,7 @@ export function FlowMatrix({ barangays = [], flows = [] }) {
                   {key === "count" ? "Count" : key === "origin" ? "Origin" : "Destination"}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
         </div>
 

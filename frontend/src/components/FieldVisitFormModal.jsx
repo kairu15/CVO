@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Select } from "./Select";
 import { fieldVisitsApi } from "../api/fieldVisitsApi";
 import { beneficiariesApi } from "../api/beneficiariesApi";
 import { useDebouncedValue } from "../hooks/useDebouncedValue";
@@ -560,7 +561,7 @@ export function FieldVisitFormModal({
             <label htmlFor="visit-beneficiary" className="mt-3 block text-sm font-medium text-slate-700">
               Beneficiary visited
             </label>
-            <select
+            <Select
               id="visit-beneficiary"
               className="field mt-1.5"
               value={beneficiaryId}
@@ -580,7 +581,7 @@ export function FieldVisitFormModal({
                     .join(" · ")}
                 </option>
               ))}
-            </select>
+            </Select>
             {errors.beneficiary_id && (
               <p className="mt-1.5 text-xs font-medium text-red-600">{errors.beneficiary_id}</p>
             )}
@@ -601,7 +602,7 @@ export function FieldVisitFormModal({
             <label htmlFor="visit-purpose" className="block text-sm font-medium text-slate-700">
               Purpose
             </label>
-            <select
+            <Select
               id="visit-purpose"
               className="field mt-1.5"
               value={form.purpose}
@@ -613,7 +614,7 @@ export function FieldVisitFormModal({
                   {purposeLabel(value)}
                 </option>
               ))}
-            </select>
+            </Select>
             {errors.purpose && (
               <p className="mt-1.5 text-xs font-medium text-red-600">{errors.purpose}</p>
             )}

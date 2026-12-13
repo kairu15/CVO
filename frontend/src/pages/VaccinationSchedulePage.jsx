@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { Select } from "../components/Select";
 import { Link, useSearchParams } from "react-router-dom";
 import { vaccinationApi } from "../api/vaccinationApi";
 import { useAutoRefresh } from "../api/queries";
@@ -776,7 +777,7 @@ export default function VaccinationSchedulePage({ roleKey = "technician" }) {
           onReset={clearFilters}
         >
           <FilterField label="Status" htmlFor="vaccine-status">
-            <select
+            <Select
               id="vaccine-status"
               className="field"
               value={statusFilter}
@@ -790,11 +791,11 @@ export default function VaccinationSchedulePage({ roleKey = "technician" }) {
                   {status.label}
                 </option>
               ))}
-            </select>
+            </Select>
           </FilterField>
 
           <FilterField label="Barangay" htmlFor="vaccine-barangay">
-            <select
+            <Select
               id="vaccine-barangay"
               className="field"
               value={barangayFilter}
@@ -806,11 +807,11 @@ export default function VaccinationSchedulePage({ roleKey = "technician" }) {
                   {barangay.name}
                 </option>
               ))}
-            </select>
+            </Select>
           </FilterField>
 
           <FilterField label="Sort" htmlFor="vaccine-sort">
-            <select
+            <Select
               id="vaccine-sort"
               className="field"
               value={`${sort}:${direction}`}
@@ -825,7 +826,7 @@ export default function VaccinationSchedulePage({ roleKey = "technician" }) {
               <option value="name:desc">Farmer Z–A</option>
               <option value="last_vaccination:desc">Recently vaccinated</option>
               <option value="barangay:asc">Barangay A–Z</option>
-            </select>
+            </Select>
           </FilterField>
 
         </FilterToolbar>

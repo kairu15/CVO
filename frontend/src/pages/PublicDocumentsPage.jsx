@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Select } from "../components/Select";
 import { getErrorMessage, getFieldErrors } from "../api/client";
 import { documentsApi } from "../api/documentsApi";
 import { publicDocumentsApi } from "../api/publicDocumentsApi";
@@ -269,7 +270,7 @@ export default function PublicDocumentsPage() {
             className="w-full sm:w-72"
           />
 
-          <select
+          <Select
             value={category}
             onChange={(event) => setCategory(event.target.value)}
             className="field w-full sm:w-44"
@@ -281,7 +282,7 @@ export default function PublicDocumentsPage() {
                 {item.label}
               </option>
             ))}
-          </select>
+          </Select>
 
           <div
             className="inline-flex rounded-pill border border-slate-200 bg-slate-50 p-1"
@@ -470,7 +471,7 @@ export default function PublicDocumentsPage() {
             >
               Category
             </label>
-            <select
+            <Select
               id="document-category"
               className="field mt-1.5"
               value={form.category}
@@ -481,7 +482,7 @@ export default function PublicDocumentsPage() {
                   {item.label}
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
 
           <div>
@@ -586,7 +587,7 @@ export default function PublicDocumentsPage() {
               >
                 Category
               </label>
-              <select
+              <Select
                 id="edit-document-category"
                 className="field mt-1.5"
                 value={editForm.category}
@@ -599,7 +600,7 @@ export default function PublicDocumentsPage() {
                     {item.label}
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
 
             <label className="flex items-center gap-2.5 rounded-xl border border-[var(--hr-line)] p-4 text-sm text-slate-700 dark:border-slate-200/70 dark:text-slate-600">

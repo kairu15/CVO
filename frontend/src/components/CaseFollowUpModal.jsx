@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Select } from "./Select";
 import { caseNotesApi } from "../api/caseNotesApi";
 import { getErrorMessage, getFieldErrors } from "../api/client";
 import { useToast } from "../context/ToastContext";
@@ -235,7 +236,7 @@ export function CaseFollowUpModal({ open, caseDetail, onClose, onSaved }) {
                 <label htmlFor="update-status" className="block text-sm font-medium text-slate-700">
                   Case status
                 </label>
-                <select
+                <Select
                   id="update-status"
                   className="field mt-1.5"
                   value={form.status}
@@ -245,7 +246,7 @@ export function CaseFollowUpModal({ open, caseDetail, onClose, onSaved }) {
                   <option value="open">Open</option>
                   <option value="observation">Under observation</option>
                   <option value="resolved">Resolved</option>
-                </select>
+                </Select>
                 {errors.status && (
                   <p className="mt-1.5 text-xs font-medium text-red-600">{errors.status}</p>
                 )}
@@ -267,7 +268,7 @@ export function CaseFollowUpModal({ open, caseDetail, onClose, onSaved }) {
                 <label htmlFor="update-health-record" className="block text-sm font-medium text-slate-700">
                   Link a health examination
                 </label>
-                <select
+                <Select
                   id="update-health-record"
                   className="field mt-1.5"
                   value={form.health_record_id}
@@ -279,7 +280,7 @@ export function CaseFollowUpModal({ open, caseDetail, onClose, onSaved }) {
                       {formatCaseDate(record.date_recorded)} — {record.diagnosis}
                     </option>
                   ))}
-                </select>
+                </Select>
                 {errors.health_record_id && (
                   <p className="mt-1.5 text-xs font-medium text-red-600">
                     {errors.health_record_id}
@@ -291,7 +292,7 @@ export function CaseFollowUpModal({ open, caseDetail, onClose, onSaved }) {
                 <label htmlFor="update-field-visit" className="block text-sm font-medium text-slate-700">
                   Link a field visit
                 </label>
-                <select
+                <Select
                   id="update-field-visit"
                   className="field mt-1.5"
                   value={form.field_visit_id}
@@ -303,7 +304,7 @@ export function CaseFollowUpModal({ open, caseDetail, onClose, onSaved }) {
                       {formatCaseDate(visit.visited_on)} — {visit.purpose?.replace("-", " ")}
                     </option>
                   ))}
-                </select>
+                </Select>
                 {errors.field_visit_id && (
                   <p className="mt-1.5 text-xs font-medium text-red-600">{errors.field_visit_id}</p>
                 )}

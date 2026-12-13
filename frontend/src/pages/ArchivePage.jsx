@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Select } from "../components/Select";
 import { useQueryClient } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -498,7 +499,7 @@ export default function ArchivePage() {
             title={t("archive.filters")}
           >
             <FilterField label={t("archive.barangay")} htmlFor="archive-barangay">
-              <select
+              <Select
                 id="archive-barangay"
                 className="field"
                 value={barangayFilter}
@@ -510,7 +511,7 @@ export default function ArchivePage() {
                     {barangay.name}
                   </option>
                 ))}
-              </select>
+              </Select>
             </FilterField>
 
             <FilterField label={t("archive.deletedFrom")} htmlFor="archive-from">
@@ -536,7 +537,7 @@ export default function ArchivePage() {
             </FilterField>
 
             <FilterField label={t("archive.sort")} htmlFor="archive-sort">
-              <select
+              <Select
                 id="archive-sort"
                 className="field"
                 value={sort}
@@ -544,7 +545,7 @@ export default function ArchivePage() {
               >
                 <option value="newest">{t("archive.sortNewest")}</option>
                 <option value="oldest">{t("archive.sortOldest")}</option>
-              </select>
+              </Select>
             </FilterField>
           </FilterToolbar>
         </div>

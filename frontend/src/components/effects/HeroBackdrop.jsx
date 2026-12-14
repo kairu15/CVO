@@ -1,9 +1,9 @@
 import { Suspense, lazy, useEffect, useState } from "react";
 
-// MicroSlats pulls in `ogl` and a set of GLSL programs. Loading it on demand
+// PatternWaves pulls in `ogl` and a set of GLSL programs. Loading it on demand
 // keeps that weight out of the landing page's initial bundle and means the
 // effect is never instantiated on a device that cannot render it.
-const MicroSlats = lazy(() => import("./MicroSlats"));
+const PatternWaves = lazy(() => import("./PatternWaves"));
 
 /** WebGL2 probe — the component itself requires a WebGL2 context. */
 function supportsWebGl2() {
@@ -28,14 +28,14 @@ function supportsWebGl2() {
  * The hero's animated backdrop.
  *
  * The visual always has a static navy/teal gradient underneath, so the hero
- * is complete before (and without) WebGL. MicroSlats is layered on top only
+ * is complete before (and without) WebGL. PatternWaves is layered on top only
  * when:
  *   - the browser has WebGL2,
  *   - the visitor has not asked for reduced motion.
  *
- * Phones and touch devices get a calmer configuration (larger slats, slower
- * movement, no cursor fluid) to protect frame rate and battery. The wrapper is
- * pointer-events-none, so it can never intercept a button or link; MicroSlats
+ * Phones and touch devices get a calmer configuration (larger spacing, slower
+ * movement, no cursor ripple) to protect frame rate and battery. The wrapper is
+ * pointer-events-none, so it can never intercept a button or link; PatternWaves
  * listens on `window`, so its cursor interaction still works.
  */
 export function HeroBackdrop({ className = "", fixed = false }) {
@@ -74,24 +74,20 @@ export function HeroBackdrop({ className = "", fixed = false }) {
 
       {mode !== "static" && (
         <Suspense fallback={null}>
-          <MicroSlats
+          <PatternWaves
             className="absolute inset-0 h-full w-full"
-            preset="tide"
-            color="#4e8a6b"
-            glintColor="#cde0d5"
-            backgroundColor="#0c141e"
-            slatWidth={mode === "calm" ? 14 : 10}
-            slatHeight={mode === "calm" ? 30 : 25}
-            gap={mode === "calm" ? 4 : 3}
-            roundness={0.75}
+            preset="silk"
+            color="#7cb99a"
+            backgroundColor="transparent"
+            fade="edges"
+            fadeSize={0.6}
+            spacing={mode === "calm" ? 13 : 9}
+            speed={mode === "calm" ? 0.22 : 0.35}
+            scale={1.1}
             interactive={mode === "full"}
-            cursorStrength={0.55}
-            cursorSize={38}
-            swirl={0.25}
-            trail={1.4}
-            lean={0.12}
+            cursorSize={50}
+            cursorStrength={0.6}
             intro
-            introDuration={1.8}
           />
         </Suspense>
       )}

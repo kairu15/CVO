@@ -1,0 +1,848 @@
+/* ============================================================================
+   Liquid auth card — login page only.
+   Every colour, radius and font family is a variable on .liquid-auth.
+   ========================================================================== */
+.liquid-auth {
+  --la-green: #2f6b4a;
+  --la-green-deep: #24573b;
+  --la-green-card: #3d7a56;
+  --la-panel: #f5faf6;
+  --la-text: #eef7f1;
+  --la-muted: #b8d4c4;
+  --la-input: #25593d;
+  --la-input-border: rgba(170, 224, 192, 0.38);
+  --la-mint: #bff3d4;
+  --la-mint-ink: #103b27;
+  --la-link: #c7e8d5;
+  --la-danger: #ffd6d1;
+  --la-radius-card: 20px;
+  --la-radius-pill: 999px;
+  /* Same stack as the public pages: Poppins for headings, Inter for text. */
+  --la-font-display: "Poppins", "Inter", system-ui, -apple-system, "Segoe UI",
+    Roboto, sans-serif;
+  --la-font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  position: relative;
+  display: grid;
+  min-height: 100vh;
+  min-height: 100dvh;
+  place-items: center;
+  /* Native controls (the remember-me box) follow the dark card. */
+  color-scheme: dark;
+  padding: clamp(12px, 3vw, 36px);
+  font-family: var(--la-font-sans);
+  color: var(--la-text);
+  background:
+    radial-gradient(90% 70% at 14% 4%, rgba(126, 190, 156, 0.4) 0%, rgba(126, 190, 156, 0) 58%),
+    radial-gradient(90% 80% at 90% 100%, rgba(14, 44, 30, 0.5) 0%, rgba(14, 44, 30, 0) 60%),
+    linear-gradient(165deg, #357653 0%, #2c6145 55%, #1f4a34 100%);
+}
+
+/* Landing-page pattern behind the card, over the gradient. */
+.liquid-auth__bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.liquid-auth :focus-visible {
+  outline: 2px solid var(--la-mint);
+  outline-offset: 2px;
+}
+
+/* ------------------------------------------------------------------ card */
+.liquid-card {
+  position: relative;
+  z-index: 1;
+  isolation: isolate;
+  overflow: hidden;
+  width: min(1060px, 100%);
+  height: min(620px, calc(100dvh - 2 * clamp(12px, 3vw, 36px)));
+  min-height: 520px;
+  border-radius: var(--la-radius-card);
+  background:
+    radial-gradient(140% 120% at 84% -12%, rgba(136, 199, 163, 0.34) 0%, rgba(136, 199, 163, 0) 70%),
+    linear-gradient(158deg, #458360 0%, #39704f 52%, #275840 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 26px 70px -24px rgba(0, 0, 0, 0.4),
+    0 40px 90px -50px rgba(0, 0, 0, 0.8);
+}
+
+/* Faint darker circles in two corners: depth without a border. */
+.liquid-card::before,
+.liquid-card::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  width: 340px;
+  height: 340px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(18, 49, 33, 0.55), rgba(18, 49, 33, 0));
+  filter: blur(8px);
+  pointer-events: none;
+}
+
+.liquid-card::before {
+  top: -150px;
+  right: -90px;
+}
+
+.liquid-card::after {
+  bottom: -170px;
+  left: -110px;
+  width: 380px;
+  height: 380px;
+}
+
+/* ----------------------------------------------------------------- panel */
+.liquid-panel {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: var(--la-panel);
+  /* Replaced with the measured shape on mount and on every animation frame. */
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+  will-change: clip-path;
+  transition:
+    opacity 220ms ease,
+    backdrop-filter 260ms ease;
+}
+
+.liquid-panel[data-frosted="true"] {
+  opacity: 0.74;
+  -webkit-backdrop-filter: blur(12px) saturate(115%);
+  backdrop-filter: blur(12px) saturate(115%);
+}
+
+.liquid-panel__inner {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transition:
+    opacity 240ms ease,
+    transform 520ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.liquid-panel[data-busy="true"] .liquid-panel__inner {
+  opacity: 0;
+  transform: scale(0.96);
+}
+
+.liquid-panel__body {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 57%;
+  /* A wider start on the left keeps the copy clear of the wavy edge, on the
+     login side and the forgot-password side alike. */
+  padding: clamp(20px, 2.4vw, 30px);
+  padding-left: clamp(40px, 3.6vw, 54px);
+  overflow: hidden;
+}
+
+.liquid-panel[data-side="right"] .liquid-panel__body {
+  right: 0;
+  left: auto;
+}
+
+/* --- desktop: the informational side ----------------------------------- */
+.liquid-panel__story {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  height: 100%;
+  min-height: 0;
+}
+
+/* The headline, lead and the three rows share the free height evenly: they
+   sit centred between the brand at the top and the footer at the bottom, so
+   the panel has no large empty patch. */
+.liquid-panel__main {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 0;
+}
+
+/* The three rows take the free height, so their spacing grows with the panel
+   instead of leaving one empty block above the footer. */
+.liquid-panel__main .liquid-panel__points {
+  flex: 1 1 auto;
+  justify-content: space-evenly;
+  gap: 12px;
+}
+
+/* The illustration hero is the phone layout only. */
+.liquid-panel__hero {
+  display: none;
+}
+
+.liquid-panel__brand-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.liquid-panel__logo {
+  width: 40px;
+  height: 40px;
+  padding: 3px;
+  border-radius: 50%;
+  background: #fff;
+  object-fit: contain;
+  box-shadow:
+    0 0 0 1px rgba(47, 107, 74, 0.08),
+    0 8px 18px -12px rgba(16, 59, 39, 0.65);
+}
+
+.liquid-panel__brand-text {
+  min-width: 0;
+}
+
+.liquid-panel__name {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: #245c3e;
+}
+
+.liquid-panel__office {
+  margin: 0;
+  font-size: 13px;
+  color: #5f8570;
+}
+
+.liquid-panel__pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  padding: 5px 10px;
+  border: 1px solid rgba(47, 107, 74, 0.24);
+  border-radius: 999px;
+  background: rgba(47, 107, 74, 0.06);
+  color: #2f6b4a;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.liquid-panel__headline {
+  margin: 2px 0 0;
+  font-family: var(--la-font-display);
+  font-size: clamp(1.5rem, 2vw, 1.8rem);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: #1f4a33;
+}
+
+.liquid-panel__lead {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.55;
+  color: #557a64;
+}
+
+.liquid-panel__points {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 2px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.liquid-panel__point {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 10px 0;
+}
+
+.liquid-panel__point-icon {
+  display: grid;
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border-radius: 10px;
+  background: rgba(47, 107, 74, 0.1);
+  color: #2f6b4a;
+}
+
+.liquid-panel__point-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.liquid-panel__point-title {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: #245c3e;
+}
+
+.liquid-panel__point-body {
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: #5f8570;
+}
+
+.liquid-panel__foot {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid rgba(47, 107, 74, 0.14);
+}
+
+.liquid-panel__foot p {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: #5f8570;
+}
+
+.liquid-panel__foot p:first-child {
+  font-weight: 600;
+  color: #2f6b4a;
+}
+
+/* ----------------------------------------------------------------- forms */
+.liquid-forms {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+
+.liquid-forms[data-busy="true"] {
+  pointer-events: none;
+}
+
+.liquid-forms__slot {
+  --lx: 14px;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 43%;
+  padding: clamp(22px, 3.2vw, 42px);
+}
+
+.liquid-forms__slot[data-side="right"] {
+  right: 0;
+  --lx: 14px;
+}
+
+.liquid-forms__slot[data-side="left"] {
+  left: 0;
+  --lx: -14px;
+}
+
+.liquid-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+  max-width: 322px;
+  animation: liquid-form-in 420ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+.liquid-form[data-leaving="true"] {
+  animation: liquid-form-out 200ms ease-in both;
+}
+
+.liquid-form__title {
+  margin: 0;
+  font-family: var(--la-font-display);
+  font-size: clamp(2rem, 2.6vw, 2.4rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+  color: var(--la-text);
+}
+
+.liquid-form__sub {
+  margin: -8px 0 2px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--la-muted);
+}
+
+.liquid-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.liquid-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--la-muted);
+}
+
+.liquid-input {
+  width: 100%;
+  height: 48px;
+  padding: 0 18px;
+  border: 1px solid var(--la-input-border);
+  border-radius: var(--la-radius-pill);
+  background: var(--la-input);
+  color: var(--la-text);
+  font-family: inherit;
+  font-size: 14.5px;
+  outline: none;
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.liquid-input::placeholder {
+  color: rgba(238, 247, 241, 0.42);
+}
+
+.liquid-input:focus {
+  border-color: var(--la-mint);
+  box-shadow: 0 0 0 3px rgba(191, 243, 212, 0.18);
+}
+
+.liquid-input[aria-invalid="true"] {
+  border-color: #ffb4a8;
+}
+
+.liquid-input-wrap {
+  position: relative;
+}
+
+.liquid-input--password {
+  padding-right: 46px;
+}
+
+.liquid-eye {
+  position: absolute;
+  top: 50%;
+  right: 7px;
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  transform: translateY(-50%);
+  border-radius: 50%;
+  color: var(--la-muted);
+  transition:
+    color 150ms ease,
+    background-color 150ms ease;
+}
+
+.liquid-eye:hover {
+  color: var(--la-text);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.liquid-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  font-size: 13px;
+  color: var(--la-muted);
+  cursor: pointer;
+}
+
+/* Drawn here rather than left to the browser: the native box reads as a
+   muddy square against the dark green. */
+.liquid-check input {
+  display: grid;
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  place-items: center;
+  appearance: none;
+  border: 1px solid var(--la-input-border);
+  border-radius: 4px;
+  background: var(--la-input);
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+
+.liquid-check input:checked {
+  border-color: var(--la-mint);
+  background: var(--la-mint);
+}
+
+.liquid-check input:checked::after {
+  content: "";
+  width: 8px;
+  height: 4px;
+  transform: translateY(-1px) rotate(-45deg);
+  border-bottom: 2px solid var(--la-mint-ink);
+  border-left: 2px solid var(--la-mint-ink);
+}
+
+.liquid-note {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--la-muted);
+}
+
+.liquid-error {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--la-danger);
+}
+
+.liquid-alert {
+  margin: 0;
+  padding: 9px 13px;
+  border: 1px solid rgba(255, 196, 150, 0.35);
+  border-radius: 12px;
+  background: rgba(255, 176, 120, 0.12);
+  color: #ffe6cf;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.liquid-alert--info {
+  border-color: rgba(191, 243, 212, 0.3);
+  background: rgba(191, 243, 212, 0.1);
+  color: #dcf7e7;
+}
+
+.liquid-alert--success {
+  border-color: rgba(191, 243, 212, 0.42);
+  background: rgba(191, 243, 212, 0.14);
+  color: #e8fff1;
+}
+
+.liquid-submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 48px;
+  margin-top: 2px;
+  border: 0;
+  border-radius: var(--la-radius-pill);
+  background: var(--la-mint);
+  color: var(--la-mint-ink);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    filter 150ms ease,
+    transform 120ms ease,
+    opacity 150ms ease;
+}
+
+.liquid-submit:hover:not(:disabled) {
+  filter: brightness(1.05);
+}
+
+.liquid-submit:active:not(:disabled) {
+  transform: scale(0.99);
+}
+
+.liquid-submit:disabled {
+  opacity: 0.65;
+  cursor: progress;
+}
+
+.liquid-links {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: -2px;
+}
+
+.liquid-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--la-link);
+  font-family: inherit;
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: rgba(199, 232, 213, 0.45);
+  cursor: pointer;
+  transition: color 150ms ease;
+}
+
+.liquid-link:hover:not(:disabled) {
+  color: #eafff2;
+}
+
+.liquid-link:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.liquid-form__foot {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: rgba(238, 247, 241, 0.42);
+}
+
+.liquid-form__foot a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* Back to the public site. A dark pill so it reads over the green side and
+   over the off-white panel alike. */
+.liquid-back {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: var(--la-radius-pill);
+  background: rgba(18, 49, 33, 0.55);
+  color: #eaf6ee;
+  font-size: 11px;
+  font-weight: 600;
+  text-decoration: none;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+.liquid-back:hover {
+  background: rgba(18, 49, 33, 0.78);
+  color: #fff;
+}
+
+/* Aim the small dev-only note at the card, not the page. */
+.liquid-auth__dev {
+  margin: 12px 0 0;
+  font-size: 11px;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+@keyframes liquid-form-in {
+  from {
+    opacity: 0;
+    transform: translateX(var(--lx, 14px));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes liquid-form-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translateX(var(--lx, 14px));
+  }
+}
+
+@keyframes liquid-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ------------------------------------------------------ stacked (phones) */
+@media (max-width: 860px) {
+  /* Shorter card: the copy and the forms fill it, so no large empty band is
+     left over on taller phones. */
+  .liquid-card {
+    height: min(700px, calc(100dvh - 24px));
+    /* Short phones scroll the page a little instead of cutting the form. */
+    min-height: 660px;
+  }
+
+  .liquid-panel__body {
+    top: auto;
+    bottom: 0;
+    width: 100%;
+    height: 42%;
+    padding: 18px 22px;
+  }
+
+  .liquid-panel[data-side="top"] .liquid-panel__body {
+    top: 0;
+    bottom: auto;
+    height: 42%;
+    /* Keeps the centred text clear of the wave along the panel's lower edge. */
+    padding-bottom: 30px;
+  }
+
+  .liquid-panel[data-side="bottom"] .liquid-panel__body {
+    top: auto;
+    bottom: 0;
+    height: 38%;
+    padding-top: 30px;
+  }
+
+  /* Phones get the compact brand and the centred headline, not the long copy. */
+  .liquid-panel__story {
+    display: none;
+  }
+
+  .liquid-panel__hero {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    height: 100%;
+    min-height: 0;
+  }
+
+  /* Natural spacing under the brand row; no extra gap is pushed into the
+     copy block. */
+  .liquid-panel__hero-copy {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    justify-content: flex-start;
+    min-height: 0;
+    text-align: center;
+  }
+
+  .liquid-panel__hero-title {
+    margin: 0;
+    font-family: var(--la-font-display);
+    font-size: 1.35rem;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    color: #1f4a33;
+  }
+
+  .liquid-panel__hero-lead {
+    margin: 8px 0 0;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #557a64;
+  }
+
+  /* The tiny legal line would push the form into a scroll on a phone. */
+  .liquid-form__foot {
+    display: none;
+  }
+
+  .liquid-forms__slot {
+    top: auto;
+    bottom: 0;
+    align-items: flex-start;
+    width: 100%;
+    height: 58%;
+    /* Extra space on the panel side clears the wave at the boundary. */
+    padding: 26px 22px 18px;
+    overflow-y: auto;
+  }
+
+  .liquid-forms__slot[data-side="top"] {
+    top: 0;
+    bottom: auto;
+    /* A short form (forgot password) sits centred, not pushed to the wave. */
+    align-items: center;
+    padding: 18px 22px 26px;
+  }
+
+  .liquid-form {
+    max-width: 360px;
+    gap: 11px;
+  }
+
+  .liquid-form__title {
+    font-size: 1.7rem;
+  }
+}
+
+/* Very narrow phones (about 320 px): smaller type so the panel copy keeps
+   clear of the back link and of the wavy edge. */
+@media (max-width: 359px) {
+  .liquid-panel__brand-row {
+    padding-right: 96px;
+  }
+
+  .liquid-panel__name {
+    font-size: 12.5px;
+  }
+
+  .liquid-panel__office {
+    font-size: 11.5px;
+  }
+
+  /* Keep the back link clear of the brand text at this width. */
+  .liquid-back {
+    padding: 6px 10px;
+    font-size: 10px;
+  }
+
+  .liquid-panel__hero {
+    gap: 8px;
+  }
+
+  .liquid-panel__hero-title {
+    font-size: 1.15rem;
+  }
+
+  .liquid-panel__hero-lead {
+    margin-top: 4px;
+    font-size: 12.5px;
+  }
+
+  .liquid-panel[data-side="top"] .liquid-panel__body,
+  .liquid-panel[data-side="bottom"] .liquid-panel__body {
+    padding-bottom: 28px;
+  }
+}
+
+/* --------------------------------------------------------- less motion */
+@media (prefers-reduced-motion: reduce) {
+  .liquid-form {
+    animation: liquid-fade-in 220ms ease both;
+  }
+
+  .liquid-form[data-leaving="true"] {
+    animation: liquid-fade-in 160ms ease reverse both;
+  }
+
+  .liquid-panel,
+  .liquid-panel__inner,
+  .liquid-submit {
+    transition-duration: 120ms;
+  }
+}

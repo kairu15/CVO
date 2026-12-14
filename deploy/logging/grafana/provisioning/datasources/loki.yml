@@ -1,0 +1,14 @@
+# The CVO API's log store. `uid` is referenced by the provisioned dashboard, so
+# do not change it without updating deploy/logging/grafana/dashboards/*.json.
+apiVersion: 1
+
+datasources:
+  - name: Loki
+    uid: cvo-loki
+    type: loki
+    access: proxy
+    url: http://loki:3100
+    isDefault: true
+    editable: false
+    jsonData:
+      maxLines: 1000

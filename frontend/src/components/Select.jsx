@@ -102,6 +102,7 @@ export function Select({
   wrapperClassName = "",
   value,
   disabled = false,
+  disabledHint = "Not available yet",
   onChange,
   ...selectProps
 }) {
@@ -115,6 +116,7 @@ export function Select({
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
   const [panel, setPanel] = useState(null);
+  const [hovered, setHovered] = useState(false);
 
   const wrapRef = useRef(null);
   const triggerRef = useRef(null);
@@ -132,9 +134,6 @@ export function Select({
     setPanel(panelPlacement(trigger.getBoundingClientRect()));
     setActive(selectedIndex >= 0 ? selectedIndex : 0);
     setOpen(true);
-    // The real select takes focus so the arrow keys work straight after a
-    // click, exactly as they do on a native control.
-    selectRef.current?.focus({ preventScroll: true });
   }
 
   // A scroll or resize under an open popup would leave it floating away from
@@ -170,7 +169,6 @@ export function Select({
 
     setOpen(false);
     applyValue(node, next);
-    node.focus();
   }
 
   function onKeyDown(event) {
@@ -229,9 +227,20 @@ export function Select({
     }
   }
 
+  // Pressing inside the panel must not move focus away from the real select:
+  // the click on an option would otherwise be lost to the focus handling.
   const list = open && panel && typeof document !== "undefined"
     ? createPortal(
-        <div ref={listRef} className="cvo-select__panel" style={panel} aria-hidden="true">
+        <div
+          ref={listRef}
+          className="cvo-select__panel"
+          style={panel}
+          aria-hidden="true"
+          onPointerDown={(event) => {
+            // Mouse only: a touch drag may need to scroll the list.
+            if (event.pointerType !== "touch") event.preventDefault();
+          }}
+        >
           {options.map((option, index) => {
             const showGroup = option.group && option.group !== options[index - 1]?.group;
 
@@ -263,10 +272,16 @@ export function Select({
     : null;
 
   return (
+    // Keys arrive from the trigger after a click and from the real select
+    // after Tab, so both use the same list.
     <div
       ref={wrapRef}
       className={`cvo-select${autoWidth ? " cvo-select--auto" : ""} ${wrapperClassName}`.trim()}
       data-disabled={disabled ? "true" : undefined}
+      data-hovered={disabled && hovered ? "true" : undefined}
+      onPointerEnter={() => setHovered(true)}
+      onPointerLeave={() => setHovered(false)}
+      onKeyDown={onKeyDown}
     >
       {/* A div, not a button: a <button> is a labelable element, so a form
           label that wraps this field would bind to the trigger instead of the
@@ -278,7 +293,19 @@ export function Select({
         aria-hidden="true"
         aria-expanded={open}
         aria-disabled={disabled || undefined}
-        onClick={open ? close : openMenu}
+        data-hint={disabled ? disabledHint : undefined}
+        // A disabled control never takes focus, so it shows no focus ring.
+        onMouseDown={(event) => {
+          if (disabled) event.preventDefault();
+        }}
+        onClick={(event) => {
+          // Many forms wrap the field in a <label>. Without this, the label
+          // forwards the click to the real select, which then opens the
+          // browser's own list on top of ours and keeps the pick.
+          event.preventDefault();
+          if (open) close();
+          else openMenu();
+        }}
         data-value={labelText(selected?.label)}
         className={`${className} cvo-select__trigger`.trim()}
       >
@@ -296,8 +323,6 @@ export function Select({
         {...selectProps}
         value={value}
         disabled={disabled}
-        onKeyDown={onKeyDown}
-        onBlur={() => close()}
         onChange={(event) => {
           onChange?.(event);
           close();

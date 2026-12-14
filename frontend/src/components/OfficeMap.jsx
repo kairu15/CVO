@@ -84,6 +84,12 @@ function OfficeMapImpl({ coords, label = "City Veterinary Office" }) {
       showLabels
       selectedFeatureId={officeFeatureId}
       onMapReady={handleMapReady}
+      // A plain map only: no barangay search, layer buttons, map guide,
+      // zoom/basemap pills or legend. The directions button sits below it.
+      showToolbar={false}
+      hideControls
+      showCredit={false}
+      showLegend={false}
       ariaLabel={`Map of Bayawan City's barangays showing the ${label} location`}
     />
   );

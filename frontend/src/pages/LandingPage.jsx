@@ -99,7 +99,7 @@ export default function LandingPage() {
             the quiet side of this scrim so the pattern never crosses a glyph. */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-[1] bg-[linear-gradient(90deg,rgba(6,20,14,0.95)_0%,rgba(6,20,14,0.86)_38%,rgba(6,20,14,0.46)_66%,rgba(6,20,14,0.12)_100%)]"
+          className="pointer-events-none absolute inset-0 z-[1] bg-[linear-gradient(90deg,rgba(6,20,14,0.86)_0%,rgba(6,20,14,0.72)_38%,rgba(6,20,14,0.3)_66%,rgba(6,20,14,0.04)_100%)]"
         />
         <div
           aria-hidden="true"

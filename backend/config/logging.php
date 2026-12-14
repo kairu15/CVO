@@ -1,5 +1,6 @@
 <?php
 
+use Monolog\Formatter\JsonFormatter;
 use Monolog\Handler\NullHandler;
 use Monolog\Handler\StreamHandler;
 use Monolog\Handler\SyslogUdpHandler;
@@ -50,6 +51,27 @@ return [
     |
     */
 
+    /*
+    |--------------------------------------------------------------------------
+    | Per-request access log (app/Http/Middleware/LogApiRequests.php)
+    |--------------------------------------------------------------------------
+    |
+    | One line per API request: method, path, status, duration, user id and
+    | request id. Turn it off with LOG_REQUESTS=false (the file channel above
+    | keeps working); requests slower than LOG_SLOW_REQUEST_MS are logged at
+    | warning level so Grafana can find them without parsing numbers.
+    |
+    */
+
+    'request_logs' => [
+        'enabled' => (bool) env('LOG_REQUESTS', true),
+        'slow_ms' => (int) env('LOG_SLOW_REQUEST_MS', 1000),
+        'skip' => [
+            // Docker/ping health checks are noise, not traffic.
+            'up',
+        ],
+    ],
+
     'channels' => [
 
         'stack' => [
@@ -70,6 +92,31 @@ return [
             'path' => storage_path('logs/laravel.log'),
             'level' => env('LOG_LEVEL', 'debug'),
             'max_files' => env('LOG_DAILY_DAYS', 14),
+            'replace_placeholders' => true,
+        ],
+
+        /*
+         * The channel the Loki stack reads (docs/logging.md).
+         *
+         * One JSON object per line, in a file that rotates every day and keeps
+         * only LOG_DAILY_DAYS days. Nothing is sent over the network from PHP:
+         * Grafana Alloy tails this file and pushes it to Loki, so a slow or
+         * missing Loki never adds a millisecond to an API request.
+         *
+         * Use it with `LOG_STACK=json`; without Docker, `tail -f` still works.
+         */
+        'json' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/api.log'),
+            'level' => env('LOG_LEVEL', 'info'),
+            'days' => (int) env('LOG_DAILY_DAYS', 7),
+            'formatter' => JsonFormatter::class,
+            'formatter_with' => [
+                // One line per log record: Alloy ships line by line, so a
+                // multi-line stack trace would arrive as many broken entries.
+                'includeStacktraces' => false,
+                'ignoreEmptyContextAndExtra' => true,
+            ],
             'replace_placeholders' => true,
         ],
 

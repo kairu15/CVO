@@ -1,5 +1,4 @@
 import { lazy, Suspense, useRef, useState } from "react";
-import { DeferUntilVisible } from "./DeferUntilVisible";
 import { getErrorMessage, getFieldErrors } from "../api/client";
 import { publicContactApi } from "../api/publicContactApi";
 import { officeMap } from "../config/site";
@@ -13,18 +12,10 @@ const DirectionsMap = lazy(() =>
   import("./DirectionsMap").then((m) => ({ default: m.DirectionsMap })),
 );
 
-// The office pin map — the shared barangay map (not the old Google iframe).
-// Lazy like DirectionsMap: maplibre stays out of the landing bundle until
-// the contact section renders it.
-const OfficeMap = lazy(() =>
-  import("./OfficeMap").then((m) => ({ default: m.OfficeMap })),
-);
-
 /**
  * The landing page's contact section (the nav's "Contact" target): the
- * office pinned on the shared barangay map (OfficeMap — OSM basemap, the
- * city's boundaries, the office's barangay highlighted), and the contact
- * form.
+ * "Get directions" control with its in-system route, and the contact form.
+ * The office map card is not shown here.
  *
  * "Get directions" keeps the visitor IN the system: the browser's location
  * (with permission) is routed to the office through a keyless OSRM service,
@@ -271,34 +262,11 @@ export function ContactSection() {
           </p>
         </div>
 
-        <div className="mt-10 grid gap-6 lg:grid-cols-2">
-          {/* The map — the office pinned inside the city's barangay
-              boundaries on the SAME shared map the dashboards wear (OSM
-              tiles, proper attribution, the shared toolbar). Lazy so the
-              heavy MapLibre chunk never rides the landing bundle. */}
-          <div className="public-card order-2 overflow-hidden lg:order-1">
-            {/* Viewport-gated: MapLibre is shared with the snapshot map, so
-                importing this on first paint defeated that map's deferral. */}
-            <DeferUntilVisible
-              fallback={
-                <div
-                  className="h-[60vh] min-h-[420px] w-full animate-pulse rounded-none bg-slate-100"
-                  aria-hidden="true"
-                />
-              }
-            >
-              <Suspense
-                fallback={
-                  <div
-                    className="h-[60vh] min-h-[420px] w-full animate-pulse rounded-none bg-slate-100"
-                    aria-hidden="true"
-                  />
-                }
-              >
-                <OfficeMap coords={officeMap.coords} label="City Veterinary Office" />
-              </Suspense>
-            </DeferUntilVisible>
-            <div className="flex items-center justify-between gap-3 border-t border-[var(--hr-line)] px-5 py-3.5 dark:border-slate-200/70">
+        <div className="mt-10 grid gap-6 lg:grid-cols-2 lg:items-start">
+          {/* The office map card is hidden on this page; the directions
+              control and its in-system route stay. */}
+          <div className="public-card overflow-hidden">
+            <div className="flex items-center justify-between gap-3 px-5 py-3.5">
               <span className="flex min-w-0 items-center gap-2 text-sm text-slate-600 dark:text-slate-600">
                 <Icon name="map-pin" className="h-4 w-4 shrink-0 text-cvo-teal" />
                 <span className="truncate">{officeMap.label}</span>
@@ -390,7 +358,7 @@ export function ContactSection() {
           </div>
 
           {/* The form — or its confirmation. */}
-          <div className="public-card order-1 p-6 sm:p-8 lg:order-2">
+          <div className="public-card p-6 sm:p-8">
             {sent ? (
               <div className="flex h-full flex-col items-center justify-center py-8 text-center" role="status">
                 <span className="grid h-12 w-12 place-items-center rounded-full bg-cvo-teal/10 text-cvo-teal">

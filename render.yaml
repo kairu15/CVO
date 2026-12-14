@@ -152,6 +152,13 @@ services:
       - key: RUN_SEEDERS
         value: "false"
 
+      # Laravel's default log level is `debug`; on a live system that fills the
+      # log and hides real problems. See docs/logging.md for the Loki stack
+      # (Render's free plan cannot run extra containers, so the API writes its
+      # own log here and Render streams the service output).
+      - key: LOG_LEVEL
+        value: "info"
+
   # ---------------------------------------------------------------------------
   # React/Vite SPA (built with Vite, served by nginx)
   # ---------------------------------------------------------------------------

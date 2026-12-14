@@ -1,0 +1,15 @@
+# Loads every dashboard JSON from /var/lib/grafana/dashboards on start.
+# Edits made in the browser are kept in Grafana's own database; to change what
+# a fresh install starts with, edit the JSON file in the repo.
+apiVersion: 1
+
+providers:
+  - name: CVO
+    orgId: 1
+    folder: CVO
+    type: file
+    disableDeletion: false
+    allowUiUpdates: true
+    updateIntervalSeconds: 30
+    options:
+      path: /var/lib/grafana/dashboards

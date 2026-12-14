@@ -1,0 +1,114 @@
+# =============================================================================
+# CVO — logging stack for the PRODUCTION compose file
+#
+# This file is an OVERLAY on docker-compose.prod.yml:
+#
+#   docker compose --env-file .env.production \
+#     -f docker-compose.prod.yml -f docker-compose.logging.prod.yml up -d
+#
+# Differences from docker-compose.logging.yml (development):
+#   * Alloy reads the `app_logs` VOLUME, not a host folder — production bakes
+#     the code into the image, so there is no ./backend/storage/logs on disk;
+#   * Loki publishes NO port (Grafana only, and Grafana only on 127.0.0.1);
+#   * LOG_LEVEL defaults to info, not debug.
+#
+# Put a TLS reverse proxy (Caddy, nginx, the office VPN) in front of Grafana
+# before making it reachable from other machines. See docs/logging.md.
+#
+# Rollback:
+#   docker compose --env-file .env.production \
+#     -f docker-compose.prod.yml down
+#   docker compose --env-file .env.production -f docker-compose.prod.yml up -d
+# =============================================================================
+
+services:
+  backend:
+    environment:
+      LOG_CHANNEL: stack
+      LOG_STACK: json
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      LOG_DAILY_DAYS: ${LOG_DAILY_DAYS:-7}
+      LOG_REQUESTS: ${LOG_REQUESTS:-true}
+      LOG_SLOW_REQUEST_MS: ${LOG_SLOW_REQUEST_MS:-1000}
+
+  loki:
+    image: grafana/loki:3.6.2
+    restart: unless-stopped
+    command: ["-config.file=/etc/loki/config.yml"]
+    volumes:
+      - ./deploy/logging/loki/loki-config.yml:/etc/loki/config.yml:ro
+      - loki_data:/loki
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 512M
+    networks:
+      - logging
+
+  alloy:
+    image: grafana/alloy:v1.22.1
+    restart: unless-stopped
+    command:
+      - run
+      - --server.http.listen-addr=0.0.0.0:12345
+      - --storage.path=/var/lib/alloy/data
+      - /etc/alloy/config.alloy
+    environment:
+      LOG_ENV: ${LOG_ENV:-production}
+    volumes:
+      - ./deploy/logging/alloy/config.alloy:/etc/alloy/config.alloy:ro
+      # The same named volume the backend writes to (docker-compose.prod.yml).
+      - app_logs:/var/log/cvo:ro
+      - alloy_data:/var/lib/alloy/data
+    depends_on:
+      loki:
+        condition: service_started
+    deploy:
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 128M
+    networks:
+      - logging
+
+  grafana:
+    image: grafana/grafana:13.3.3
+    restart: unless-stopped
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?set GRAFANA_ADMIN_PASSWORD in .env.production}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+      GF_NEWS_NEWS_FEED_ENABLED: "false"
+      GF_SERVER_ROOT_URL: ${GRAFANA_ROOT_URL:-http://localhost:3000}
+    ports:
+      # Loopback only. Use an SSH tunnel (`ssh -L 3000:127.0.0.1:3000 user@host`)
+      # or a TLS reverse proxy; never publish this directly to the internet.
+      - "127.0.0.1:${GRAFANA_PORT:-3000}:3000"
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./deploy/logging/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./deploy/logging/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    depends_on:
+      loki:
+        condition: service_started
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 384M
+    networks:
+      - logging
+
+volumes:
+  loki_data:
+  alloy_data:
+  grafana_data:
+
+networks:
+  logging:
+    driver: bridge

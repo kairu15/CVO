@@ -114,6 +114,9 @@ services:
       SEED_ACCOUNT_PASSWORD: ${SEED_ACCOUNT_PASSWORD:-}
       # Never seed staff accounts in production unless explicitly asked.
       RUN_SEEDERS: ${RUN_SEEDERS:-false}
+      # Production log level. Laravel's built-in default is `debug`, which is
+      # far too noisy (and too large on disk) for a live office system.
+      LOG_LEVEL: ${LOG_LEVEL:-info}
       # Backups are encrypted at rest; an empty passphrase disables backup
       # creation and restore rather than writing readable archives.
       BACKUP_PASSPHRASE: ${BACKUP_PASSPHRASE:-}

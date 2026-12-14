@@ -1,0 +1,66 @@
+// =============================================================================
+// Grafana Alloy — Laravel JSON log → Loki
+//
+// Tails /var/log/cvo/api-*.log (a read-only mount of the backend's
+// storage/logs) and pushes each line to Loki. Nothing here runs inside a PHP
+// request: the API only appends to a local file, so Loki can be slow or down
+// without affecting a single response.
+//
+// Labels are LOW CARDINALITY on purpose: app, env, level, channel.
+// Never add a user id, request id, URL or duration as a label — those go in
+// the JSON body and are read with `| json` in LogQL.
+// =============================================================================
+
+logging {
+  level  = "warn"
+  format = "logfmt"
+}
+
+// Re-scans the directory every 10s, so a new day's api-YYYY-MM-DD.log is
+// picked up even though file_match saw only yesterday's file at boot.
+local.file_match "cvo_api" {
+  path_targets = [{
+    __path__ = "/var/log/cvo/api-*.log",
+    app      = "cvo-api",
+    env      = sys.env("LOG_ENV"),
+  }]
+  sync_period = "10s"
+}
+
+loki.source.file "cvo_api" {
+  targets    = local.file_match.cvo_api.targets
+  forward_to = [loki.process.cvo_api.receiver]
+}
+
+loki.process "cvo_api" {
+  forward_to = [loki.write.local.receiver]
+
+  // Laravel's JsonFormatter writes: message, context, level, level_name,
+  // channel, datetime, extra. Read the two fields worth labelling.
+  stage.json {
+    expressions = {
+      level_name = "level_name",
+      channel    = "channel",
+    }
+  }
+
+  stage.labels {
+    values = {
+      level   = "level_name",
+      channel = "channel",
+    }
+  }
+
+  // loki.source.file adds `filename` (one per day) and Alloy adds
+  // `service_name`. Both are constant here, so drop them: the stream then
+  // carries exactly app, env, level and channel.
+  stage.label_drop {
+    values = ["filename", "service_name"]
+  }
+}
+
+loki.write "local" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}

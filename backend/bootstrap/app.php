@@ -3,6 +3,7 @@
 use App\Http\Middleware\AbsoluteSessionExpiry;
 use App\Http\Middleware\AuditAccessDenied;
 use App\Http\Middleware\EnsurePermission;
+use App\Http\Middleware\LogApiRequests;
 use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -38,6 +39,12 @@ return Application::configure(basePath: dirname(__DIR__))
         // started the SPA's session, but before route middleware so an
         // expired session is refused before any controller or auth check.
         $middleware->api(append: [AbsoluteSessionExpiry::class, AuditAccessDenied::class]);
+
+        // Structured access log + request id (docs/logging.md). PREPENDED so
+        // the request id exists before any other API middleware logs, and so
+        // the duration covers the whole request. It writes to a local file;
+        // it never calls Loki.
+        $middleware->api(prepend: [LogApiRequests::class]);
 
         // Security headers (CSP / XCTO / XFO / HSTS) on every response.
         $middleware->append(SecurityHeaders::class);

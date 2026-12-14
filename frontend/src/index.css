@@ -634,9 +634,210 @@
     outline-offset: 1px;
   }
 
-  .cvo-select[data-disabled="true"] .cvo-select__trigger {
+  /* -------------------------------------------------------------------------
+     Shared date field (components/DateField.jsx)
+     -------------------------------------------------------------------------
+     The real date input stays, so labels, typing and form values do not change.
+     Its browser-drawn icon and calendar are hidden; the button on the right
+     opens the panel below instead. */
+  .cvo-date {
+    position: relative;
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .cvo-date__input::-webkit-calendar-picker-indicator {
+    display: none;
+  }
+
+  .cvo-date__toggle {
+    position: absolute;
+    top: 50%;
+    right: 0.35rem;
+    display: grid;
+    width: 1.95rem;
+    height: 1.95rem;
+    transform: translateY(-50%);
+    place-items: center;
+    border-radius: 0.55rem;
+    color: var(--hr-muted);
+    transition:
+      background-color 150ms ease,
+      color 150ms ease;
+  }
+
+  .cvo-date__toggle:hover {
+    background: var(--color-brand-50);
+    color: var(--color-brand-800);
+  }
+
+  .cvo-date__toggle:disabled {
     cursor: not-allowed;
-    background: var(--hr-surface-subtle);
+    opacity: 0.45;
+  }
+
+  .cvo-date[data-disabled="true"] .cvo-date__input {
+    cursor: not-allowed;
+    opacity: 0.75;
+  }
+
+  .cvo-date__panel {
+    display: grid;
+    gap: 0.1rem;
+    padding: 0.6rem;
+    border: 1px solid var(--hr-line);
+    border-radius: 0.9rem;
+    background: #fff;
+    color: #0f172a;
+    font-size: 0.8125rem;
+    box-shadow: 0 18px 44px -14px rgb(15 23 42 / 0.4);
+  }
+
+  .cvo-date__panel:focus {
+    outline: none;
+  }
+
+  .cvo-date__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.35rem;
+  }
+
+  .cvo-date__month {
+    margin: 0;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+  }
+
+  .cvo-date__nav {
+    display: grid;
+    width: 1.9rem;
+    height: 1.9rem;
+    place-items: center;
+    border-radius: 0.55rem;
+    color: #475569;
+  }
+
+  .cvo-date__nav:hover {
+    background: var(--color-brand-50);
+    color: var(--color-brand-800);
+  }
+
+  .cvo-date__week,
+  .cvo-date__grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 2px;
+  }
+
+  .cvo-date__week {
+    margin-bottom: 2px;
+    color: var(--hr-muted);
+    font-size: 0.625rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-align: center;
+    text-transform: uppercase;
+  }
+
+  .cvo-date__week span {
+    padding: 0.2rem 0;
+  }
+
+  .cvo-date__blank,
+  .cvo-date__day {
+    height: 2rem;
+  }
+
+  .cvo-date__day {
+    display: grid;
+    place-items: center;
+    border-radius: 0.55rem;
+    font-variant-numeric: tabular-nums;
+    transition:
+      background-color 120ms ease,
+      color 120ms ease;
+  }
+
+  .cvo-date__day:hover {
+    background: var(--color-brand-50);
+    color: var(--color-brand-800);
+  }
+
+  .cvo-date__day--today {
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-brand-400) 60%, transparent);
+    font-weight: 700;
+  }
+
+  .cvo-date__day--cursor {
+    outline: 2px solid color-mix(in srgb, var(--color-brand-400) 55%, transparent);
+    outline-offset: -2px;
+  }
+
+  .cvo-date__day--selected,
+  .cvo-date__day--selected:hover {
+    background: var(--color-brand-700);
+    color: #fff;
+    font-weight: 700;
+  }
+
+  .cvo-date__foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 0.4rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--hr-line);
+  }
+
+  .cvo-date__link {
+    padding: 0.15rem 0.25rem;
+    border-radius: 0.35rem;
+    color: var(--color-brand-700);
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  .cvo-date__link:hover {
+    text-decoration: underline;
+  }
+
+  .cvo-date__link--muted {
+    color: var(--hr-muted);
+  }
+
+  .dark .cvo-date__panel {
+    border-color: rgb(148 163 184 / 0.25);
+    background: #0f1614;
+    color: #f2f6f3;
+  }
+
+  .dark .cvo-date__nav {
+    color: #cbd5e1;
+  }
+
+  .dark .cvo-date__toggle:hover,
+  .dark .cvo-date__nav:hover,
+  .dark .cvo-date__day:hover {
+    background: rgb(163 198 179 / 0.16);
+    color: #f2f6f3;
+  }
+
+  .dark .cvo-date__day--selected,
+  .dark .cvo-date__day--selected:hover {
+    background: var(--color-brand-500);
+    color: #08130d;
+  }
+
+  .dark .cvo-date__link {
+    color: var(--color-brand-300);
+  }
+
+  .dark .cvo-date__link--muted {
     color: var(--hr-muted);
   }
 
@@ -5201,5 +5402,79 @@
     max-width: 100%;
     min-width: 0;
     box-sizing: border-box;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Shared control states that must beat the `.field` utility
+   ---------------------------------------------------------------------------
+   `@utility field` lands in the utilities layer, so a rule inside
+   `@layer components` cannot repaint a field. These rules are unlayered on
+   purpose: they own the disabled look of the shared dropdown and the date
+   field's own calendar button. */
+.cvo-select[data-disabled="true"] .cvo-select__trigger {
+  position: relative;
+  cursor: not-allowed;
+  border-style: dashed;
+  border-color: color-mix(in srgb, var(--hr-muted) 45%, transparent);
+  background: color-mix(in srgb, var(--hr-muted) 8%, transparent);
+  color: var(--hr-muted);
+}
+
+/* A disabled control can never be opened, so it never shows a focus ring. */
+.cvo-select[data-disabled="true"]:focus-within .cvo-select__trigger {
+  border-color: color-mix(in srgb, var(--hr-muted) 45%, transparent);
+  outline: none;
+}
+
+/* Hovering tints the field, so it reads as blocked before any click. The
+   attribute covers pointer types that report hover through React only. */
+.cvo-select[data-disabled="true"] .cvo-select__trigger:hover,
+.cvo-select[data-disabled="true"][data-hovered="true"] .cvo-select__trigger {
+  border-color: color-mix(in srgb, var(--hr-muted) 70%, transparent);
+  background: color-mix(in srgb, var(--hr-muted) 16%, transparent);
+}
+
+.cvo-select[data-disabled="true"] .cvo-select__chevron {
+  opacity: 0.4;
+}
+
+/* Why it does nothing, on hover or keyboard focus. Written in CSS so the
+   control keeps exactly one option string for readers and for tests. */
+.cvo-select[data-disabled="true"] .cvo-select__trigger::after {
+  content: attr(data-hint);
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 0.35rem);
+  z-index: 5;
+  padding: 0.3rem 0.5rem;
+  border-radius: 0.5rem;
+  background: #0f172a;
+  color: #fff;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  line-height: 1.3;
+  white-space: nowrap;
+  box-shadow: 0 8px 18px -10px rgb(15 23 42 / 0.55);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 120ms ease;
+}
+
+.cvo-select[data-disabled="true"]:hover .cvo-select__trigger::after,
+.cvo-select[data-disabled="true"][data-hovered="true"] .cvo-select__trigger::after,
+.cvo-select[data-disabled="true"]:focus-within .cvo-select__trigger::after {
+  opacity: 1;
+}
+
+.cvo-date__input {
+  width: 100%;
+  padding-right: 2.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cvo-select[data-disabled="true"] .cvo-select__trigger::after {
+    transition: none;
   }
 }

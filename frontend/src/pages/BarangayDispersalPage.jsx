@@ -1,5 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { Select } from "../components/Select";
+import { DateField } from "../components/DateField";
 import { useSearchParams } from "react-router-dom";
 import { analyticsApi } from "../api/analyticsApi";
 import { animalTypesApi } from "../api/animalTypesApi";
@@ -516,24 +517,20 @@ export default function BarangayDispersalPage({ roleKey = "admin" }) {
         <div data-tour="barangay-filters">
         <FilterToolbar className="mt-4">
           <FilterField label="From" htmlFor="bd-from">
-            <input
+            <DateField
               id="bd-from"
-              type="date"
               value={from}
               onChange={(event) => updateParams({ from: event.target.value })}
               className="field"
             />
-            <span className="text-[11px] text-slate-500">Format: YYYY-MM-DD</span>
           </FilterField>
           <FilterField label="To" htmlFor="bd-to">
-            <input
+            <DateField
               id="bd-to"
-              type="date"
               value={to}
               onChange={(event) => updateParams({ to: event.target.value })}
               className="field"
             />
-            <span className="text-[11px] text-slate-500">Format: YYYY-MM-DD</span>
           </FilterField>
           <FilterField label="Animal type" htmlFor="bd-type">
             <Select

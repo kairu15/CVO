@@ -7,6 +7,7 @@ use App\Services\AuditLogger;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Laravel\Sanctum\PersonalAccessToken;
@@ -56,6 +57,10 @@ class AuthService
                 'reason' => 'unknown_account',
             ]);
 
+            // The audit row is the record of truth; this line is what the
+            // Loki dashboard counts (no identifier: it may be a guess).
+            Log::warning('auth.failed_login', ['reason' => 'unknown_account']);
+
             throw ValidationException::withMessages([
                 'identifier' => __('No account found with that username or email.'),
             ]);
@@ -70,6 +75,11 @@ class AuthService
 
             $this->audit->log($user, 'failed_login', User::class, [
                 'reason' => 'bad_password',
+            ]);
+
+            Log::warning('auth.failed_login', [
+                'reason' => 'bad_password',
+                'user_id' => $user->getKey(),
             ]);
 
             // Keyed to `password` (not `identifier`) so the SPA shows the
@@ -89,6 +99,11 @@ class AuthService
         if ($user->email_verified_at === null) {
             $this->audit->log($user, 'failed_login', User::class, [
                 'reason' => 'email_unverified',
+            ]);
+
+            Log::warning('auth.failed_login', [
+                'reason' => 'email_unverified',
+                'user_id' => $user->getKey(),
             ]);
 
             throw ValidationException::withMessages([
